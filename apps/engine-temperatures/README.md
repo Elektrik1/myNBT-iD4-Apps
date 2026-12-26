@@ -39,6 +39,23 @@ and both must reach 79 °C for READY.
 In split screen Basic and M Gauges keep charge air and ENGINE below the three main temperatures.
 M Bars shows the three main temperatures only.
 
+## Manual gearbox
+
+A manual gearbox reports no temperature. When the CDS property `engine.info` names one, charge air takes the place of
+gearbox oil as a full-size reading and the rest moves together, in every style and beside the split screen:
+
+| Style | Charge air | The rest |
+|---|---|---|
+| Basic | third bar, 0–90 °C | WARM AFTER and ENGINE share the right side; beside the split screen both stand below |
+| M Gauges | third dial, 0–90 °C | ENGINE alone on the right, or centred below |
+| M Bars | third bar, 0–90 °C, also beside the split screen | ENGINE alone on the right |
+| Classic | third gauge, 0–100 °C or 40–200 °F | Engine centred below, or as the fourth row |
+
+The page then no longer asks for DA12. A silent or refused gearbox is no proof of a manual: without a clear word from
+`engine.info` the page keeps the layout with gearbox oil, and any answer to DA12 brings that layout back. The
+[Sport page](../../platform/sport-page/README.md) describes the check. The page log has the property's first text and
+`gearbox manual` or `gearbox automatic`. No manual car has confirmed it yet.
+
 ## Two oil temperatures
 
 iDrive's value follows the gauge in the instrument cluster, which can read more than the oil has: owners of diesels saw

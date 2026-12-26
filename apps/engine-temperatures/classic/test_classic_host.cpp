@@ -20,7 +20,8 @@ static void metric(ThermalPanel& panel) {
     const char* const words[] = {"92", "101", "84", "\xB0" "C", "\xB0" "C", "\xB0" "C", "Coolant", "Engine oil",
                                 "Gearbox", "Charge air", "38 \xB0" "C", "Engine", "Ready", "", "", "", ""};
     reads(panel, 15, words, 17);
-    assert(ids[6] == 55001 + 24 + 3 && ids[14] == 55001 + 24 + 6 && ids[21] == 55001 + 16 + 6);
+    assert(!*panel.texts[32] && !*panel.texts[33] && ids[0] == 55000);
+    assert(ids[4] == 55001 + 24 + 3 && ids[12] == 55001 + 24 + 6 && ids[19] == 55001 + 16 + 6);
 }
 
 static void warnings(ThermalPanel& panel) {
@@ -39,19 +40,45 @@ static void warnings(ThermalPanel& panel) {
     data.coolant = -40;
     data.oil = 150;
     panel.engine(data, 2000);
-    assert(panel.ids[3] == 55065 && !strcmp(panel.texts[15], "-40") && !strcmp(panel.texts[27], "Warming"));
+    assert(panel.ids[1] == 55065 && !strcmp(panel.texts[15], "-40") && !strcmp(panel.texts[27], "Warming"));
     panel.diagnostics(Sample(), Sample());
     assert(!strcmp(panel.texts[17], "-") && !strcmp(panel.texts[25], "- \xB0" "F"));
     for (unsigned i = 0; i < 4; ++i) assert(!*panel.texts[28 + i]);
 }
 
-int main() {
+// charge air on the third gauge, and the engine alone below
+static void manualCar() {
     ThermalPanel panel(false);
-    assert(panel.start == 31 && panel.count == 28 && panel.text_start == 59 && panel.words == 32);
+    const SportData data = {0, 0, 0, 92, 101, SPORT_COOLANT | SPORT_OIL};
+    Sample air = {1000, 50};
+    panel.engine(data, 1000);
+    panel.manual(air);
+    const char* const scale[] = {"0", "25", "50", "75", "100", "92", "101", "50"};
+    const char* const words[] = {"Coolant", "Engine oil", "Charge air", "", "", "", "", "", "", "", "",
+                                "Engine", "Ready"};
+    reads(panel, 10, scale, 8);
+    reads(panel, 21, words, 13);
+    assert(panel.ids[17 + 3] == 55001 + 24 + 6 && panel.ids[17 + 4] == 55001 + 32 && panel.ids[25] == 63533);
+    air.value = 65;
+    panel.fahrenheit = true;
+    panel.engine(data, 1000);
+    panel.manual(air);
+    const char* const imperial[] = {"40", "80", "120", "160", "200"};
+    reads(panel, 10, imperial, 5);
+    assert(!*panel.texts[17] && !strcmp(panel.texts[30], "149") && !strcmp(panel.texts[33], "Ready"));
+    panel.engine(data, 1000);
+    panel.diagnostics(air, Sample());
+    assert(!strcmp(panel.texts[23], "Gearbox") && !*panel.texts[32] && !*panel.texts[33]);
+}
+
+int main() {
+    manualCar();
+    ThermalPanel panel(false);
+    assert(panel.start == 31 && panel.count == 26 && panel.text_start == 57 && panel.words == 34);
     metric(panel);
     warnings(panel);
     panel.engine(SportData(), 0);
-    assert(!strcmp(panel.texts[27], "-") && panel.ids[27] == 63533);
-    for (unsigned i = 0; i < 24; ++i) assert(panel.ids[3+i] == 55001 + 8*(i%8));
+    assert(!strcmp(panel.texts[27], "-") && panel.ids[25] == 63533);
+    for (unsigned i = 0; i < 24; ++i) assert(panel.ids[1+i] == 55001 + 8*(i%8));
     puts("Classic temperature readings passed");
 }

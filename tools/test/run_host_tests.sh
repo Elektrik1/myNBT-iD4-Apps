@@ -140,6 +140,8 @@ g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_channels_host.cpp" "$TEMPS/re
 run temps_channels
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_oil_host.cpp" "$TEMPS/reader/files.cpp" -o temps_oil
 run temps_oil
+g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_manual_host.cpp" "$TEMPS/reader/files.cpp" -o temps_manual
+run temps_manual
 g++ -std=c++11 $F -pthread "$TEMPS/page/test_replies_host.cpp" -o test_replies
 run test_replies
 FILTER="$ROOT/apps/particulate-filter"

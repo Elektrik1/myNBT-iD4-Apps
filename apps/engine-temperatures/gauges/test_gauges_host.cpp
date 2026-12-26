@@ -6,11 +6,35 @@
 
 using namespace sport_page;
 
+// charge air takes the third dial and leaves its band, and the engine state its place
+static void manualCar() {
+    ThermalPanel panel(false);
+    const SportData data = {0, 0, 0, 96, 108, SPORT_COOLANT | SPORT_OIL};
+    Sample air = {1000, 38};
+    panel.engine(data);
+    panel.manual(air);
+    assert(panel.at(200) == 55172 && panel.at(201) == 55174 && panel.at(204) == 55025);
+    assert(panel.at(233) == 55087 && panel.at(234) == 55092);
+    assert(panel.at(216) == 55004 + 16 + 3 && panel.at(217) == 55004 + 24);
+    assert(panel.at(245) == 55176 && panel.at(246) == 55170);
+    for (unsigned i = 0; i < 4; ++i) assert(panel.at(235 + i) == 55052 + 8*i);
+    for (unsigned i = 239; i <= 244; ++i) assert(panel.at(i) == (i < 242 ? 55131u : 55155u));
+    air.value = 65;
+    panel.fahrenheit = true;
+    panel.engine(data);
+    panel.manual(air);
+    assert(panel.at(200) == 55173 && panel.at(201) == 55175 && panel.at(230) == 55097 && panel.at(231) == 55100);
+    panel.engine(data);
+    panel.diagnostics(air, Sample());
+    assert(panel.at(200) == 55001 && panel.at(245) == 55170 && panel.at(246) == 55176);
+}
+
 int main() {
+    manualCar();
     const units::Car car = {1, 1, 1, 1, 1, true};
     ThermalPanel panel(units::resolve(units::metric, car).fahrenheit);
     const unsigned* ids = panel.ids;
-    assert(panel.start == 200 && panel.count == 46);
+    assert(panel.start == 200 && panel.count == 47);
     SportData data = {0, 0, 0, 96, 108, SPORT_COOLANT | SPORT_OIL};
     panel.engine(data);
     assert(ids[23] == 55093 && ids[24] == 55090 && ids[4] == 55025 && ids[5] == 55028);

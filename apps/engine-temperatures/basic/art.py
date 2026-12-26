@@ -5,39 +5,47 @@ from PIL import Image, ImageDraw
 from draw import frame, font, label, split_frame, spread, WHITE, LIGHT, RED
 
 ROWS = (("COOLANT", 118), ("OIL", 151), ("GEARBOX", 121))
+LOWER, HIGHER = 53, 33  # how far the warm-up time and the engine move together in a manual car
 STATES = (("", WHITE), ("WARMING", WHITE), ("READY", LIGHT), ("TOO HOT", RED))
 # axis labels of the temperature bars and the charge air bar
 SCALES = {"°C": (["40", "70", "100", "130", "160"], ["0", "30", "60", "90"]),
           "°F": (["104", "158", "212", "266", "320"], ["32", "86", "140", "194"])}
 
 
-def backdrop(unit="°C"):
+# a manual car has charge air in the third row, and the warm-up time and the engine share the space on the right
+def backdrop(unit="°C", manual=False):
     bars, air = SCALES[unit]
     image = frame()
-    label(image, "ENGINE AND GEARBOX", 142, 17, 20, 3)
+    label(image, "TEMPERATURES" if manual else "ENGINE AND GEARBOX", 142, 17, 20, 3)
     for i, (name, _) in enumerate(ROWS):
-        y = 66 + 111*i
-        label(image, name, 18, y, 20, 3)
+        y, last = 66 + 111*i, manual and i == 2
+        label(image, "CHARGE AIR" if last else name, 18, y, 20, 3)
         label(image, unit, 674, y, 20)
-        spread(image, bars, 18, 694, y+52, 15, 1)
-    label(image, "WARM AFTER", 763, 73, 18, 3)
-    label(image, "MIN", 989, 73, 20)
-    label(image, "CHARGE AIR", 763, 189, 18, 3)
-    label(image, unit, 1003, 189, 20)
-    spread(image, air, 763, 1020, 237, 15, 1)
-    label(image, "ENGINE", 763, 283, 18, 3)
+        spread(image, air if last else bars, 18, 694, y+52, 15, 1)
+    warm, engine = (73+LOWER, 283-HIGHER) if manual else (73, 283)
+    label(image, "WARM AFTER", 763, warm, 18, 3)
+    label(image, "MIN", 989, warm, 20)
+    if not manual:
+        label(image, "CHARGE AIR", 763, 189, 18, 3)
+        label(image, unit, 1003, 189, 20)
+        spread(image, air, 763, 1020, 237, 15, 1)
+    label(image, "ENGINE", 763, engine, 18, 3)
     return image
 
 
-def split_backdrop(unit="°C"):
+def split_backdrop(unit="°C", manual=False):
     image = split_frame()
-    label(image, "ENGINE AND GEARBOX", 142, 17, 20, 3)
+    bars, air = SCALES[unit]
+    label(image, "TEMPERATURES" if manual else "ENGINE AND GEARBOX", 142, 17, 20, 3)
     for i, (name, _) in enumerate(ROWS):
-        label(image, name, 18, 74+90*i, 20, 3)
+        label(image, "CHARGE AIR" if manual and i == 2 else name, 18, 74+90*i, 20, 3)
         label(image, unit, 640, 74+90*i, 20)
-    spread(image, SCALES[unit][0], 18, 662, 308, 15, 1)
-    label(image, "CHARGE AIR", 18, 360, 18, 3)
-    label(image, unit, 256, 360, 20)
+    # the three bars share one scale, unless charge air is among them
+    if manual:
+        spread(image, bars, 18, 662, 218, 15, 1)
+    spread(image, air if manual else bars, 18, 662, 308, 15, 1)
+    label(image, "WARM AFTER" if manual else "CHARGE AIR", 18, 360, 18, 3)
+    label(image, "MIN" if manual else unit, 256, 360, 20)
     label(image, "ENGINE", 340, 360, 18, 3)
     return image
 

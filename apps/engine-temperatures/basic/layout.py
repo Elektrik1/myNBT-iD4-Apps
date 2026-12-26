@@ -2,8 +2,10 @@
 # installed images and positions for Temperatures
 from pathlib import Path
 
-from art import ROWS, STATES, backdrop, caption, split_backdrop, symbols
-from draw import RED, WHITE, glyphs, track
+from PIL import Image
+
+from art import HIGHER, LOWER, ROWS, STATES, backdrop, caption, split_backdrop, symbols
+from draw import RED, WHITE, glyphs, label, track
 from sport_panel import Panel as SportPanel
 
 
@@ -57,6 +59,25 @@ def fahrenheit(panel):
     panel.add(55354, [caption("°F/MIN", WHITE)])
 
 
+# charge air in place of the gearbox, and a second place for the warm-up time and the engine
+def manual(panel):
+    panel.split = False
+    units = "°C", "°F"
+    panel.add(55355, [*(backdrop(u, True) for u in units), *(split_backdrop(u, True) for u in units)])
+    panel.add(55359, [Image.new("RGBA", panel.images[model].size) for model in (55168, 55041)])
+    # the longer name leaves less room for the warning after it
+    hot = Image.new("RGBA", panel.images[55037].size)
+    label(hot, STATES[3][0], 14, 20, 17, 2, RED)
+    panel.add(55361, [hot])
+    for base, width in ((55362, 682), (55403, 650)):
+        panel.add(base, track([WHITE]*29 + [RED]*11, width, 22, 6, 3, 29))
+    for i in range(5):
+        panel.place(236+i, 55210, 961-i*22, 31+LOWER)
+    panel.move(range(236, 241), -745, 318-31-LOWER)
+    panel.place(241, 55360, 763, 288-HIGHER)
+    panel.move([241], -330, 28+HIGHER)
+
+
 class Panel(SportPanel):
     def __init__(self):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
@@ -77,4 +98,5 @@ class Panel(SportPanel):
         details(self)
         beside_split_screen(self)
         fahrenheit(self)
+        manual(self)
         return self.save(target)

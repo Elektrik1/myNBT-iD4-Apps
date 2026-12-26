@@ -16,7 +16,7 @@ from art import AIR, BARS
 BUILD = ROOT / "build/engine-temperatures"
 PAYLOAD = BUILD / "page-bars/payload"
 SPLIT = set(range(201, 220)) | set(range(221, 233))
-EMPTY = {200: 55000, 201: 55002, 220: 55174}
+EMPTY = {200: 55000, 201: 55002, 220: 55174, 241: 55182}
 for first in (221, 225, 229):
     EMPTY.update(zip(range(first, first+4), (55110, 55111, 55111, 55136)))
 EMPTY.update({233: 55160, 234: 55161, 235: 55161})
@@ -62,6 +62,10 @@ def main():
         assert db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))) for n in db.namelist()}
     assert all(im.mode == "RGBA" for im in images.values())
+    # a manual car changes images, never their sizes
+    for i in range(4):
+        assert images[55178+i].size == images[55000+i].size and images[55178+i].tobytes() != images[55000+i].tobytes()
+    assert images[55182].size == images[55174].size and not images[55182].getbbox()
     tree = ET.parse(PAYLOAD / "Temperatures.xml")
     ids = [node.get("id") for node in tree.findall(".//*[@id]") if node.tag != "property"]
     assert len(set(ids)) == len(ids)
@@ -80,6 +84,13 @@ def main():
             shown[model+i] = base+8*i+min(max(lit-6*i, 0), 7)
     preview(nodes, images, "0", shown).save(BUILD / "bars-full.png")
     preview(nodes, images, "1", shown).save(BUILD / "bars-split.png")
+    shown.update({200: 55178, 201: 55180, 220: 55182, 241: 55176, 229: 55103, 230: 55108, 231: 55111, 232: 55137})
+    shown.update(dict.fromkeys(range(233, 236), 55161))
+    for model, base, count, lit in ((214, 55010, 6, 15), (236, 55058, 5, 0)):
+        for i in range(count):
+            shown[model+i] = base+8*i+min(max(lit-6*i, 0), 7)
+    preview(nodes, images, "0", shown).save(BUILD / "bars-manual-full.png")
+    preview(nodes, images, "1", shown).save(BUILD / "bars-manual-split.png")
     print(len(images), "installed images verified")
 
 

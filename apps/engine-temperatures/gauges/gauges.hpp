@@ -6,14 +6,18 @@
 #include "platform/sport-page/dial.hpp"
 
 namespace sport_page {
-struct ThermalPanel : Thermal<245> {
-    explicit ThermalPanel(bool f) : Thermal<245>(f) {}
+struct ThermalPanel : Thermal<246> {
+    explicit ThermalPanel(bool f) : Thermal<246>(f) {}
+
+    void dial(unsigned index, unsigned glyphs, int degrees, bool valid, int low, int span) {
+        centered(220 + index * 5, glyphs, 3, shown(degrees), valid);
+        const unsigned lit = valid ? level(degrees-low, span, 6 * sport_page::dial::blades) : 0;
+        for (unsigned i = 0; i < 6; ++i) at(202 + index * 6 + i) = sport_page::dial::image(55004, i, lit);
+    }
 
     State row(unsigned index, int degrees, bool valid, int red) {
         const State state = status(degrees, valid, red);
-        centered(220 + index * 5, state == hot ? 55096 : state == warming ? 55108 : 55084, 3, shown(degrees), valid);
-        const unsigned lit = valid ? level(degrees-40, 120, 6 * dial::blades) : 0;
-        for (unsigned i = 0; i < 6; ++i) at(202 + index * 6 + i) = dial::image(55004, i, lit);
+        dial(index, state == hot ? 55096 : state == warming ? 55108 : 55084, degrees, valid, 40, 120);
         return state;
     }
 
@@ -32,6 +36,18 @@ struct ThermalPanel : Thermal<245> {
         number(242, red ? 55156 : 55144, 3, shown(air.value), air.stamp != 0);
         const unsigned lit = air.stamp ? level(air.value, 90, 4 * dial::blades) : 0;
         for (unsigned i = 0; i < 4; ++i) at(235+i) = dial::image(55052, i, lit);
+        at(246) = 55176;
+    }
+
+    // after engine(): charge air on the third dial, and the engine state in its own place
+    void manual(const Sample& air) {
+        diagnostics(Sample(), Sample());
+        dial(2, air.stamp && air.value >= air_hot ? 55096 : 55084, air.value, air.stamp != 0, 0, 90);
+        for (unsigned i = 239; i <= 244; ++i) at(i) = i < 242 ? 55131 : 55155;
+        at(200) = 55172 + fahrenheit;
+        at(201) = 55174 + fahrenheit;
+        at(246) = at(245);
+        at(245) = 55176;
     }
 };
 }

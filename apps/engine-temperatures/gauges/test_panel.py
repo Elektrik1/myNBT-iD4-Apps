@@ -19,7 +19,7 @@ from panel_preview import blades, previews
 PAYLOAD = ROOT / "build/engine-temperatures/page-gauges/payload"
 NAME = "Temperatures"
 FULL_ONLY = {200, *range(235, 242)}
-EMPTY = {200: 55000, 201: 55002, 245: 55168}
+EMPTY = {200: 55000, 201: 55002, 245: 55168, 246: 55176}
 for first in (202, 208, 214):
     EMPTY.update({first+i: 55004+i*8 for i in range(6)})
 for first in (220, 225, 230):
@@ -67,7 +67,7 @@ def check_blades(images, shape, base):
 
 
 def check_images(nodes, images):
-    assert set(images) == set(range(55000, 55172))
+    assert set(images) == set(range(55000, 55177))
     dial = Dial(230, sectors=6)
     check_blades(images, dial, 55004)
     check_blades(images, Band(250, 13, sectors=4), 55052)
@@ -83,6 +83,10 @@ def check_images(nodes, images):
         assert len({images[base+i].tobytes() for i in range(12)}) == 12
         assert not images[base+11].getbbox()
     assert all(images[i].getbbox() for i in range(55168, 55172))
+    # a manual car changes images, never their sizes
+    for i in range(4):
+        assert images[55172+i].size == images[55000+i].size and images[55172+i].tobytes() != images[55000+i].tobytes()
+    assert images[55176].size == images[55168].size and not images[55176].getbbox()
 
 
 def main():
@@ -100,6 +104,13 @@ def main():
         blades(shown, model, 55004, 6, lit)
     blades(shown, 235, 55052, 4, 10)
     previews(PAYLOAD.parents[1], nodes, images, shown)
+    shown.update({200: 55172, 201: 55174, 245: 55176, 246: 55170, 233: 55087, 234: 55092})
+    blades(shown, 214, 55004, 6, 15)
+    blades(shown, 235, 55052, 4, 0)
+    shown.update({**dict.fromkeys(range(239, 242), 55131), **dict.fromkeys(range(242, 245), 55155)})
+    manual = PAYLOAD.parents[1] / "manual-gauges"
+    manual.mkdir(exist_ok=True)
+    previews(manual, nodes, images, shown)
     print(len(images), "installed images verified")
 
 

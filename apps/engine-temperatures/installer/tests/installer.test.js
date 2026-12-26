@@ -23,9 +23,9 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
 
 const styles = {
   classic: { image: 55001, ranges: [[55000, 55065]] },
-  basic: { image: 55012, ranges: [[55000, 55354]] },
-  gauges: { image: 55004, ranges: [[55000, 55171]] },
-  bars: { image: 55010, ranges: [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55177]] },
+  basic: { image: 55012, ranges: [[55000, 55443]] },
+  gauges: { image: 55004, ranges: [[55000, 55176]] },
+  bars: { image: 55010, ranges: [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55182]] },
 };
 
 async function setup(t, style = 'gauges') {
@@ -41,7 +41,7 @@ async function setup(t, style = 'gauges') {
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Temperatures">' +
     (classic ? '<hmiState id="10"/>' : '') +
     `<imageIdModel id="${base}" imageId="55000"/>` +
-    `<imageIdModel id="${classic ? 34 : 202}" imageId="${image}"/>` +
+    `<imageIdModel id="${classic ? 32 : 202}" imageId="${image}"/>` +
     `<image id="${base + 100}" model="${base}"></image></pluginApp></pluginApps>`);
   const images = {};
   for (const [first, last] of ranges) {

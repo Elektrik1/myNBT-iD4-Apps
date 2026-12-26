@@ -2,6 +2,8 @@
 # the temperature dials, charge air band and engine state
 from pathlib import Path
 
+from PIL import Image
+
 from art import AIR, RING, STATES, backdrop, symbol
 from draw import WHITE
 from slanted import LIGHT, MARGIN, RED, cell, numerals
@@ -31,6 +33,14 @@ class Panel(SportPanel):
                     glyph = 55094 if not row and j == 1 else 55095
                     self.place(220+5*i+3*row+j, glyph, left, 200-self.images[55084].height)
 
+    # the backdrops of a manual car, and the engine state's place on them
+    def manual(self):
+        self.add(55172, (backdrop(width, pitch, unit, True) for width, pitch in ((1024, 240), (690, 230))
+                         for unit in ("°C", "°F")))
+        self.add(55176, [Image.new("RGBA", self.images[55168].size)])
+        self.place(246, 55176, 762, 172)
+        self.move([246], 314-762, 306-172)
+
     def generate(self, target):
         for base, width, pitch in ((55000, 1024, 240), (55002, 690, 230)):
             self.add(base, (backdrop(width, pitch, unit) for unit in ("°C", "°F")))
@@ -53,4 +63,5 @@ class Panel(SportPanel):
         self.sectors(235, 55052, AIR, 756, 162)
         self.digits(239, 55120, 76, 930, 140)
         self.place(245, 55168, 762, 270)
+        self.manual()
         return self.save(target)

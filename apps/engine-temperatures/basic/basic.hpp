@@ -5,14 +5,14 @@
 #include "apps/engine-temperatures/thermal.hpp"
 
 namespace sport_page {
-struct ThermalPanel : Thermal<235> {
+struct ThermalPanel : Thermal<241> {
     enum { pair_grace_ms = 10000, visit_grace_ms = 90000, result_lifetime_ms = 2400000, restart_drop_c = 10 };
     Sample baseline;
     uint64_t cold_ms, ready_ms, absent_ms, last_pair_ms;
     int last_water_c, last_oil_c, rate_tenths;
     bool running, returning;
 
-    explicit ThermalPanel(bool f) : Thermal<235>(f) { reset(); }
+    explicit ThermalPanel(bool f) : Thermal<241>(f) { reset(); }
 
     void reset() {
         cold_ms = ready_ms = absent_ms = last_pair_ms = 0;
@@ -117,10 +117,9 @@ struct ThermalPanel : Thermal<235> {
         at(235) = fahrenheit ? 55353 : 55228;
         const State water = row(0, data.coolant, data.valid & SPORT_COOLANT, coolant_hot);
         const State oilState = row(1, data.oil, data.valid & SPORT_OIL, oil_hot);
-        const State state = water == hot || oilState == hot ? hot : water < oilState ? water : oilState;
         warmUp(water < oilState ? water : oilState, data, now_ms);
         clockDigits(returning || (water == missing && oilState == missing) ? -1 : warmElapsed(now_ms));
-        at(220) = 55041 + state;
+        at(220) = 55041 + combined(water, oilState);
     }
 
     void diagnostics(const Sample& air, const Sample& gearbox) {
@@ -128,6 +127,23 @@ struct ThermalPanel : Thermal<235> {
         trend(gearbox.value < 79 ? rate_tenths : 1000);
         number(216, air.stamp && air.value >= air_hot ? 55025 : 55013, 3, shown(air.value), air.stamp != 0);
         at(219) = 55168 + (air.stamp ? level(air.value, 90, 30) : 0);
+        for (unsigned i = 236; i <= 240; ++i) at(i) = 55210;
+        at(241) = 55360;
+    }
+
+    // after engine(): charge air in the third row; the clock and the engine state move to their places beside it
+    void manual(const Sample& air) {
+        const unsigned lit = air.stamp ? level(air.value, 90, 40) : 0;
+        at(214) = row(2, air.value, air.stamp != 0, air_hot) == hot ? 55361 : 55037;
+        at(200) = 55355 + fahrenheit;
+        at(235) = 55357 + fahrenheit;
+        at(215) = 55362 + lit;
+        at(234) = 55403 + lit;
+        for (unsigned i = 221; i <= 225; ++i) at(i + 15) = at(i), at(i) = 55210;
+        at(241) = at(220);
+        at(220) = 55360;
+        for (unsigned i = 216; i <= 219; ++i) at(i) = i < 219 ? 55024 : 55359;
+        trend(1000);
     }
 };
 }

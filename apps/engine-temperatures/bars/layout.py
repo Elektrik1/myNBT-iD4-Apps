@@ -2,7 +2,9 @@
 # installed temperature images and their positions on the two screens
 from pathlib import Path
 
-from art import AIR, BARS, backdrop, states, units
+from PIL import Image
+
+from art import AIR, BARS, HIGHER, backdrop, states, units
 from slanted import LIGHT, MARGIN, RED, cell, numerals
 from sport_panel import Panel as SportPanel
 import split_screen
@@ -44,4 +46,7 @@ class Panel(SportPanel):
         self.place(220, 55174, 764, 268)
         self.digits(233, 55150, 930-cell(80), 104, -cell(80))
         self.band(AIR, 236, 55058, 752, 126)
+        self.add(55178, (backdrop(w, f, True) for w in (1024, split_screen.WIDTH) for f in (False, True)))
+        self.add(55182, [Image.new("RGBA", self.images[55174].size)])
+        self.place(241, 55182, 764, 268-HIGHER)
         return self.save(target)

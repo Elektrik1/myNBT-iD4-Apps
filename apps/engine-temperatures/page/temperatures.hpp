@@ -2,6 +2,7 @@
 // three independent diagnostic channels alongside the shared engine temperature feed
 #ifndef APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
 #define APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
+#include "platform/sport-page/gearbox.hpp"
 #include "platform/sport-page/sport-page.hpp"
 #include "platform/sport-page/styled_screen.hpp"
 #include "apps/engine-temperatures/style.hpp"
@@ -40,6 +41,7 @@ class Temperatures : public StyledScreen<ThermalPanel> {
     unsigned refused;
     uint64_t now_ms, oil_until_ms;
     ThermalPanel panel;
+    Gearbox car;  // kept across visits
 
     // The engine's own oil sensor takes the place of iDrive's value, which follows the gauge in the cluster. While its
     // answer is due the oil stays blank; an engine without one keeps iDrive's value.
@@ -54,6 +56,16 @@ class Temperatures : public StyledScreen<ThermalPanel> {
 public:
     Temperatures() : panel(false) { enter(); }
     unsigned readings() const { return SPORT_COOLANT | SPORT_OIL; }
+
+    const Feed* feed(unsigned i) const { return i ? 0 : &Gearbox::feed(); }
+    void deliver(unsigned, const char* text, uint64_t) {
+        const Gearbox::Type before = car.type();
+        car.deliver(text);
+        if (car.type() == before) return;
+        char message[32];
+        snprintf(message, sizeof message, "gearbox %s", car.name());
+        note(message);
+    }
 
     void enter() {
         channels.load(TEMP_CHANNELS);
@@ -78,7 +90,7 @@ public:
         unsigned mask = 0;
         for (unsigned i = 0; i < Channels::count; ++i)
             if (!recent(now, replies[i].stamp, replies[i].rejected ? rejectedRetryMs : 2001)) mask |= 1u << i;
-        return mask & ~refused;
+        return mask & ~refused & ~(car.isManual() ? 1u << Channels::gearbox : 0);
     }
 
     void didRefused(unsigned i) {
@@ -100,6 +112,7 @@ public:
         replies[i].record(channels.did(i), raw, stamp, degrees, valid);
         Sample value = {stamp, degrees};
         const bool gearbox = i == Channels::gearbox;
+        if (gearbox) car.unitAnswered();
         if (gearbox && !recent(stamp, samples[i].stamp, 6001)) panel.gearboxRate(Sample());
         samples[i] = valid ? value : Sample();
         if (gearbox) panel.gearboxRate(samples[i]);
@@ -116,7 +129,8 @@ public:
 
     void select(const SportData& data, unsigned* ids) {
         panel.engine(measured(data), now_ms);
-        panel.diagnostics(samples[Channels::air], samples[Channels::gearbox]);
+        if (car.isManual()) panel.manual(samples[Channels::air]);
+        else panel.diagnostics(samples[Channels::air], samples[Channels::gearbox]);
         show(panel, ids);
     }
 
