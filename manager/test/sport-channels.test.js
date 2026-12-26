@@ -10,6 +10,7 @@ const { identify } = require('#nbt/identify');
 const { profilesFor } = require('#nbt/profiles');
 const { CHANNELS, TABLES, fallbackChannels } = require('#nbt/sport-channels');
 const { sportDescriptor } = require('#nbt/sport-status');
+const { useDetected } = require('../src/renderer/detected-tables');
 const channels = require('../../apps/engine-temperatures/installer/channels');
 const paths = require('../../apps/engine-temperatures/installer/paths');
 
@@ -102,6 +103,24 @@ test('explicit tables outrank conflicting identification and a cleared selection
   await remote.writeSettings(remote.prepareSettings({ dids: {} }));
   assert.deepEqual(await remote.readChannels(), { 12: '', 18: '' });
   await assert.rejects(fs.stat(path(TABLES)), { code: 'ENOENT' });
+});
+
+test('Manual gearbox reads nothing from the gearbox, is remembered and gives way to a detected one', async t => {
+  const { remote, path } = await setup(t, selected);
+  const [engine, gearbox] = app.settingsFields;
+  assert.ok(gearbox.options.some(({ value }) => value === 'manual'));
+  assert.ok(engine.options.every(({ value }) => value !== 'manual'));
+  for (const table of ['MEVD172Y', '']) {
+    const dids = { 12: table, 18: 'manual' };
+    await remote.writeSettings(remote.prepareSettings({ dids }));
+    assert.deepEqual(await remote.readChannels(), dids);
+    assert.equal(await fs.readFile(path(CHANNELS), 'utf8'), channels.prepare({ 12: table, 18: '' }).toString());
+  }
+  await fs.unlink(path(TABLES));
+  assert.deepEqual(await remote.readChannels(), { 12: '', 18: '' });
+  assert.throws(() => channels.prepare({ 12: 'manual', 18: '' }), /Unknown engine control unit table: manual/);
+  assert.deepEqual(useDetected({ 12: '', 18: 'manual' }, { 18: 'GSB231' }, { 12: '', 18: '' }).values,
+    { 12: '', 18: 'GSB231' });
 });
 
 test('a failed table write cannot leave a stale choice for identical channels', async t => {

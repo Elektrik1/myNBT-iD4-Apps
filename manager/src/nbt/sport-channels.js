@@ -8,6 +8,9 @@ const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
 const CHANNELS = 'channels';
 const TABLES = 'channels.sgbd';
 const UNITS = { '12': 'Engine', '18': 'Gearbox' };
+const GEARBOX = '18';
+// a choice without a table: it reads nothing, like Not selected, and is remembered
+const MANUAL = 'manual';
 
 function tableName(table) {
   return NAMES.find(variant => variant.table === table)?.name ?? table;
@@ -34,6 +37,7 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
 
   const options = ecu => [
     { value: '', label: 'Not selected' },
+    ...(ecu === GEARBOX ? [{ value: MANUAL, label: 'Manual gearbox (no control unit)' }] : []),
     ...Object.entries(PROFILES).filter(([table, profile]) => profile.ecu === ecu &&
       values.some(name => VALUES[name].ecu === ecu && line(name, table) !== '-'))
       .map(([table]) => ({ value: table, label: tableName(table) + ' (' + table + ')' })),
@@ -41,7 +45,8 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
 
   const settingsFields = units.map(ecu => ({
     key: ecu, label: UNITS[ecu] + ' control unit table', value: defaults[ecu], options: options(ecu),
-    tip: 'The diagnostic table the values are read with. Detect control units chooses it for your car.',
+    tip: 'The diagnostic table the values are read with. Detect control units chooses it for your car.' +
+      (ecu === GEARBOX ? ' A manual gearbox has none; the page in iDrive finds out by itself.' : ''),
   }));
   const settingsTitle = 'Control unit tables';
   const settingsNote = 'Detect control units picks them for your car. Without a table the engine values are not read.';
@@ -51,13 +56,14 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
     settings = settings?.dids ?? settings;
     const chosen = Object.fromEntries(units.map(ecu => [ecu, String(settings[ecu] ?? defaults[ecu])]));
     for (const ecu of units) {
-      const known = Object.hasOwn(PROFILES, chosen[ecu]) && PROFILES[chosen[ecu]].ecu === ecu;
+      const known = Object.hasOwn(PROFILES, chosen[ecu]) ? PROFILES[chosen[ecu]].ecu === ecu :
+        ecu === GEARBOX && chosen[ecu] === MANUAL;
       if (chosen[ecu] && !known) {
         throw new InstallError('Unknown ' + UNITS[ecu].toLowerCase() + ' control unit table: ' + chosen[ecu]);
       }
     }
     // an app whose reader has no built-in table writes nothing when nothing is chosen, so the reader stays off
-    const selected = units.some(ecu => chosen[ecu]);
+    const selected = units.some(ecu => chosen[ecu] && chosen[ecu] !== MANUAL);
     if (!used && !selected) return { channels: null, tables: null };
     // a unit left on Not selected reads none of its values; it never falls back to a built-in table
     const lines = values.map(name => line(name, chosen[VALUES[name].ecu]));
@@ -67,7 +73,7 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
     }
     return {
       channels: Buffer.from(lines.join('\n') + '\n'),
-      tables: selected ? Buffer.from(JSON.stringify(chosen) + '\n') : null,
+      tables: units.some(ecu => chosen[ecu]) ? Buffer.from(JSON.stringify(chosen) + '\n') : null,
     };
   }
 
@@ -110,7 +116,8 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
     if (lines.pop() !== '' || lines.length !== values.length || (!used && lines.every(s => s === '-'))) return null;
     const result = { ...defaults };
     for (const { key: ecu, options } of settingsFields) {
-      const matches = options.map(option => option.value).filter(table =>
+      // only the saved name tells Manual gearbox from Not selected
+      const matches = options.map(option => option.value).filter(table => table !== MANUAL &&
         values.every((name, i) => VALUES[name].ecu !== ecu || line(name, table) === lines[i]));
       if (!matches.length) return null;
       if (matches.length === 1) result[ecu] = matches[0];

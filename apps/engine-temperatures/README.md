@@ -56,6 +56,11 @@ The page then no longer asks for DA12. A silent or refused gearbox is no proof o
 [Sport page](../../platform/sport-page/README.md) describes the check. The page log has the property's first text and
 `gearbox manual` or `gearbox automatic`. No manual car has confirmed it yet.
 
+In Apps Manager choose **Manual gearbox (no control unit)** as the gearbox control unit table. It reads nothing, like **Not
+selected**, and has no influence on the page, which finds the kind of gearbox itself. **Detect control units** shows
+"no answer" for the gearbox of such a car and does not choose it: an automatic can miss a question too. Choose the engine
+table as in any other car, because charge air comes from it.
+
 ## Two oil temperatures
 
 iDrive's value follows the gauge in the instrument cluster, which can read more than the oil has: owners of diesels saw
