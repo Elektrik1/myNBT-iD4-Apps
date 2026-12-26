@@ -15,14 +15,18 @@ function releaseSource(id, { repository, asset }) {
   return { repository, asset };
 }
 
-// the looks an app comes in, the default first; each has its own picture, which the window shows before installing
-function styleList(root, id, styles) {
+// the looks an app comes in, the default first; each has its own picture, which the window shows before installing, and
+// another one when the app has a second payload for a manual gearbox
+function styleList(root, id, styles, manualGearbox) {
   if (styles === undefined) return undefined;
   const known = Array.isArray(styles) ? styles.map(style => STYLES.indexOf(style?.id)) : [];
   const valid = known.length > 1 && known.every((place, index) => place > (known[index - 1] ?? -1)) &&
-    styles.every(({ name, image }) => [name, image].every(text => typeof text === 'string' && text));
+    styles.every(({ name, image, manualImage }) => [name, image, ...(manualGearbox ? [manualImage] : [])]
+      .every(text => typeof text === 'string' && text));
   if (!valid) throw new Error(id + '/app.json: bad styles');
-  return styles.map(({ id: style, name, image }) => ({ id: style, name, image: pathToFileURL(join(root, image)).href }));
+  const url = image => pathToFileURL(join(root, image)).href;
+  return styles.map(({ id: style, name, image, manualImage }) =>
+    ({ id: style, name, image: url(image), ...(manualGearbox && { manualImage: url(manualImage) }) }));
 }
 
 // every apps/<id>/app.json is one app; an app without an installer yet is not offered
@@ -51,9 +55,9 @@ function readApp(root, id) {
   const project = typeof entry.project === 'string' && /^https:\/\/github\.com\/[A-Za-z0-9/._-]+$/.test(entry.project) ?
     entry.project : undefined;
   const releases = entry.releases && releaseSource(id, entry.releases);
-  const styles = styleList(root, id, entry.styles);
   // the app has a second payload for a car with a manual gearbox
   const manualGearbox = entry.manualGearbox === true;
+  const styles = styleList(root, id, entry.styles, manualGearbox);
   return { ...installer, id, releases, styles, manualGearbox, name, description, license, engine, controlUnit, order,
     isNew, authors, project, image: pathToFileURL(join(root, image)).href };
 }

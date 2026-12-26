@@ -3,10 +3,14 @@
   "description": "Coolant, engine oil, gearbox oil and charge air temperatures in °C or °F.",
   "image": "docs/images/engine-temperatures.png",
   "styles": [
-    { "id": "basic", "name": "Basic", "image": "docs/images/engine-temperatures.png" },
-    { "id": "gauges", "name": "M Gauges", "image": "docs/images/engine-temperatures-gauges.png" },
-    { "id": "bars", "name": "M Bars", "image": "docs/images/engine-temperatures-bars.png" },
-    { "id": "classic", "name": "Classic", "image": "docs/images/engine-temperatures-classic.png" }
+    { "id": "basic", "name": "Basic", "image": "docs/images/engine-temperatures.png",
+      "manualImage": "docs/images/engine-temperatures-manual.png" },
+    { "id": "gauges", "name": "M Gauges", "image": "docs/images/engine-temperatures-gauges.png",
+      "manualImage": "docs/images/engine-temperatures-gauges-manual.png" },
+    { "id": "bars", "name": "M Bars", "image": "docs/images/engine-temperatures-bars.png",
+      "manualImage": "docs/images/engine-temperatures-bars-manual.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/engine-temperatures-classic.png",
+      "manualImage": "docs/images/engine-temperatures-classic-manual.png" }
   ],
   "manualGearbox": true,
   "order": 8,

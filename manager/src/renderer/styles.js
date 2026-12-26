@@ -28,6 +28,13 @@
     return Boolean(now) && chosen(app, state) !== now;
   }
 
+  // manual: Manual gearbox is chosen, which installs a page that looks different
+  const pictureOf = (style, manual) => manual && style.manualImage || style.image;
+
+  function setPicture(image, source) {
+    if (image.src !== source) image.src = source;
+  }
+
   function card(app, style, choose) {
     const label = document.createElement('label');
     label.className = 'style-card';
@@ -40,7 +47,6 @@
       choose();
     });
     const picture = document.createElement('img');
-    picture.src = style.image;
     picture.alt = '';
     const name = document.createElement('strong');
     name.textContent = style.name;
@@ -52,20 +58,19 @@
     return label;
   }
 
-  function preview(app, style) {
+  function preview(app, style, manual) {
     const image = byId('app-image');
-    const source = style?.image ?? app.image;
-    if (image.src !== source) image.src = source;
+    setPicture(image, style ? pictureOf(style, manual) : app.image);
     image.alt = app.payloadFolder === 'phone' ? '' : app.name + ' in iDrive' + (style ? ', style ' + style.name : '');
   }
 
   let shown;
-  function show(app, state, { busy, choose }) {
+  function show(app, state, { busy, choose, manual }) {
     const now = onUnit(app, state);
     if (left(app, state)) seen.set(app.id, left(app, state));
     else if (state && !state.error) seen.delete(app.id);
     const style = chosen(app, state);
-    preview(app, style);
+    preview(app, style, manual);
     const box = byId('styles');
     box.hidden = !style;
     if (!style) return;
@@ -74,6 +79,7 @@
     shown = app.id;
     for (const label of byId('style-list').children) {
       const input = label.querySelector('input');
+      setPicture(label.querySelector('img'), pictureOf(known(app, input.value), manual));
       input.checked = input.value === style.id;
       input.disabled = busy;
       label.querySelector('.badge').hidden = input.value !== now?.id;

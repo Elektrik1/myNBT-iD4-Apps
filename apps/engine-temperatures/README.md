@@ -43,7 +43,8 @@ M Bars shows the three main temperatures only.
 
 A manual gearbox reports no temperature, so every style comes in a second version for it. The gearbox table chosen in
 Apps Manager decides which one is installed: **Manual gearbox (no control unit)** installs that version, and every other
-choice, also **Not selected**, the usual one. Charge air takes the place of gearbox oil as a full-size reading:
+choice, also **Not selected**, the usual one. The pictures of the styles in Apps Manager follow the choice.
+Charge air takes the place of gearbox oil as a full-size reading:
 
 | Style | Charge air | The rest |
 |---|---|---|

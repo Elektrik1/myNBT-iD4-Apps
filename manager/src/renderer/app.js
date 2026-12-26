@@ -79,7 +79,8 @@ function render() {
   byId('settings-reset').disabled = busy;
   byId('restart').disabled = byId('download-logs').disabled = byId('detect').disabled = busy;
   byId('app').hidden = !descriptor;
-  if (descriptor) styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseStyle });
+  if (descriptor) styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseStyle,
+    manual: Boolean(descriptor.settingsFields) && settingValues(descriptor)['18'] === 'manual' });
   byId('intro').hidden = Boolean(descriptor);
   if (!descriptor) return;
 
@@ -864,6 +865,7 @@ document.addEventListener('control-units', () => {
   if (app?.settingsFields) {
     fillSettings(app, editedSettings.get(app.id) ?? savedSettings(app));
     showDetected(app);
+    render();
   }
 });
 

@@ -51,12 +51,16 @@ test('every style of an app has its folder, and a picture of its own', async () 
   const styled = [...discoverApps(root).values()].filter(({ styles }) => styles);
   assert.ok(styled.length);
   const pictures = new Set();
-  for (const { id, image, styles } of styled) {
+  for (const { id, image, styles, manualGearbox } of styled) {
     assert.equal(styles[0].image, image, id);
     for (const { id: style, image: picture } of styles) {
       await fs.access(join(root, 'apps', id, style, 'layout.py'));
       pictures.add((await fs.readFile(fileURLToPath(picture))).toString('base64'));
     }
+    assert.ok(styles.every(({ manualImage }) => Boolean(manualImage) === manualGearbox), id);
+    for (const { manualImage } of styles.filter(entry => entry.manualImage)) {
+      pictures.add((await fs.readFile(fileURLToPath(manualImage))).toString('base64'));
+    }
   }
-  assert.equal(pictures.size, styled.flatMap(({ styles }) => styles).length);
+  assert.equal(pictures.size, styled.flatMap(app => payloads(app)).length);
 });
