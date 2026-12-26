@@ -7,6 +7,13 @@
 #include "platform/sport-page/samples.hpp"
 
 namespace sport_page {
+// the build for a manual gearbox has no gearbox oil, and backdrops of its own
+#ifdef MANUAL_GEARBOX
+enum { manual_gearbox = 1, backdrops = 55500 };
+#else
+enum { manual_gearbox = 0, backdrops = 55000 };
+#endif
+
 struct ThermalState {
     enum { coolant_hot = 118, oil_hot = 151, gearbox_hot = 121, air_hot = 65 };
     enum State { missing, warming, ready, hot };
@@ -34,8 +41,8 @@ template<unsigned last> struct Thermal : ImageSet<200, last>, ThermalState {
     int shown(int celsius) const { return fahrenheit ? units::fahrenheit(celsius) : celsius; }
 
     State engineState(State water, State oil) {
-        at(200) = 55000 + fahrenheit;
-        at(201) = 55002 + fahrenheit;
+        at(200) = backdrops + fahrenheit;
+        at(201) = backdrops + 2 + fahrenheit;
         return combined(water, oil);
     }
 };

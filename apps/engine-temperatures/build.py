@@ -24,12 +24,14 @@ PROGRAMS = ("nbt_sport", "nbt_log")
 
 
 def page(args, stage):
-    panel, flag = styles.panel(HERE, args.style)
+    panel, flag = styles.panel(HERE, args.style, args.manual_gearbox)
     shared = ROOT / "platform/sport-page"
     files = ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "task.cpp", "popup.cpp", "settings.cpp")
     sources = [HERE / "page/entry.cpp", *(shared / f for f in files)]
     sources += ["-DSPORT_PAGE_CHANNELS=sport::channelCount", HERE / "reader/files.cpp"]
     sources.append(flag)
+    if args.manual_gearbox:
+        sources.append("-DMANUAL_GEARBOX")
     library = stage / f"lib{NAME}.so"
     nm, providers = build_library(args, library, sources)
     write_symbols(library, nm, providers, stage / "symbols.txt")
@@ -57,11 +59,12 @@ def main():
     source.add_argument("--hu", type=Path, help="root of the extracted NBT filesystem")
     source.add_argument("--fw", type=Path, default=ROOT / "local/hmi-libs", help="two Classic framework libraries")
     styles.add_argument(parser, HERE)
+    parser.add_argument("--manual-gearbox", action="store_true", help="the page for a car without a gearbox temperature")
     args = parser.parse_args()
     args.sdp = qnx.sdp_root()
     args.fw = (args.hu / "opt/hmi/lib" if args.hu else args.fw).resolve()
     qnx.use_toolchain()
-    folder = OUT / styles.folder(HERE, args.style)
+    folder = OUT / styles.folder(HERE, args.style, args.manual_gearbox)
     folder.mkdir(exist_ok=True, parents=True)
     os.environ["TMP"] = os.environ["TEMP"] = str(folder)
     reader = [ROOT / "platform/sport-reader/build.py", "--files", HERE / "reader/files.cpp", "--out", OUT / "reader"]

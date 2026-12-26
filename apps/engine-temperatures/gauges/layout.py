@@ -2,8 +2,6 @@
 # the temperature dials, charge air band and engine state
 from pathlib import Path
 
-from PIL import Image
-
 from art import AIR, RING, STATES, backdrop, symbol
 from draw import WHITE
 from slanted import LIGHT, MARGIN, RED, cell, numerals
@@ -11,8 +9,9 @@ from sport_panel import Panel as SportPanel
 
 
 class Panel(SportPanel):
-    def __init__(self):
+    def __init__(self, manual=False):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
+        self.manual = manual
 
     def sectors(self, model, base, shape, x, y):
         for i in range(shape.sectors):
@@ -33,35 +32,32 @@ class Panel(SportPanel):
                     glyph = 55094 if not row and j == 1 else 55095
                     self.place(220+5*i+3*row+j, glyph, left, 200-self.images[55084].height)
 
-    # the backdrops of a manual car, and the engine state's place on them
-    def manual(self):
-        self.add(55172, (backdrop(width, pitch, unit, True) for width, pitch in ((1024, 240), (690, 230))
-                         for unit in ("°C", "°F")))
-        self.add(55176, [Image.new("RGBA", self.images[55168].size)])
-        self.place(246, 55176, 762, 172)
-        self.move([246], 314-762, 306-172)
-
+    # a manual car has charge air on the third dial, and the engine alone beside or below the dials
     def generate(self, target):
-        for base, width, pitch in ((55000, 1024, 240), (55002, 690, 230)):
-            self.add(base, (backdrop(width, pitch, unit) for unit in ("°C", "°F")))
+        first = 55500 if self.manual else 55000
+        for base, width, pitch in ((first, 1024, 240), (first+2, 690, 230)):
+            self.add(base, (backdrop(width, pitch, unit, self.manual) for unit in ("°C", "°F")))
         self.add(55004, RING.states())
-        self.add(55052, AIR.states())
-        for base, size in ((55084, 60), (55120, 76), (55144, 38)):
+        if not self.manual:
+            self.add(55052, AIR.states())
+        for base, size in ((55084, 60),) if self.manual else ((55084, 60), (55120, 76), (55144, 38)):
             self.add(base, numerals(size))
             self.add(base+12, numerals(size, RED))
         self.add(55108, numerals(60, LIGHT))
         self.add(55168, (symbol(t, 232, 52, RED if t == "TOO HOT" else WHITE)
                          for t in ("−", "WARMING", "READY", "TOO HOT")))
-        self.place(200, 55000, 0, 0)
+        self.place(200, first, 0, 0)
         self.split = True
-        self.place(201, 55002, 0, 0)
+        self.place(201, first+2, 0, 0)
         self.dials(230)
-        self.digits(242, 55144, 38, 210, 354)
-        self.place(245, 55168, 440, 306)
+        if not self.manual:
+            self.digits(242, 55144, 38, 210, 354)
+        engine = 235 if self.manual else 245
+        self.place(engine, 55168, 314 if self.manual else 440, 306)
         self.split = False
         self.dials(240)
-        self.sectors(235, 55052, AIR, 756, 162)
-        self.digits(239, 55120, 76, 930, 140)
-        self.place(245, 55168, 762, 270)
-        self.manual()
+        if not self.manual:
+            self.sectors(235, 55052, AIR, 756, 162)
+            self.digits(239, 55120, 76, 930, 140)
+        self.place(engine, 55168, 762, 172 if self.manual else 270)
         return self.save(target)

@@ -131,8 +131,10 @@ g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_temperatures_host.cpp" "$TEMP
 run test_temperatures
 for style in basic gauges bars classic; do
     flag=$(echo "$style" | tr 'a-z' 'A-Z')
-    g++ -std=c++11 $F -DSTYLE_$flag "$TEMPS/$style/test_${style}_host.cpp" -o temps_style
-    run temps_style
+    for t in test_${style}_host test_manual_host; do
+        g++ -std=c++11 $F -DSTYLE_$flag "$TEMPS/$style/$t.cpp" -o temps_style
+        run temps_style
+    done
 done
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_fahrenheit_host.cpp" "$TEMPS/reader/files.cpp" -o test_fahrenheit
 run test_fahrenheit

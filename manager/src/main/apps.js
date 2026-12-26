@@ -52,8 +52,10 @@ function readApp(root, id) {
     entry.project : undefined;
   const releases = entry.releases && releaseSource(id, entry.releases);
   const styles = styleList(root, id, entry.styles);
-  return { ...installer, id, releases, styles, name, description, license, engine, controlUnit, order, isNew, authors, project,
-    image: pathToFileURL(join(root, image)).href };
+  // the app has a second payload for a car with a manual gearbox
+  const manualGearbox = entry.manualGearbox === true;
+  return { ...installer, id, releases, styles, manualGearbox, name, description, license, engine, controlUnit, order,
+    isNew, authors, project, image: pathToFileURL(join(root, image)).href };
 }
 
 function discoverApps(root) {

@@ -41,8 +41,9 @@ M Bars shows the three main temperatures only.
 
 ## Manual gearbox
 
-A manual gearbox reports no temperature. When the CDS property `engine.info` names one, charge air takes the place of
-gearbox oil as a full-size reading and the rest moves together, in every style and beside the split screen:
+A manual gearbox reports no temperature, so every style comes in a second version for it. The gearbox table chosen in
+Apps Manager decides which one is installed: **Manual gearbox (no control unit)** installs that version, and every other
+choice, also **Not selected**, the usual one. Charge air takes the place of gearbox oil as a full-size reading:
 
 | Style | Charge air | The rest |
 |---|---|---|
@@ -51,14 +52,12 @@ gearbox oil as a full-size reading and the rest moves together, in every style a
 | M Bars | third bar, 0–90 °C, also beside the split screen | ENGINE alone on the right |
 | Classic | third gauge, 0–100 °C or 40–200 °F | Engine centred below, or as the fourth row |
 
-The page then no longer asks for DA12. A silent or refused gearbox is no proof of a manual: without a clear word from
-`engine.info` the page keeps the layout with gearbox oil, and any answer to DA12 brings that layout back. The
-[Sport page](../../platform/sport-page/README.md) describes the check. The page log has the property's first text and
-`gearbox manual` or `gearbox automatic`. No manual car has confirmed it yet.
+This page never asks for DA12 and does not change its layout in the car. To change the version, choose the other gearbox
+and install again. **Check for updates** compares with the version for the gearbox that was installed.
 
-**Detect control units** in Apps Manager chooses **Manual gearbox (no control unit)** when the engine and DSC answer but
-no gearbox control unit does, asked three times. The choice reads nothing, like **Not selected**, and has no influence on
-the page, which goes by `engine.info`. The engine table still matters, because charge air comes from it.
+**Detect control units** chooses **Manual gearbox (no control unit)** when the engine and DSC answer but no gearbox
+control unit does, asked three times. The engine table still matters, because charge air comes from it. No manual car
+has confirmed the detection yet.
 
 ## Two oil temperatures
 
@@ -108,13 +107,16 @@ and diagnostic errors. QEMU simulates CDS and S3 records without MOST.
 
 Use QNX SDP 6.5 for x86, the Classic libraries in `local/hmi-libs`, Python with Pillow and Node.
 
-Build all four styles before staging. The default build goes to `page` and the others to `page-<style>` under `build/engine-temperatures`.
+Build all four styles, each with and without `--manual-gearbox`, before staging. The default build goes to `page`, the
+others to `page-<style>` and those for a manual gearbox to `page-<style>-manual` under `build/engine-temperatures`.
 
 ```sh
 for style in basic gauges bars classic; do
     python -B apps/engine-temperatures/build.py --style "$style"
+    python -B apps/engine-temperatures/build.py --style "$style" --manual-gearbox
     python -B apps/engine-temperatures/"$style"/test_panel.py
 done
+python -B apps/engine-temperatures/test_manual_panel.py
 node apps/engine-temperatures/installer/stage.js
 node tools/test/sport_package.js engine-temperatures
 npm test

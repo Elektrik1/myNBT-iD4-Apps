@@ -10,14 +10,15 @@ def add_argument(parser, app):
     parser.add_argument("--style", choices=found, default=found[0])
 
 
-# the first style of an app is built into page, another one into page-<style>
-def folder(app, style):
+# the first style of an app is built into page, another one into page-<style> and one for a manual gearbox into
+# page-<style>-manual
+def folder(app, style, manual=False):
     first = next(found for found in STYLES if (app / found / "layout.py").exists())
-    return "page" if style == first else "page-" + style
+    return f"page-{style}-manual" if manual else "page" if style == first else "page-" + style
 
 
 # the Panel of that style and the flag that gives the page its models
-def panel(app, style):
+def panel(app, style, manual=False):
     sys.path.insert(0, str(app / style))
     from layout import Panel
-    return Panel(), "-DSTYLE_" + style.upper()
+    return Panel(manual=True) if manual else Panel(), "-DSTYLE_" + style.upper()

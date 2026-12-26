@@ -42,7 +42,7 @@ function demoApp(app) {
   return {
     ...app,
     fileCount: count,
-    remote: session => session,
+    remote: session => Object.assign(Object.create(session), { readChannels: async () => stateOf(app.id).dids }),
     readSlots: undefined,
     async selectSlot(_nbt, slot, log) {
       await wait(400);
@@ -54,8 +54,11 @@ function demoApp(app) {
       log('[demo] removed slot ' + slot.toUpperCase());
       return setState(app.id, withoutSlot(stateOf(app.id), slot));
     },
-    loadPayload: async folder => ({ providers: [], files: {},
-      style: app.styles && (app.styles.find(({ id }) => id === basename(folder)) ?? app.styles[0]).id }),
+    loadPayload: async folder => {
+      const name = basename(folder);
+      const known = app.styles?.some(({ id }) => [id, id + '-manual'].includes(name));
+      return { providers: [], files: {}, style: known ? name : app.styles?.[0].id };
+    },
     loadPackage: version => ({ providers: version, files: [] }),
     async status(_nbt, log) {
       await wait(200);

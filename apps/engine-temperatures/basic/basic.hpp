@@ -5,14 +5,18 @@
 #include "apps/engine-temperatures/thermal.hpp"
 
 namespace sport_page {
-struct ThermalPanel : Thermal<241> {
+// a manual car has neither the small charge air bar nor the oil trend
+enum { engine_state = manual_gearbox ? 216 : 220, clock_model, split_bars = manual_gearbox ? 222 : 232,
+       split_page = split_bars + 3 };
+
+struct ThermalPanel : Thermal<split_page> {
     enum { pair_grace_ms = 10000, visit_grace_ms = 90000, result_lifetime_ms = 2400000, restart_drop_c = 10 };
     Sample baseline;
     uint64_t cold_ms, ready_ms, absent_ms, last_pair_ms;
     int last_water_c, last_oil_c, rate_tenths;
     bool running, returning;
 
-    explicit ThermalPanel(bool f) : Thermal<241>(f) { reset(); }
+    explicit ThermalPanel(bool f) : Thermal<split_page>(f) { reset(); }
 
     void reset() {
         cold_ms = ready_ms = absent_ms = last_pair_ms = 0;
@@ -75,25 +79,29 @@ struct ThermalPanel : Thermal<241> {
         return absent_ms && !seconds ? -1 : seconds;
     }
 
-    State row(unsigned index, int degrees, bool valid, int red) {
+    void bar(unsigned index, State word, int degrees, bool valid, int low, int span) {
         const unsigned model = 201 + index * 5;
-        const State state = status(degrees, valid, red);
         number(model, 55001, 3, shown(degrees), valid);
-        at(model+3) = 55037 + state;
-        const unsigned lit = valid ? level(degrees-40, 120, 40) : 0;
+        at(model+3) = 55037 + word;
+        const unsigned lit = valid ? level(degrees-low, span, 40) : 0;
         at(model+4) = 55045 + 41 * index + lit;
-        at(232+index) = 55229 + 41 * index + lit;
+        at(split_bars+index) = 55229 + 41 * index + lit;
+    }
+
+    State row(unsigned index, int degrees, bool valid, int red) {
+        const State state = status(degrees, valid, red);
+        bar(index, state, degrees, valid, 40, 120);
         return state;
     }
 
     void clockDigits(int64_t seconds) {
-        number(221, 55199, 5, 0, false);
+        number(clock_model, 55199, 5, 0, false);
         if (seconds < 0 || seconds >= 6000) return;
-        at(221) = 55199 + seconds % 10;
-        at(222) = 55199 + seconds / 10 % 6;
-        at(223) = 55211;
-        at(224) = 55199 + seconds / 60 % 10;
-        if (seconds >= 600) at(225) = 55199 + seconds / 600;
+        at(clock_model) = 55199 + seconds % 10;
+        at(clock_model+1) = 55199 + seconds / 10 % 6;
+        at(clock_model+2) = 55211;
+        at(clock_model+3) = 55199 + seconds / 60 % 10;
+        if (seconds >= 600) at(clock_model+4) = 55199 + seconds / 600;
     }
 
     void trend(int celsius_tenths) {
@@ -113,37 +121,23 @@ struct ThermalPanel : Thermal<241> {
 
     // warm-up ends when both readings are past warming, even while one of them is too hot
     void engine(const SportData& data, uint64_t now_ms) {
-        at(200) = fahrenheit ? 55352 : 55000;
-        at(235) = fahrenheit ? 55353 : 55228;
+        at(200) = manual_gearbox ? backdrops + fahrenheit : fahrenheit ? 55352 : 55000;
+        at(split_page) = manual_gearbox ? backdrops + 2 + fahrenheit : fahrenheit ? 55353 : 55228;
         const State water = row(0, data.coolant, data.valid & SPORT_COOLANT, coolant_hot);
         const State oilState = row(1, data.oil, data.valid & SPORT_OIL, oil_hot);
+        const State state = water == hot || oilState == hot ? hot : water < oilState ? water : oilState;
         warmUp(water < oilState ? water : oilState, data, now_ms);
         clockDigits(returning || (water == missing && oilState == missing) ? -1 : warmElapsed(now_ms));
-        at(220) = 55041 + combined(water, oilState);
+        at(engine_state) = 55041 + state;
     }
 
     void diagnostics(const Sample& air, const Sample& gearbox) {
+        const bool red = air.stamp && air.value >= air_hot;
+        if (manual_gearbox) return bar(2, red ? hot : missing, air.value, air.stamp != 0, 0, 90);
         row(2, gearbox.value, gearbox.stamp != 0, gearbox_hot);
         trend(gearbox.value < 79 ? rate_tenths : 1000);
-        number(216, air.stamp && air.value >= air_hot ? 55025 : 55013, 3, shown(air.value), air.stamp != 0);
+        number(216, red ? 55025 : 55013, 3, shown(air.value), air.stamp != 0);
         at(219) = 55168 + (air.stamp ? level(air.value, 90, 30) : 0);
-        for (unsigned i = 236; i <= 240; ++i) at(i) = 55210;
-        at(241) = 55360;
-    }
-
-    // after engine(): charge air in the third row; the clock and the engine state move to their places beside it
-    void manual(const Sample& air) {
-        const unsigned lit = air.stamp ? level(air.value, 90, 40) : 0;
-        at(214) = row(2, air.value, air.stamp != 0, air_hot) == hot ? 55361 : 55037;
-        at(200) = 55355 + fahrenheit;
-        at(235) = 55357 + fahrenheit;
-        at(215) = 55362 + lit;
-        at(234) = 55403 + lit;
-        for (unsigned i = 221; i <= 225; ++i) at(i + 15) = at(i), at(i) = 55210;
-        at(241) = at(220);
-        at(220) = 55360;
-        for (unsigned i = 216; i <= 219; ++i) at(i) = i < 219 ? 55024 : 55359;
-        trend(1000);
     }
 };
 }

@@ -45,7 +45,7 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
   const settingsFields = units.map(ecu => ({
     key: ecu, label: UNITS[ecu] + ' control unit table', value: defaults[ecu], options: options(ecu),
     tip: 'The diagnostic table the values are read with. Detect control units chooses it for your car.' +
-      (ecu === GEARBOX ? ' A manual gearbox has none; the page in iDrive finds out by itself.' : ''),
+      (ecu === GEARBOX ? ' Manual gearbox installs the app without a gearbox temperature.' : ''),
   }));
   const settingsTitle = 'Control unit tables';
   const settingsNote = 'Detect control units picks them for your car. Without a table the engine values are not read.';

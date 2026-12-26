@@ -6,6 +6,7 @@ const { after, before, test } = require('node:test');
 const { elf } = require('#tools/fake-payload');
 const { discoverApps } = require('#main/apps');
 const { RT } = require('#nbt/phone/paths');
+const { payloads } = require('#nbt/style-choice');
 const { RESET_COMMAND } = require('#nbt/restart');
 const { openManager, ROOT } = require('../tools/qnx/window');
 
@@ -120,8 +121,8 @@ for (const [id, app] of pages) {
   if (app.styles) {
     test(app.name + ': every style installs over the one before it and is read back', async () => {
       const word = paths.managedPath('style');
-      for (const { id: style } of [...app.styles, app.styles[0]]) {
-        await manager.operate(id, 'install', { style, ...(ENGINE[id] && { settings: { dids: ENGINE[id] } }) });
+      for (const { style, dids = ENGINE[id] } of [...payloads(app), payloads(app)[0]]) {
+        await manager.operate(id, 'install', { style, ...(dids && { settings: { dids } }) });
         const state = (await manager.connect())[id];
         assert.ok(state.installed && !state.error, JSON.stringify(state));
         assert.equal(state.style, style);

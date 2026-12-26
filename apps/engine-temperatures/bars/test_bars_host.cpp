@@ -14,7 +14,7 @@ static void band(const unsigned* ids, unsigned base, unsigned sectors, unsigned 
 static void sample() {
     ThermalPanel panel(units::resolve(units::metric, units::Car()).fahrenheit);
     const unsigned* ids = panel.ids;
-    assert(panel.start == 200 && panel.count == 42);
+    assert(panel.start == 200 && panel.count == 41);
     SportData data = {0, 0, 0, 96, 108, SPORT_OIL | SPORT_COOLANT};
     Sample air = {1000, 38}, box = {1000, 84};
     panel.engine(data);
@@ -34,33 +34,8 @@ static void sample() {
     assert(ids[21] == 55110 && ids[24] == 55136 && ids[33] == 55160);
 }
 
-// charge air takes the third bar and leaves its own, and the engine state its place
-static void manualCar() {
-    ThermalPanel panel(false);
-    const unsigned* ids = panel.ids;
-    const SportData data = {0, 0, 0, 96, 108, SPORT_OIL | SPORT_COOLANT};
-    Sample air = {1000, 38};
-    panel.engine(data);
-    panel.manual(air);
-    band(ids+2, 55010, 6, 17);
-    band(ids+14, 55010, 6, 15);
-    band(ids+36, 55058, 5, 0);
-    const unsigned digits[] = {55103, 55108, 55111, 55137, 55161, 55161, 55161};
-    assert(!memcmp(ids+29, digits, sizeof digits));
-    assert(ids[0] == 55178 && ids[1] == 55180 && ids[20] == 55182 && ids[41] == 55176);
-    air.value = 65;
-    panel.fahrenheit = true;
-    panel.engine(data);
-    panel.manual(air);
-    assert(ids[0] == 55179 && ids[1] == 55181 && ids[29] == 55125 && ids[41] == 55176);
-    panel.engine(data);
-    panel.diagnostics(air, Sample());
-    assert(ids[0] == 55001 && ids[20] == 55176 && ids[41] == 55182);
-}
-
 int main() {
     sample();
-    manualCar();
     const units::Car car = {1, 1, 2, 1, 1, true};
     ThermalPanel panel(units::resolve(units::imperial, units::Car()).fahrenheit);
     SportData data = {0, 0, 0, 78, 79, SPORT_OIL | SPORT_COOLANT};

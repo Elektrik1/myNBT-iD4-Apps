@@ -26,9 +26,12 @@ def stage_identify():
     shutil.copyfile(built / "nbt_identify", target / "nbt_identify")
 
 
+def info(app):
+    return json.loads((app / "app.json").read_text(encoding="utf-8"))
+
+
 def styles(app):
-    info = json.loads((app / "app.json").read_text(encoding="utf-8"))
-    return [entry["id"] for entry in info.get("styles", [])]
+    return [entry["id"] for entry in info(app).get("styles", [])]
 
 
 def stage_boost(fw):
@@ -46,6 +49,8 @@ def stage_sport(name, fw):
     for style in styles(app) or [None]:
         options = ["--style", style] if style else []
         run(sys.executable, "-B", app / "build.py", "--fw", fw, *options)
+        if info(app).get("manualGearbox"):
+            run(sys.executable, "-B", app / "build.py", "--fw", fw, *options, "--manual-gearbox")
     run("node", app / "installer/stage.js")
 
 

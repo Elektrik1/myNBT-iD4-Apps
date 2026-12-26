@@ -47,33 +47,6 @@ static void revisitBeforeReadings() {
     assert(warm.warmElapsed(692000) == 691);
 }
 
-// charge air takes the third row, and the clock and the engine state move beside it
-static void manualCar() {
-    ThermalPanel panel(false);
-    const SportData pair = {0, 0, 0, 70, 70, SPORT_COOLANT | SPORT_OIL}, ready = {0, 0, 0, 96, 108, pair.valid};
-    panel.engine(pair, 1000);
-    panel.engine(ready, 66000);
-    Sample air = {66000, 38};
-    panel.manual(air);
-    assert(panel.at(200) == 55355 && panel.at(235) == 55357 && panel.at(205) == 55064);
-    assert(panel.at(211) == 55009 && panel.at(212) == 55004 && panel.at(214) == 55037);
-    assert(panel.at(215) == 55362 + 17 && panel.at(234) == 55403 + 17);
-    assert(panel.at(236) == 55204 && panel.at(238) == 55211 && panel.at(239) == 55200 && panel.at(241) == 55043);
-    assert(panel.at(221) == 55210 && panel.at(225) == 55210 && panel.at(220) == 55360 && panel.at(231) == 55227);
-    assert(panel.at(216) == 55024 && panel.at(218) == 55024 && panel.at(219) == 55359);
-    air.value = 65;
-    panel.fahrenheit = true;
-    panel.engine(ready, 66000);
-    panel.manual(air);
-    assert(panel.at(214) == 55361 && panel.at(215) == 55391 && panel.at(200) == 55356 && panel.at(235) == 55358);
-    panel.manual(Sample());
-    assert(panel.at(211) == 55011 && panel.at(214) == 55037 && panel.at(215) == 55362 && panel.at(234) == 55403);
-    // the layout of an automatic leaves nothing of it behind
-    panel.engine(ready, 66000);
-    panel.diagnostics(air, Sample());
-    assert(panel.at(236) == 55210 && panel.at(241) == 55360 && panel.at(220) == 55043 && panel.at(200) == 55352);
-}
-
 int main() {
     const units::Car car = {1, 1, 2, 1, 1, true};
     ThermalPanel panel(units::resolve(units::metric, car).fahrenheit);
@@ -101,5 +74,4 @@ int main() {
     assert(panel.at(221) == 55209 && panel.at(231) == 55227);
     warmResume();
     revisitBeforeReadings();
-    manualCar();
 }

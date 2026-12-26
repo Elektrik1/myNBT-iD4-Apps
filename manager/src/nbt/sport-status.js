@@ -5,6 +5,7 @@ const { join } = require('node:path');
 const { check } = require('./page-install');
 const { removeLogs, saveLogs } = require('./page-logs');
 const { sportRemote } = require('./sport-page');
+const { chosenPayload, payloads, styleFolder } = require('./style-choice');
 const { FIELD, NOTE } = require('./units-setting');
 
 function sportStatus(paths, channels = null, units = true) {
@@ -62,13 +63,16 @@ async function stageSport(paths, loadPayload, source, target) {
   await fs.writeFile(join(target, 'symbols.txt'), symbols);
 }
 
-// stage.js of each app: every style in app.json
+// stage.js of each app: every payload that app.json names
 function stageBuild(id, paths, loadPayload) {
   const build = join(__dirname, '../../../build');
   const target = join(build, 'payload', id);
-  const { styles = [{}] } = require(join(build, '../apps', id, 'app.json'));
-  Promise.all(styles.map(({ id: style }, index) => stageSport(paths, loadPayload,
-    join(build, id, index ? 'page-' + style : 'page', 'payload'), index ? join(target, style) : target)))
+  const app = require(join(build, '../apps', id, 'app.json'));
+  Promise.all(payloads(app).map(({ style, dids }) => {
+    const folder = styleFolder(app, target, style, dids);
+    const page = folder === target ? 'page' : 'page-' + chosenPayload(app, style, dids);
+    return stageSport(paths, loadPayload, join(build, id, page, 'payload'), folder);
+  }))
     .then(() => console.log('Staged ' + target)).catch(error => {
       console.error(error.message);
       process.exitCode = 1;

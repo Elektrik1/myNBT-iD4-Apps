@@ -119,6 +119,8 @@ iDrive switches between both by itself, so the page's code updates all images an
 An app can come in several styles, listed in its `app.json`, each a package of its own that Apps Manager installs over
 the one before. A style is a folder with `layout.py`, its models and tests; the app's `style.hpp` picks the models and
 `tools/build/styles.py` gives `build.py` its `--style`. Derive the screen from `StyledScreen<Models>`.
+With `"manualGearbox": true` in `app.json` every style has a second package, which Apps Manager installs when **Manual
+gearbox** is chosen: `<style>-manual`, built with `build.py --manual-gearbox`. Temperatures is an example.
 The style `classic` looks built in. `panel/classic_page.py` places factory-style gauges and words that iDrive draws in its own
 font, always 36 pixels high, in white, grey or orange; `classic.hpp` fills them. `panel/classic_check.py` draws a preview.
 

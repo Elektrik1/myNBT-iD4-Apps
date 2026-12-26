@@ -23,25 +23,32 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
 
 const styles = {
   classic: { image: 55001, ranges: [[55000, 55065]] },
-  basic: { image: 55012, ranges: [[55000, 55443]] },
-  gauges: { image: 55004, ranges: [[55000, 55176]] },
-  bars: { image: 55010, ranges: [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55182]] },
+  basic: { image: 55012, ranges: [[55000, 55354]] },
+  gauges: { image: 55004, ranges: [[55000, 55171]] },
+  bars: { image: 55010, ranges: [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55177]] },
+  'classic-manual': { image: 55501, first: 55500, ranges: [[55500, 55565]] },
+  'basic-manual': { image: 55012, first: 55500,
+    ranges: [[55001, 55012], [55037, 55167], [55199, 55211], [55229, 55351], [55500, 55503]] },
+  'gauges-manual': { image: 55004, first: 55500,
+    ranges: [[55004, 55051], [55084, 55119], [55168, 55171], [55500, 55503]] },
+  'bars-manual': { image: 55010, first: 55500,
+    ranges: [[55010, 55057], [55100, 55141], [55174, 55177], [55500, 55503]] },
 };
 
 async function setup(t, style = 'gauges') {
-  const { image, ranges } = styles[style];
+  const { image, first: page = 55000, ranges } = styles[style];
   const root = await fs.mkdtemp(join(tmpdir(), 'engine-temperatures-'));
   t.after(() => fs.rm(root, { force: true, recursive: true }));
   const unit = new FakeHeadUnit(join(root, 'unit'));
   await unit.seed();
   await fs.writeFile(join(root, TEXTS), zip({ 'de.txt': '100000=de\n1=Temperatures\n2=Temperatures\n' }));
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
-  const classic = style === 'classic';
+  const classic = style.startsWith('classic');
   const base = classic ? 31 : 200;
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Temperatures">' +
     (classic ? '<hmiState id="10"/>' : '') +
-    `<imageIdModel id="${base}" imageId="55000"/>` +
-    `<imageIdModel id="${classic ? 32 : 202}" imageId="${image}"/>` +
+    `<imageIdModel id="${base}" imageId="${page}"/>` +
+    `<imageIdModel id="${classic ? 34 : 202}" imageId="${image}"/>` +
     `<image id="${base + 100}" model="${base}"></image></pluginApp></pluginApps>`);
   const images = {};
   for (const [first, last] of ranges) {
@@ -66,14 +73,15 @@ for (const style of Object.keys(styles)) {
   test('install and identify ' + style, async t => {
     const { install, remote, files, unit } = await setup(t, style);
     const xml = files[XML];
-    const other = styles[style === 'basic' ? 'bars' : 'basic'];
+    const other = styles[style.startsWith('basic') ? 'bars' : 'basic'];
+    const settings = { style: style.replace('-manual', '') };
     files[XML] = Buffer.from(xml.toString().replace(styles[style].image, other.image));
-    const error = style === 'classic' ? /is not a Temperatures file/ : /is damaged/;
-    await assert.rejects(install({ style }), error);
+    const error = style.startsWith('classic') ? /is not a Temperatures file/ : /is damaged/;
+    await assert.rejects(install(settings), error);
     assert.deepEqual(unit.sent, []);
     files[XML] = xml;
-    await install({ style });
-    assert.equal((await app.status(remote, quiet)).style, style);
+    await install(settings);
+    assert.equal((await app.status(remote, quiet)).style, settings.style);
   });
 }
 

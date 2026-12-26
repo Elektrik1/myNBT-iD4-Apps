@@ -2,6 +2,7 @@
 // the look an app was installed with. Each is a payload of its own; the word in the app's folder tells the Manager which.
 const { join } = require('node:path');
 const { InstallError } = require('./errors');
+const { GEARBOX, MANUAL } = require('./identify');
 
 const STYLE = 'style';
 const STYLES = ['basic', 'gauges', 'bars', 'classic'];
@@ -14,10 +15,23 @@ function chosenStyle(app, style) {
   return found.id;
 }
 
-// the default style lies in the app's payload folder and every other one in a folder of its own inside it
-function styleFolder(app, folder, style) {
+// the payload for a style and the chosen control unit tables: an app with manualGearbox in app.json has a second one of
+// each style, for Manual gearbox
+function chosenPayload(app, style, dids) {
   const chosen = chosenStyle(app, style);
+  return app.manualGearbox && dids?.[GEARBOX] === MANUAL ? chosen + '-manual' : chosen;
+}
+
+// the default style lies in the app's payload folder and every other payload in a folder of its own inside it
+function styleFolder(app, folder, style, dids) {
+  const chosen = chosenPayload(app, style, dids);
   return chosen === null || chosen === app.styles[0].id ? folder : join(folder, chosen);
+}
+
+// every payload of an app, as the style and the tables that choose it
+function payloads(app) {
+  const styles = (app.styles ?? [{}]).map(({ id: style }) => ({ style }));
+  return app.manualGearbox ? styles.flatMap(entry => [entry, { ...entry, dids: { [GEARBOX]: MANUAL } }]) : styles;
 }
 
 function prepareStyle(settings) {
@@ -33,4 +47,4 @@ function parseStyle(data) {
   return STYLES.find(style => text === style + '\n' || text === style) ?? null;
 }
 
-module.exports = { STYLE, STYLES, chosenStyle, styleFolder, prepareStyle, parseStyle };
+module.exports = { STYLE, STYLES, chosenPayload, chosenStyle, payloads, styleFolder, prepareStyle, parseStyle };

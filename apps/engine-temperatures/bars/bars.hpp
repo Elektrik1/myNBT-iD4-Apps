@@ -6,8 +6,10 @@
 #include "platform/sport-page/dial.hpp"
 
 namespace sport_page {
-struct ThermalPanel : Thermal<241> {
-    explicit ThermalPanel(bool f) : Thermal<241>(f) {}
+enum { last_model = manual_gearbox ? 232 : 240 };
+
+struct ThermalPanel : Thermal<last_model> {
+    explicit ThermalPanel(bool f) : Thermal<last_model>(f) {}
 
     void bar(unsigned index, unsigned glyphs, int degrees, bool valid, int low, int span) {
         const unsigned model = 221 + index * 4;
@@ -32,22 +34,12 @@ struct ThermalPanel : Thermal<241> {
     }
 
     void diagnostics(const Sample& air, const Sample& gearbox) {
+        const bool red = air.stamp && air.value >= air_hot;
+        if (manual_gearbox) return bar(2, red ? 55124 : 55100, air.value, air.stamp != 0, 0, 90);
         row(2, gearbox.value, gearbox.stamp != 0, gearbox_hot);
-        number(233, air.stamp && air.value >= air_hot ? 55162 : 55150, 3, shown(air.value), air.stamp != 0);
+        number(233, red ? 55162 : 55150, 3, shown(air.value), air.stamp != 0);
         const unsigned lit = air.stamp ? level(air.value, 90, 30) : 0;
         for (unsigned i = 0; i < 5; ++i) at(236+i) = dial::image(55058, i, lit);
-        at(241) = 55182;
-    }
-
-    // after engine(): charge air on the third bar, and the engine state in its own place
-    void manual(const Sample& air) {
-        diagnostics(Sample(), Sample());
-        bar(2, air.stamp && air.value >= air_hot ? 55124 : 55100, air.value, air.stamp != 0, 0, 90);
-        for (unsigned i = 233; i <= 235; ++i) at(i) = 55161;
-        at(200) = 55178 + fahrenheit;
-        at(201) = 55180 + fahrenheit;
-        at(241) = at(220);
-        at(220) = 55182;
     }
 };
 }

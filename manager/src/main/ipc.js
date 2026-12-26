@@ -10,7 +10,7 @@ const { InstallError } = require('#nbt/errors');
 const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
 const { discoverApps } = require('./apps');
 const { checkPageUpdate } = require('#nbt/page-update');
-const { chosenStyle, styleFolder } = require('#nbt/style-choice');
+const { chosenPayload, chosenStyle, styleFolder } = require('#nbt/style-choice');
 const { exclusive, removal } = require('#nbt/operations');
 const { checkEngineTable } = require('#nbt/table-check');
 const { restartHeadUnit } = require('#nbt/restart');
@@ -215,16 +215,18 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return downloads.list(app);
   }, true);
 
-  // the files of the look that the window shows, and of no other one
-  async function stylePayload(app, style) {
-    const pack = await app.loadPayload(styleFolder(app, join(payload, app.payloadFolder ?? app.id), style), true);
-    if (app.styles && pack.style !== chosenStyle(app, style)) throw new InstallError('The files are of another style.');
+  // the files of the look that the window shows and for the chosen kind of gearbox, and of no other one
+  async function stylePayload(app, style, dids) {
+    const pack = await app.loadPayload(styleFolder(app, join(payload, app.payloadFolder ?? app.id), style, dids), true);
+    if (app.styles && pack.style !== chosenPayload(app, style, dids)) {
+      throw new InstallError('The files are of another style or for another gearbox.');
+    }
     return pack;
   }
 
   // a page comes with this build; a phone package comes from its project's releases
-  async function bundle(app, { version, style }, log, send) {
-    if (!app.releases) return stylePayload(app, style);
+  async function bundle(app, { version, style, dids }, log, send) {
+    if (!app.releases) return stylePayload(app, style, dids);
     send('installer:progress', { step: 'download', part: 0 });
     return downloads.load(app, version, log, part => send('installer:progress', { step: 'download', part }));
   }
@@ -552,7 +554,9 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     switch (operation) {
       case 'install': {
         await checkEngineTable(transport, settings, () => detectUnits(transport, log), log);
-        const { providers, files } = await bundle(app, { version, style }, log, send);
+        const dids = settings?.dids;
+        if (app.styles) log('Style: ' + chosenPayload(app, style, dids));
+        const { providers, files } = await bundle(app, { version, style, dids }, log, send);
         send('installer:progress', { step: 'connect' });
         const state = await manager.write(operation, () => app.install(nbt, providers, files, log, (step, copied) =>
           send('installer:progress', { step, copied, total: files.length }),
@@ -574,7 +578,9 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       case 'status':
         return withSlots(app, nbt, await manager.status(), log);
       case 'check-update': {
-        const pack = await bundle(app, { version, style }, log, send);
+        // an update is for the gearbox the app was installed for, whatever the window shows by now
+        const dids = app.manualGearbox ? await nbt.readChannels() : undefined;
+        const pack = await bundle(app, { version, style, dids }, log, send);
         const result = app.checkUpdate ? await app.checkUpdate(nbt, pack, log) : await checkPageUpdate(nbt, pack.files);
         log(app.name + (result.current ? ' is up to date.' : ': a different version is available.'));
         return result;

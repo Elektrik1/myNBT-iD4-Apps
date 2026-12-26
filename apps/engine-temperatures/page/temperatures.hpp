@@ -2,7 +2,6 @@
 // three independent diagnostic channels alongside the shared engine temperature feed
 #ifndef APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
 #define APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
-#include "platform/sport-page/gearbox.hpp"
 #include "platform/sport-page/sport-page.hpp"
 #include "platform/sport-page/styled_screen.hpp"
 #include "apps/engine-temperatures/style.hpp"
@@ -41,7 +40,9 @@ class Temperatures : public StyledScreen<ThermalPanel> {
     unsigned refused;
     uint64_t now_ms, oil_until_ms;
     ThermalPanel panel;
-    Gearbox car;  // kept across visits
+
+    // never asked: what the car lacks and, in a manual car, the gearbox
+    unsigned absent() const { return channels.absent() | (manual_gearbox ? 1u << Channels::gearbox : 0); }
 
     // The engine's own oil sensor takes the place of iDrive's value, which follows the gauge in the cluster. While its
     // answer is due the oil stays blank; an engine without one keeps iDrive's value.
@@ -57,19 +58,9 @@ public:
     Temperatures() : panel(false) { enter(); }
     unsigned readings() const { return SPORT_COOLANT | SPORT_OIL; }
 
-    const Feed* feed(unsigned i) const { return i ? 0 : &Gearbox::feed(); }
-    void deliver(unsigned, const char* text, uint64_t) {
-        const Gearbox::Type before = car.type();
-        car.deliver(text);
-        if (car.type() == before) return;
-        char message[32];
-        snprintf(message, sizeof message, "gearbox %s", car.name());
-        note(message);
-    }
-
     void enter() {
         channels.load(TEMP_CHANNELS);
-        refused = channels.absent();
+        refused = absent();
         for (unsigned i = 0; i < Channels::count; ++i) {
             replies[i] = Reply();
             samples[i] = Sample();
@@ -83,14 +74,14 @@ public:
     // the install's channels file in place of the built-in table; for tests and enter()
     void useChannels(const TempChannels& table) {
         channels = table;
-        refused = channels.absent();
+        refused = absent();
     }
 
     unsigned wantedDids(uint64_t now) const {
         unsigned mask = 0;
         for (unsigned i = 0; i < Channels::count; ++i)
             if (!recent(now, replies[i].stamp, replies[i].rejected ? rejectedRetryMs : 2001)) mask |= 1u << i;
-        return mask & ~refused & ~(car.isManual() ? 1u << Channels::gearbox : 0);
+        return mask & ~refused;
     }
 
     void didRefused(unsigned i) {
@@ -112,7 +103,6 @@ public:
         replies[i].record(channels.did(i), raw, stamp, degrees, valid);
         Sample value = {stamp, degrees};
         const bool gearbox = i == Channels::gearbox;
-        if (gearbox) car.unitAnswered();
         if (gearbox && !recent(stamp, samples[i].stamp, 6001)) panel.gearboxRate(Sample());
         samples[i] = valid ? value : Sample();
         if (gearbox) panel.gearboxRate(samples[i]);
@@ -129,8 +119,7 @@ public:
 
     void select(const SportData& data, unsigned* ids) {
         panel.engine(measured(data), now_ms);
-        if (car.isManual()) panel.manual(samples[Channels::air]);
-        else panel.diagnostics(samples[Channels::air], samples[Channels::gearbox]);
+        panel.diagnostics(samples[Channels::air], samples[Channels::gearbox]);
         show(panel, ids);
     }
 
