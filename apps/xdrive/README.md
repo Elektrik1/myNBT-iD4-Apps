@@ -17,7 +17,8 @@ buttons are iDrive's own, in its own font; the page brings only the blue light.
 
 ## Switching
 
-1. Stop, select **P** and leave the engine idling. A plug-in hybrid has to show READY instead.
+1. Stop, select **P** and leave the engine idling. A plug-in hybrid has to show READY instead. In a car with a manual
+   gearbox, set the parking brake instead of P.
 2. **Off:** press **Off**. The page asks **Switch xDrive off?** and names the warning above; the knob starts on
    **Cancel**. Press **Switch off** to go on. The question closes without a change after two minutes, when the car
    moves and with Back.
@@ -30,17 +31,17 @@ each question once. One failed check or missing answer means that nothing is sen
 
 | Check | Off | On |
 | --- | --- | --- |
-| Known DSC and gearbox (below) | yes | yes |
+| Known DSC and, except in a manual car, gearbox (below) | yes | yes |
 | Known transfer case | yes | not asked |
-| Selector in P, 0 km/h | yes | yes |
+| 0 km/h, and selector in P except in a manual car | yes | yes |
 | Engine between 400 and 2000 rpm, or READY in the plug-in hybrid | yes | yes |
 | DSC reports the function as on (Off) or off (On) | yes | yes |
 | Transfer case follows DSC and reports no emergency controller, unknown position or protection | yes | not asked |
 | Every measurement at most 2 seconds old, speed read last | yes | yes |
 | Less than 5 seconds since the program was started | yes | yes |
 
-Leaving the page, closing the wait, a fault of the page or a road speed above zero cancels a change that has not left
-yet; one that has left cannot be called back. Unless DSC refuses it, the program then waits 0.7 seconds and reads DSC
+Leaving the page, closing the wait, a fault of the page, a road speed above zero or, in a manual car, a parking brake
+that is released or no longer reported cancels a change that has not left yet; one that has left cannot be called back. Unless DSC refuses it, the program then waits 0.7 seconds and reads DSC
 and the transfer case once. If the result is uncertain, the page shows **Change not confirmed.** until fresh readings
 confirm either drive or a later switch succeeds. Look at the state before trying again.
 
@@ -76,9 +77,29 @@ Owners report switching both ways with DSC `0F1BD0`, `0F1860` and `0F1620` and g
 `0F1F20`: F10, F11, F15, F25, F32 and F34. The other indices rest on the table's description alone. For `0F18F0`, `0F1F30`,
 `0F1970`, `0F1C50`, `0F1CE0`, `0F14B8` and `0F1F20` the table name comes from NBTxDrive's list.
 
-A manual gearbox has no control unit that could report P, so those cars are not supported: a press shows **No answer:
-gearbox.** Cars with a double-clutch gearbox, front-wheel based models and cars with a different transfer case show
+Cars with a double-clutch gearbox, front-wheel based models and cars with a different transfer case show
 **Not supported in this car.**
+
+## Manual gearbox
+
+A manual gearbox has no control unit and no P. The page takes a car for a manual only when the CDS property `engine.info`
+says so: `gearboxType` 0 with 4 to 8 for `numberOfGears`. The [Sport page](../../platform/sport-page/README.md) describes
+the check. Everything else counts as an automatic, so a car that says nothing still shows **No answer: gearbox.** A gearbox
+that names itself outweighs the property.
+
+In a manual car the parking brake takes the place of P, for **Off** and for **On**. It comes from the CDS property
+`driving.parkingBrake`: 2, 8 and 32 mean set, 1, 4 and 16 released. Any other value, or none for three seconds, means
+unknown. The page shows **Set the parking brake.** or **No parking brake signal.** and starts nothing. It goes on watching
+the brake: once it is no longer set, the question closes and a change that has not left is cancelled. Speed, engine speed,
+DSC and transfer case are checked as in any other car.
+
+`nbt_xdrive` gets `manual` as its last argument and then asks the gearbox nothing. It cannot read the parking brake itself:
+the known diagnostic readings of it differ from car to car.
+
+> [!NOTE]
+> No manual car has confirmed this yet. The numbers come from BMW's app interface and from other projects that read it.
+> The page log has the first `engine.info` and `driving.parkingBrake` of each start, then `gearbox=` and `brake=` with
+> every change, so **Save logs** after a try shows what the car reported.
 
 ## The car render
 
@@ -116,7 +137,7 @@ every eight seconds, so it has the car soon after the start. With the engine run
 silent.
 
 For a change the page ends its reader, which first waits for the answer it still expects, and then starts `nbt_xdrive
-on|off <until_ms> <id>`. After a question without an answer the reader
+on|off <until_ms> <id>`, with `manual` at the end in a manual car. After a question without an answer the reader
 keeps the tunnel for up to eight seconds; when it needs longer than nine, nothing is sent. Both take the lock that
 every diagnostic reader uses. When a question got no answer, the program keeps the lock five seconds longer, as the
 reader does. It leaves one line, `<id> <outcome>`, in `/fs/ram3/xdrive-outcome`, and the page starts its reader again
@@ -147,6 +168,9 @@ tunnel, the presses and the texts. The Manager's QNX suite checks installation a
 - The diagnostic tables, exported by [ediabasx-docs-sgbd](https://github.com/emdzej/ediabasx-docs-sgbd):
   `LMV_FUNKTION` in the DSC tables, `STATUS_SOLLMOMENT` and `STATUS_KUPPLUNGSSTATUS` in LMV_01,
   `WAEHLHEBEL_ANZEIGE_STELLUNG` in the gearbox tables.
+- The numbers of `engine.info` and `driving.parkingBrake`: BMW's `CDSPropertyDefinesEngine_Internal.h` and its
+  neighbours, kept in [personalizeddrive](https://github.com/egflores/personalizeddrive), and the CDS notes of
+  [BimmerGestalt](https://github.com/BimmerGestalt), whose AAIdrive takes 2, 8 and 32 for a set parking brake.
 - [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by SFGtoha showed that the function can be switched from the head
   unit, and collected the owners' reports and logs this page relies on. The code here is written anew and contains
   none of it.

@@ -97,6 +97,7 @@ static void obstacles() {
     is(NULL, true, f);
 }
 
+
 static void hybrid() {
     Findings f = idling(1, 0x20);
     f.rpm = Answer();
@@ -107,6 +108,15 @@ static void hybrid() {
     is(NULL, false, f, true);
     f.drive_ready.uds[8] = 0;
     is("not-ready", false, f, true);
+}
+
+// a manual car has no P to ask for
+static void manual() {
+    Findings f = idling(1, 0x20);
+    f.manual = true;
+    is(NULL, false, f);
+    f.park = f.rpm = Answer();
+    is("engine-unknown", false, f);
 }
 
 static void answers() {
@@ -134,6 +144,7 @@ int main() {
     cars();
     obstacles();
     hybrid();
+    manual();
     answers();
     puts("recognised cars, conditions and answers passed");
 }

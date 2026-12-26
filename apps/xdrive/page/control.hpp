@@ -48,6 +48,7 @@ public:
         if (!car.supported() && !back) return say(car.obstacle(settled), now), answer_;
         if (moving) return say("Stop the car first.", now), "car moves";
         if (car.drive() == (on ? all_wheels : rear_wheels)) return "already";
+        if (car.unheld()) return say(car.unheld(), now), "car not held";
         answer_ = "";
         if (on) return start(true, now);
         asked_ = now;
@@ -65,6 +66,7 @@ public:
     }
 
     void withdraw() { asked_ = 0; }
+    void release() { withdraw(); cancel(); }  // the car moves, or nothing holds it any more
     void dismiss() { answer_ = ""; unsettled_ = false; }
     void ready(Popup popup, uint64_t now) { if (popup == ask_popup) ready_ = now; }
     void closed(Popup popup) {
@@ -86,15 +88,13 @@ public:
         if (car.complete() || settled) settling_ = false;
     }
 
-    const char* const* task(const char* program) {
+    // manual: the program cannot ask such a car for P
+    const char* const* task(const char* program, bool manual) {
         if (!start_) return 0;
         start_ = false;
         busy_ = true;
-        args_[0] = program;
-        args_[1] = wanted_ ? "on" : "off";
-        args_[2] = until_;
-        args_[3] = id_;
-        args_[4] = 0;
+        const char* const args[] = {program, wanted_ ? "on" : "off", until_, id_, manual ? "manual" : NULL, NULL};
+        memcpy(args_, args, sizeof args);
         return args_;
     }
 
@@ -144,7 +144,7 @@ private:
     const char* answer_;
     bool wanted_, start_, busy_, settling_, cancelled_, hidden_, unsettled_, doubt_, again_;
     char id_[24], until_[24];
-    const char* args_[5];
+    const char* args_[6];
 };
 }
 #endif

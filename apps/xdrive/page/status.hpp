@@ -3,11 +3,13 @@
 #ifndef APPS_XDRIVE_PAGE_STATUS_HPP
 #define APPS_XDRIVE_PAGE_STATUS_HPP
 #include "apps/xdrive/page/control.hpp"
+#include "apps/xdrive/page/feeds.hpp"
+#include "apps/xdrive/page/headline.hpp"
 #include "apps/xdrive/ram_files.h"
 #include "platform/sport-page/screen.hpp"
 
 namespace sport_page {
-void reportXDrive(const xdrive::Readings& data);
+void reportXDrive(const xdrive::Readings& data, const char* gearbox);
 void reportSwitch(const char* event, const char* detail);
 extern const char* const switch_program;
 
@@ -23,8 +25,11 @@ public:
     unsigned ticks() const { return 2; }
     bool tick(unsigned i) const { return tick_[i % 2]; }
     unsigned readings() const { return SPORT_RPM | SPORT_KMH; }
+    const Feed* feed(unsigned i) const { return xdrive::Feeds::feed(i); }
+    void deliver(unsigned i, const char* text, uint64_t ms) { feeds_.deliver(i, text, ms); guard(ms); }
     void enter() {
         data_ = previous_ = xdrive::Readings();
+        feeds_.enter();
         control_.reset();
         entered_ = moved_ = 0;
         moving_ = false;
@@ -35,6 +40,7 @@ public:
         if (!entered_) entered_ = ms;
         data_.expire(ms);
         control_.tick(ms);
+        guard(ms);
     }
     unsigned wantedDids(uint64_t) const { return data_.wanted(); }
     void didReply(unsigned i, unsigned raw, uint64_t ms) { data_.accept(i, raw, ms); }
@@ -45,6 +51,7 @@ public:
     // On and Off, then the popups' Cancel, Switch off and OK
     void press(unsigned i, uint64_t ms) {
         data_.expire(ms);
+        guard(ms);
         if (i < 2) {
             reportSwitch(i == 0 ? "press on" : "press off", control_.press(i == 0, data_, moving_, settled(ms), ms));
         } else if (i == 3) {
@@ -60,12 +67,11 @@ public:
     unsigned firstButton(unsigned i) const { return i == 0 ? 56 : 0; }
     void popupReady(unsigned i, uint64_t ms) { control_.ready(static_cast<xdrive::Popup>(i + 1), ms); }
     void popupClosed(unsigned i) { control_.closed(static_cast<xdrive::Popup>(i + 1)); }
-    const char* const* task(uint64_t) { return control_.task(switch_program); }
+    const char* const* task(uint64_t) { return control_.task(switch_program, data_.manual); }
     void moves(uint64_t ms) {
         moved_ = ms;
         moving_ = true;
-        control_.withdraw();
-        control_.cancel();
+        control_.release();
     }
     void taskStarts(uint64_t ms) { control_.launches(ms); }
     bool cancelTask() const { return control_.cancelled(); }
@@ -75,6 +81,7 @@ public:
         reportSwitch("outcome", control_.ended(ran ? RAM3_XDRIVE_OUTCOME : 0, ms));
         // what was read before the change says nothing about now
         data_ = previous_ = xdrive::Readings();
+        guard(ms);
         entered_ = ms;
         held_ = xdrive::unclear;
     }
@@ -84,9 +91,7 @@ public:
         if (moving_) control_.withdraw();
         control_.check(data_, settled(now_));
         draw(live, ids);
-        if (previous_.present != data_.present || previous_.refused != data_.refused ||
-            previous_.value[xdrive::Function] != data_.value[xdrive::Function] ||
-            previous_.request() != data_.request() || previous_.source() != data_.source()) reportXDrive(data_);
+        if (data_.differs(previous_)) reportXDrive(data_, feeds_.gearbox());
         previous_ = data_;
     }
     void blank(unsigned* ids) {
@@ -100,17 +105,10 @@ private:
     enum { checking_ms = 10000, rolls_ms = 2000, hold_ms = 10000 };  // hold: a missed answer and its quiet time
     bool settled(uint64_t ms) const { return ms - entered_ >= checking_ms; }
 
-    const char* headline(const SportData& live, xdrive::Drive shown, bool have) const {
-        using namespace xdrive;
-        if (data_.ruledOut()) return "Not supported in this car.";
-        if (!have) return !settled(now_) ? "Checking..." : data_.asleep() ? "Start the engine." : "No xDrive data.";
-        switch (shown) {
-            case all_wheels: return "All-wheel drive.";
-            case rear_wheels: return "Rear-wheel drive.";
-            case standby: return (live.valid & SPORT_RPM) && live.rpm ? "State not confirmed." : "Start the engine.";
-            case fallback: return data_.engine_off ? "Start the engine." : "Transfer case fallback.";
-            default: return "State not confirmed.";
-        }
+    // the kind of gearbox outlives a visit and a change; a manual car whose parking brake goes may not be switched
+    void guard(uint64_t ms) {
+        feeds_.tell(data_, ms);
+        if (data_.unheld()) control_.release();
     }
 
     void draw(const SportData& live, unsigned* ids) {
@@ -131,7 +129,8 @@ private:
         const bool hold = !open && !doubt && !data_.complete() && held_ != unclear && now_ - heldAt_ <= hold_ms;
         const Drive drive = open ? unclear : hold ? held_ : current;
         ids[0] = drive == all_wheels ? 55002 : drive == rear_wheels ? 55001 : 55000;
-        text_[0] = open ? "State not confirmed." : headline(live, drive, data_.complete() || hold);
+        const bool have = data_.complete() || hold;
+        text_[0] = open ? "State not confirmed." : headline(data_, live, drive, have, settled(now_));
         text_[1] = doubt ? "Change not confirmed." : "";
         text_[2] = doubt ? "Not confirmed" : drive == all_wheels ? "AWD" : drive == rear_wheels ? "RWD" : "";
         const unsigned fn = hold ? expected : data_.value[Function];
@@ -140,6 +139,7 @@ private:
     }
     xdrive::Readings data_, previous_;
     xdrive::Control control_;
+    xdrive::Feeds feeds_;
     uint64_t now_, entered_, moved_, heldAt_;
     bool moving_;
     xdrive::Drive held_;

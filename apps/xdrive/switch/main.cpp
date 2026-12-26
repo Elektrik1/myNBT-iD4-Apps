@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// nbt_xdrive on|off <until_ms> <id>: change the transfer case function once and write what became of it for the page
+// nbt_xdrive on|off <until_ms> <id> [manual]: change the transfer case function once and leave the page the outcome
 #include "apps/xdrive/home.h"
 #include "apps/xdrive/ram_files.h"
 #include "apps/xdrive/switch/operation.hpp"
@@ -67,7 +67,8 @@ int finish(const char* id, const std::string& outcome) {
 
 int main(int argc, char** argv) {
     uint64_t until, id;
-    if (argc != 4 || (strcmp(argv[1], "on") && strcmp(argv[1], "off")) || !number(argv[2], until) ||
+    const bool manual = argc == 5 && !strcmp(argv[4], "manual");
+    if ((argc != 4 && !manual) || (strcmp(argv[1], "on") && strcmp(argv[1], "off")) || !number(argv[2], until) ||
         !number(argv[3], id)) return 2;
     // the default action of the alarm ends the process, also when a DSI call blocks
     alarm(limit_s);
@@ -79,7 +80,7 @@ int main(int argc, char** argv) {
     const uint64_t link_until = now_ms() + link_ms;
     // from here on DSI callbacks and the sending thread use the tunnel until the process is gone
     if (!tunnel.open(until < link_until ? until : link_until)) _exit(finish(argv[3], "no-link"));
-    xdrive::Operation operation(tunnel, on, until);
+    xdrive::Operation operation(tunnel, on, until, manual);
     const int code = finish(argv[3], operation.run());
     operation.inspect();
     // the lock is kept while a late answer could reach the next program

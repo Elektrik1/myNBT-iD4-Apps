@@ -170,16 +170,18 @@ done
 sh "$ROOT/apps/fault-codes/reader/test_host.sh"
 XDRIVE="$ROOT/apps/xdrive"
 sed 's|/fs/ram3/||' "$XDRIVE/ram_files.h" > xdrive_ram_files.h
-for t in test_status_host test_control_host test_hints_host test_retry_host test_wait_host; do
+for t in test_status_host test_control_host test_hints_host test_retry_host test_wait_host test_manual_host \
+         test_gearbox_host; do
     g++ -std=c++11 $F -pthread -include xdrive_ram_files.h "$XDRIVE/page/$t.cpp" -o "$t"
     run "$t"
 done
 S="$XDRIVE/switch"
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$S/test_conditions_host.cpp" "$S/exchange.cpp" -o test_conditions
 run test_conditions
-g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include xdrive_ram_files.h \
-    "$S/test_operation_host.cpp" "$S/operation.cpp" \
-    "$S/tunnel.cpp" "$S/tunnel_events.cpp" "$S/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_operation
-run test_operation > operation.log 2>&1 || { cat operation.log; exit 1; }
-tail -1 operation.log
+for t in test_operation_host test_manual_host; do
+    g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include xdrive_ram_files.h "$S/$t.cpp" "$S/operation.cpp" \
+        "$S/tunnel.cpp" "$S/tunnel_events.cpp" "$S/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o "$t"
+    run "$t" > operation.log 2>&1 || { cat operation.log; exit 1; }
+    tail -1 operation.log
+done
 echo "all host tests passed"
