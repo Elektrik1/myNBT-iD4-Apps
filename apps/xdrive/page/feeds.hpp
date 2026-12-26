@@ -8,7 +8,7 @@
 namespace xdrive {
 class Feeds {
 public:
-    Feeds() : brake_(brake_unknown), braked_(0) {}
+    Feeds() : brake_(brake_unknown), braked_(0), silent_(false) {}
     const char* gearbox() const { return gearbox_.name(); }
 
     static const sport_page::Feed* feed(unsigned i) {
@@ -30,17 +30,31 @@ public:
         if (raw == 1000 || raw == 4000 || raw == 16000) brake_ = brake_released;
     }
 
+    // CDS alone does not make a car a manual: the gearbox was asked too and stayed silent, once per load
     void tell(Readings& car, uint64_t now) {
-        if (car.has(Egs)) gearbox_.unitAnswered();
-        car.manual = gearbox_.isManual();
-        car.brake = now >= braked_ && now - braked_ <= brake_ms ? brake_ : brake_unknown;
+        if (car.has(Egs) || (car.refused & (1u << Egs))) gearbox_.unitAnswered();
+        silent_ = silent_ || silent(car, now);
+        car.manual = silent_ && gearbox_.isManual();
+        // a press can be older than a report that came while it waited for the page
+        car.brake = now < braked_ || now - braked_ <= brake_ms ? brake_ : brake_unknown;
     }
 
 private:
-    enum { brake_ms = 3000 };
+    // the head unit gives a silent unit up after three seconds; the reader then waits five before the next question
+    enum { brake_ms = 3000, silent_ms = 4000, turn_ms = 9000 };
+
+    // the reader asks DSC, transfer case and gearbox in this order
+    static bool silent(const Readings& car, uint64_t now) {
+        if (!car.has(Dsc)) return false;
+        const bool lmv = car.has(Lmv) && car.stamp[Lmv] > car.stamp[Dsc];
+        const uint64_t from = car.stamp[lmv ? Lmv : Dsc];
+        return now >= from && now - from >= unsigned(car.has(Lmv) ? silent_ms : silent_ms + turn_ms);
+    }
+
     sport_page::Gearbox gearbox_;
     Brake brake_;
     uint64_t braked_;
+    bool silent_;
 };
 }
 #endif

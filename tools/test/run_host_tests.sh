@@ -62,7 +62,8 @@ g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$ROOT/platform/sport-rea
     "$ROOT/platform/most-dsi/most/client.cpp" -o test_link_host
 run test_link_host
 for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host \
-         test_units_host test_native_host test_task_host test_popup_host test_gearbox_host; do
+         test_units_host test_native_host test_task_host test_task_feed_host test_popup_host \
+         test_gearbox_host; do
     channels=4
     case "$t" in
         test_dids_host) channels=16 ;;

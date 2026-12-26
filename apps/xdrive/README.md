@@ -84,14 +84,18 @@ Cars with a double-clutch gearbox, front-wheel based models and cars with a diff
 
 A manual gearbox has no control unit and no P. The page takes a car for a manual only when the CDS property `engine.info`
 says so: `gearboxType` 0 with 4 to 8 for `numberOfGears`. The [Sport page](../../platform/sport-page/README.md) describes
-the check. Everything else counts as an automatic, so a car that says nothing still shows **No answer: gearbox.** A gearbox
-that names itself outweighs the property.
+the check. Everything else counts as an automatic, so a car that says nothing still shows **No answer: gearbox.**
+
+The property alone is not enough: the gearbox is asked as well, once per start of the head unit. Only when it stays silent
+for four seconds after DSC and the transfer case have answered is the car a manual. While the transfer case is silent too,
+it takes 13 seconds. Until then the page shows **Checking...** A gearbox that answers, also with a refusal, outweighs the
+property.
 
 In a manual car the parking brake takes the place of P, for **Off** and for **On**. It comes from the CDS property
 `driving.parkingBrake`: 2, 8 and 32 mean set, 1, 4 and 16 released. Any other value, or none for three seconds, means
 unknown. The page shows **Set the parking brake.** or **No parking brake signal.** and starts nothing. It goes on watching
-the brake: once it is no longer set, the question closes and a change that has not left is cancelled. Speed, engine speed,
-DSC and transfer case are checked as in any other car.
+the brake: once it is no longer set, the question closes with that reason and a change that has not left is cancelled at
+once. Speed, engine speed, DSC and transfer case are checked as in any other car.
 
 `nbt_xdrive` gets `manual` as its last argument and then asks the gearbox nothing. It cannot read the parking brake itself:
 the known diagnostic readings of it differ from car to car.
@@ -130,7 +134,7 @@ that the clutch is mechanically open.
 ## Data path
 
 While the page is visible, its [Sport reader](../../platform/sport-reader/README.md) reads the
-[fixed channels](reader/files.cpp): the three software indices first, then `DBE1` and `4002` in turn. It cannot write.
+[fixed channels](reader/files.cpp): the three software indices first (in a manual car the gearbox only once), then `DBE1` and `4002` in turn. It cannot write.
 `DBE1` and `4002` expire after 1800 ms.
 The transfer case can stay silent until the engine runs. The page then shows **Start the engine.** and keeps asking about
 every eight seconds, so it has the car soon after the start. With the engine running a press names the unit that is

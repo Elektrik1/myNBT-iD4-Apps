@@ -42,22 +42,43 @@ static void contradicted() {
     assert(!page.task(1900)[4]);
     page.enter();
     assert(page.wantedDids(2000) == identities);
+    // also when the property comes first, and when the gearbox only refuses to name itself
+    for (unsigned refusal = 0; refusal < 2; ++refusal) {
+        XDrive other;
+        other.enter();
+        other.expire(1000);
+        other.deliver(Info, Manual, 1000);
+        other.didReply(Dsc, 0x0F1BD0, 1001);
+        other.didReply(Lmv, 0x0F1480, 1002);
+        assert(other.wantedDids(1003) == 1u << Egs);
+        if (refusal) other.didRefused(Egs);
+        else other.didReply(Egs, 0x0F14B0, 1100);
+        other.expire(9000);
+        assert(other.wantedDids(9000) == (refusal ? 0u : unsigned(signals)));
+        if (refusal) continue;
+        read(other, 9000, 1, 0x20);
+        confirm(other, 9100);
+        assert(!other.task(9700)[4]);
+    }
 }
 
+// a silent transfer case takes its turn before the gearbox, and longer
 static void silent() {
     XDrive page;
     page.enter();
     page.expire(1000);
     page.deliver(Info, Manual, 1000);
     page.didReply(Dsc, 0x0F1BD0, 1001);
-    page.expire(12000);
-    page.press(OffButton, 12000);
-    expect(page, 12000, "No xDrive data.", "", Neither, Dark);
+    page.expire(14000);
+    assert(page.wantedDids(14000) == (1u << Lmv | 1u << Egs));
+    page.expire(14001);
+    assert(page.wantedDids(14001) == 1u << Lmv);
+    page.press(OffButton, 14100);
+    expect(page, 14100, "No xDrive data.", "", Neither, Dark);
     assert(!strcmp(page.text(5), "No answer: transfer case."));
-    // a refusal of the gearbox address is no reason to stop in a car without one
+    // once per load is enough
     page.enter();
     page.expire(20000);
-    page.didRefused(Egs);
     assert(page.wantedDids(20000) == manual_units);
 }
 

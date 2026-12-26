@@ -66,7 +66,7 @@ public:
     }
 
     void withdraw() { asked_ = 0; }
-    void release() { withdraw(); cancel(); }  // the car moves, or nothing holds it any more
+    void release(const char* why = "", uint64_t now = 0) { if (asked_ && *why) say(why, now); withdraw(); cancel(); }
     void dismiss() { answer_ = ""; unsettled_ = false; }
     void ready(Popup popup, uint64_t now) { if (popup == ask_popup) ready_ = now; }
     void closed(Popup popup) {

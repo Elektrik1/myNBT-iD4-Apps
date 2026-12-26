@@ -108,7 +108,7 @@ private:
     // the kind of gearbox outlives a visit and a change; a manual car whose parking brake goes may not be switched
     void guard(uint64_t ms) {
         feeds_.tell(data_, ms);
-        if (data_.unheld()) control_.release();
+        if (data_.unheld()) control_.release(data_.unheld(), ms);
     }
 
     void draw(const SportData& live, unsigned* ids) {

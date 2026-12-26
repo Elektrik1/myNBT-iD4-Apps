@@ -91,6 +91,8 @@
 
   window.styles = {
     show,
+    setPicture,
+    tile: (app, manual) => app.styles ? pictureOf(app.styles[0], manual) : app.image,
     differs,
     chosen: (app, state) => chosen(app, state)?.id,
     installed: app => choices.delete(app.id),

@@ -63,7 +63,9 @@ function render() {
   const state = appState();
   const installed = connected && state?.installed === true;
   for (const card of document.querySelectorAll('.app-card')) {
-    const status = summary(states.get(card.dataset.id), apps.find(({ id }) => id === card.dataset.id));
+    const app = apps.find(({ id }) => id === card.dataset.id);
+    const status = summary(states.get(app.id), app);
+    styles.setPicture(card.querySelector('img'), styles.tile(app, isManual(app, chosenSettings(app))));
     const label = card.querySelector('.app-status');
     // every tile would say Not connected, so the status appears only with a head unit
     label.textContent = connected ? status : '';
@@ -75,12 +77,12 @@ function render() {
   byId('restart').hidden = byId('download-logs').hidden = byId('detect').hidden = !connected;
   if (!connected) window.controlUnits.clear();
   for (const input of byId('settings-fields').querySelectorAll('select')) input.disabled = busy;
-  if (descriptor?.settingsFields && !editedSettings.has(descriptor.id)) fillSettings(descriptor, savedSettings(descriptor));
+  if (descriptor?.settingsFields) fillSettings(descriptor, chosenSettings(descriptor));
   byId('settings-reset').disabled = busy;
   byId('restart').disabled = byId('download-logs').disabled = byId('detect').disabled = busy;
   byId('app').hidden = !descriptor;
   if (descriptor) styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseStyle,
-    manual: Boolean(descriptor.settingsFields) && settingValues(descriptor)['18'] === 'manual' });
+    manual: isManual(descriptor, chosenSettings(descriptor)) });
   byId('intro').hidden = Boolean(descriptor);
   if (!descriptor) return;
 
@@ -113,13 +115,16 @@ function render() {
   }
   const older = shown === 'Older package';
   const restyle = installed && styles.differs(descriptor, state);
+  // the head unit has the version for the other kind of gearbox
+  const regear = installed && isManual(descriptor, chosenSettings(descriptor)) !==
+    isManual(descriptor, savedSettings(descriptor));
   const reinstall = installed && (repair || restyle || editedSettings.has(selected));
   // Reinstall repairs the version on the head unit; another version goes on with the button next to it
   byId('install').hidden = Boolean(state?.restartRequired || descriptor.payloadFolder === 'phone' && state?.error) ||
     installed && !older && (!reinstall || other);
-  // another style replaces every file, so there is no update to look for
+  // another style or gearbox replaces every file, so there is no update to look for
   // an install that was cut short may have files of two styles: only installing again helps
-  if (older || restyle || descriptor.styles && !state?.flags?.armed) update.hidden = true;
+  if (older || restyle || regear || descriptor.styles && !state?.flags?.armed) update.hidden = true;
   byId('uninstall').hidden = !installed;
   byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
   byId('install').textContent = older ? 'Update' : restyle ? 'Change style' : reinstall ? 'Reinstall' : 'Install';
@@ -563,8 +568,13 @@ async function login() {
     const result = await api.connect(options);
     states.clear();
     updates.clear();
-    editedSettings.clear();
     for (const [id, state] of Object.entries(result)) states.set(id, state);
+    for (const [id, typed] of [...editedSettings]) {
+      const app = apps.find(entry => entry.id === id);
+      const values = keepChosen(typed, savedSettings(app), defaultSettings(app));
+      if (values) editedSettings.set(id, values);
+      else editedSettings.delete(id);
+    }
     connected = true;
     connection.sessionStarted(options.host);
     if (appState()?.error) message(appState().error, 'error');
@@ -778,8 +788,14 @@ const ENGINE_TIP = 'These apps read data straight from the engine control unit, 
 
 function savedSettings(app) {
   const saved = states.get(app.id)?.dids ?? {};
-  return Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, saved[key] ?? value]));
+  return Object.fromEntries((app.settingsFields ?? []).map(({ key, value }) => [key, saved[key] ?? value]));
 }
+
+const defaultSettings = app => Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
+const chosenSettings = app => editedSettings.get(app.id) ?? savedSettings(app);
+
+// the app has another version for a manual gearbox, and the gearbox table asks for it
+const isManual = (app, settings) => Boolean(app.styles?.[0].manualImage) && settings['18'] === 'manual';
 
 function fillSettings(app, values) {
   for (const input of byId('settings-fields').querySelectorAll('select')) {
@@ -819,6 +835,8 @@ function showSettings(app) {
     input.addEventListener('change', () => {
       editedSettings.set(app.id, settingValues(app));
       showDetected(app);
+      // an answer of Check for updates was about the values from before
+      if (checked) message();
       render();
     });
     label.append(title, input);
@@ -855,9 +873,7 @@ document.addEventListener('control-units', () => {
   for (const [id, suggestion] of Object.entries(window.controlUnits.suggestions ?? {})) {
     const app = apps.find(entry => entry.id === id);
     if (!app?.settingsFields) continue;
-    const defaults = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
-    const { values, replaced, changed } =
-      useDetected(editedSettings.get(id) ?? savedSettings(app), suggestion.settings, defaults);
+    const { values, replaced, changed } = useDetected(chosenSettings(app), suggestion.settings, defaultSettings(app));
     suggestion.replaced = replaced;
     if (changed) editedSettings.set(id, values);
   }
@@ -873,7 +889,7 @@ byId('settings-reset').addEventListener('click', () => {
   const app = apps.find(({ id }) => id === selected);
   if (!app?.settingsFields || busy) return;
   // the defaults count as typed values, so the next install writes them
-  const defaults = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
+  const defaults = defaultSettings(app);
   editedSettings.set(app.id, defaults);
   fillSettings(app, defaults);
   showDetected(app);
