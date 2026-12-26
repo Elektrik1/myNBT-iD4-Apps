@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the channels file of a Sport app, written from the DID profile of the chosen control unit tables
 const { InstallError } = require('./errors');
+// MANUAL is a choice without a table: it reads nothing, like Not selected, and is remembered
+const { GEARBOX, MANUAL } = require('./identify');
 const { PROFILES, emptyNote, listed } = require('./profiles');
 const VALUES = require('../../../platform/ecu-profiles/values.json').values;
 const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
@@ -8,9 +10,6 @@ const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
 const CHANNELS = 'channels';
 const TABLES = 'channels.sgbd';
 const UNITS = { '12': 'Engine', '18': 'Gearbox' };
-const GEARBOX = '18';
-// a choice without a table: it reads nothing, like Not selected, and is remembered
-const MANUAL = 'manual';
 
 function tableName(table) {
   return NAMES.find(variant => variant.table === table)?.name ?? table;
@@ -92,7 +91,7 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
       notes.push(emptyNote(profiles[ecu], offered));
     }
     if (!found.length) return null;
-    const list = key => found.map(ecu => profiles[ecu][key]).join(', ');
+    const list = key => found.map(ecu => profiles[ecu][key]).filter(name => name !== MANUAL).join(', ');
     const note = notes.filter(Boolean).join(' ');
     return { table: list('table'), name: list('name'), settings, ...(note && { note }) };
   }

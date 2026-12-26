@@ -835,7 +835,7 @@ function showDetected(app) {
   const used = Object.entries(suggestion.settings).every(([key, value]) => settingValues(app)[key] === value);
   const tables = Object.values(suggestion.settings).filter(Boolean).join(' ');
   note.querySelector('span').textContent = (used && tables ? 'Using the values of the detected ' : 'Detected ') +
-    suggestion.name + ' (table ' + suggestion.table + ')' +
+    suggestion.name + (suggestion.table ? ' (table ' + suggestion.table + ')' : '') +
     (used && suggestion.replaced?.length ? ' instead of ' + suggestion.replaced.join(' and ') : '') +
     (used || !tables ? '.' : ': ' + tables + '.') +
     (suggestion.note ? ' ' + suggestion.note : '');
