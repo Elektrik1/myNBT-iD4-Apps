@@ -57,10 +57,16 @@ inline void drawTemperatures(const State& s, Models& m) {
     // the number and its mark on the bar in one image
     m.at(M_WATER_TARGET) = WATER_TARGET + (r[water_target].fresh() ?
         clamp(whole(r[water_target].value), WATER_LOW, WATER_HIGH) - WATER_LOW : WATER_HIGH + 1 - WATER_LOW);
+    const int air = whole(r[charge].value), inside = whole(s.cabin10.value / 10.0);
+    if (s.manual) {
+        m.chargeAir(M_GEARBOX, air, r[charge].fresh());
+        m.degrees(M_CHARGE, inside, s.cabin10.stamp != 0);
+        m.at(M_CABIN) = NO_CABIN;
+        return;
+    }
     m.temperature(M_GEARBOX, GEARBOX_BAR, whole(r[gearbox].value), r[gearbox].fresh(), GEARBOX_HOT);
-
-    m.degrees(M_CHARGE, whole(r[charge].value), r[charge].fresh());
-    m.degrees(M_CABIN, whole(s.cabin10.value / 10.0), s.cabin10.stamp != 0);
+    m.degrees(M_CHARGE, air, r[charge].fresh());
+    m.degrees(M_CABIN, inside, s.cabin10.stamp != 0);
 }
 
 inline void drawFuel(const State& s, Models& m) {
@@ -82,8 +88,8 @@ inline void drawFuel(const State& s, Models& m) {
 
 inline void draw(const State& s, Models& m) {
     const Reading* r = s.r;
-    m.at(M_BACKDROP) = BACKDROP;
-    m.at(M_SPLIT) = SPLIT;
+    m.at(M_BACKDROP) = s.manual ? BACKDROP_MANUAL : BACKDROP;
+    m.at(M_SPLIT) = s.manual ? SPLIT_MANUAL : SPLIT;
     drawBoost(s, m);
     drawMixture(s, m);
     drawPressure(s, m);

@@ -34,7 +34,7 @@ async function setup(t) {
   const unit = new FakeHeadUnit(join(root, 'unit'));
   await unit.seed();
   const images = {};
-  for (let id = 55000; id <= 56070; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  for (let id = 55000; id <= 56098; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   const written = {
     'MyDash.xml': XML,
     'MyDash_ALL_Texts.zip': zip({ 'de.txt': '100000=de\n1=Petrol Dashboard\n2=Petrol Dashboard\n' }),
@@ -92,11 +92,24 @@ test('both buttons are off until their tool is chosen, and the choices are kept'
   await install({ ...N55, flap_control: 'mhd', drive_control: 'xdelete' });
   assert.equal((await lines())[12], '19 400B 1 1 1 0 0 at:10/20');
   const { dids } = await app.status(remote, quiet);
-  assert.deepEqual(dids, { ...N55, flap_control: 'mhd', drive_control: 'xdelete' });
+  assert.deepEqual(dids, { ...N55, flap_control: 'mhd', drive_control: 'xdelete', gearbox_type: '' });
+});
+
+test('with a manual gearbox its temperature is not read', async t => {
+  const { directory, install, remote } = await setup(t);
+  const line = async () => (await fs.readFile(join(directory, 'channels'), 'utf8')).split('\n')[9];
+  await install(N55);
+  assert.match(await line(), /^18 /);
+  await install({ ...N55, gearbox_type: 'manual' });
+  assert.equal(await line(), '-');
+  const { dids } = await app.status(remote, quiet);
+  assert.equal(dids.gearbox_type, 'manual');
+  assert.equal(dids['18'], '');
 });
 
 test('a button without an engine table, an unknown choice and edited files are refused', () => {
   assert.throws(() => prepareFiles({ flap_control: 'mhd' }), /engine control unit table/);
+  assert.throws(() => prepareFiles({ '18': 'GSB231', gearbox_type: 'manual' }), /engine control unit table/);
   assert.throws(() => prepareFiles({ ...N55, drive_control: 'other' }), /Unknown choice/);
   assert.equal(prepareFiles({}).channels, null);
   const { channels, tables } = prepareFiles({ ...N55, flap_control: 'mhd' });

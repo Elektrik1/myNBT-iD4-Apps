@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// which tuning tools the owner named at the install; a button without its tool sends nothing
+// what the owner chose at the install: the tuning tools, without which a button sends nothing, and the gearbox
 #ifndef APPS_MY_DASH_CHOICES_HPP
 #define APPS_MY_DASH_CHOICES_HPP
 #include <fcntl.h>
@@ -9,10 +9,11 @@
 namespace dash {
 struct Choices {
     bool flap, drive;  // MHD+ for the exhaust flap, xDelete Live for the drive
-    explicit Choices(bool f = false, bool d = false) : flap(f), drive(d) {}
+    bool manual;       // a manual gearbox, which reports no temperature
+    explicit Choices(bool f = false, bool d = false, bool m = false) : flap(f), drive(d), manual(m) {}
 };
 
-// the file the Manager writes next to the channels, one line of JSON; a missing or odd one turns both off
+// the file the Manager writes next to the channels, one line of JSON; a missing or odd one turns all off
 inline Choices readChoices(const char* path) {
     char text[256];
     const int fd = open(path, O_RDONLY | O_NONBLOCK);
@@ -22,7 +23,8 @@ inline Choices readChoices(const char* path) {
     if (size <= 0 || size >= ssize_t(sizeof text)) return Choices();
     text[size] = 0;
     return Choices(strstr(text, "\"flap_control\":\"mhd\"") != NULL,
-                   strstr(text, "\"drive_control\":\"xdelete\"") != NULL);
+                   strstr(text, "\"drive_control\":\"xdelete\"") != NULL,
+                   strstr(text, "\"gearbox_type\":\"manual\"") != NULL);
 }
 }
 #endif

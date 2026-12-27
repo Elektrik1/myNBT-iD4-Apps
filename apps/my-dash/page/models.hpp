@@ -43,6 +43,12 @@ struct Models : sport_page::ImageSet<FIRST_MODEL, LAST_MODEL> {
         digits(model, base, 0, 3, 0, degrees, valid);
         at(model+3) = bars + (valid ? clamp((degrees - 40 + 4) / 5, 0, 24) : 0);
     }
+
+    // on a bar of 0 to 90 degrees
+    void chargeAir(unsigned model, int degrees, bool valid) {
+        digits(model, valid && degrees >= AIR_HOT ? RED44 : WHITE44, 0, 3, 0, degrees, valid);
+        bar(model+3, AIR_BAR, 24, degrees / 90.0, valid);
+    }
 };
 }
 #endif

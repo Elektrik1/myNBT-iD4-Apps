@@ -29,7 +29,9 @@ on one page. By [Elektrik1](https://github.com/Elektrik1).
 1. Connect in the Apps Manager and let it detect the control units.
 2. Under **Control unit tables and buttons**, choose **MHD+ is flashed** and **xDelete Live is flashed** if your car has
    them. Both are off by default. A button that is off shows **NOT SET UP** and sends nothing.
-3. Install, then restart the head unit.
+3. For a manual car, set **Gearbox** to **Manual**. A manual gearbox reports no temperature, so charge air takes its
+   place with a bar of 0 to 90 °C, red from 65 °C, and the cabin temperature moves to where charge air was.
+4. Install, then restart the head unit.
 
 To change a choice later, install the app again with the other one.
 
@@ -63,7 +65,7 @@ that stays for two seconds is the peak.
 | Value | Source |
 | --- | --- |
 | Boost, rail pressure, lambda and their targets, charge air, oil | engine control unit, from the detected table |
-| Gearbox oil | gearbox control unit, from the detected table |
+| Gearbox oil, automatic only | gearbox control unit, from the detected table |
 | Oil pressure and its target, coolant target, battery voltage, exhaust flap | engine control unit, only with the table `MEVD172Y` (N55) |
 | Coolant, cabin, tank, range, consumption, battery charge | iDrive's car data (CDS) |
 

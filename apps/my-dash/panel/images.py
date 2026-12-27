@@ -6,17 +6,18 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw
 
 from art import COLD, WATER_HIGH, WATER_LOW, bars, markers, numerals, picture, pitch, segments, value_and_unit
-from art import warmth, water_targets
+from art import air_bar, warmth, water_targets
 from draw import GRAY, LIGHT, RED, SCALE, WHITE, font, label
 from icons import buttons, drive_icons, flap_icons
 
-OIL_HOT, COOLANT_HOT, GEARBOX_HOT = 151, 118, 121  # the Temperatures app's limits
+OIL_HOT, COOLANT_HOT, GEARBOX_HOT, AIR_HOT = 151, 118, 121, 65  # the Temperatures app's limits
 # left edges in the bottom row; tank, consumption and range share one block over the fuel bar
 CABIN, FUEL, FUEL_END, USE, USE_SPLIT, BATTERY = 134, 244, 790, 446, 366, 820
 CABIN_LOW, CABIN_HIGH, VOLTS_LOW, VOLTS_HIGH = -30, 90, 90, 160  # volts in tenths
 
 
-def words(split):
+# a manual gearbox reports no temperature: charge air takes its place, and the cabin that of charge air
+def words(split, manual=False):
     im = Image.new("RGBA", (690 if split else 1024, 374))
     d = ImageDraw.Draw(im)
 
@@ -37,14 +38,15 @@ def words(split):
     y = 268 if split else 246
     if not split:
         d.line([18, 186, 1006, 186], fill="#2a313b")
-    for i, name in enumerate(("OIL", "COOLANT", "GEARBOX")):
+    for i, name in enumerate(("OIL", "COOLANT", "CHARGE AIR" if manual else "GEARBOX")):
         x = 18 + i * (226 if split else 338)
         label(im, name, x, y, 17, 2)
         text(x + (206 if split else 310), y, "°C", 20, anchor="rs")
         if name == "COOLANT" and not split:
             text(x + 154, y, "target", 18, anchor="rs")
     end = 672 if split else FUEL_END
-    for name, x in (("CHARGE AIR", 18), ("CABIN", CABIN), ("TANK", FUEL), ("RANGE", end - 54),
+    small = (("CABIN", 18),) if manual else (("CHARGE AIR", 18), ("CABIN", CABIN))
+    for name, x in (*small, ("TANK", FUEL), ("RANGE", end - 54),
                     ("CONSUMPTION", USE_SPLIT if split else USE), ("BATTERY", BATTERY)):
         if x < im.width:
             label(im, name, x, 306, 17, 2)
@@ -107,3 +109,8 @@ def pack(g):
                       imageId=str(g.BUTTONS + (model - 28) % 3))
     g.pack("PEAK", segments(736, 20, 40))
     g.pack("WATER_TARGET", water_targets())
+    g.pack("BACKDROP_MANUAL", [words(False, True)])
+    g.pack("SPLIT_MANUAL", [words(True, True)])
+    g.pack("AIR_BAR", air_bar(AIR_HOT))
+    g.names.append(("AIR_HOT", AIR_HOT))
+    g.pack("NO_CABIN", [value_and_unit("", "")])

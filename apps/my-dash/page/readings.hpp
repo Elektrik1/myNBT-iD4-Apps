@@ -23,6 +23,7 @@ struct State {
     Value range, tank, percent, cabin10;
     int water, engine_oil;
     bool has_water, has_oil;
+    bool manual;  // charge air stands in for the gearbox oil, and the cabin for charge air
     int consumption10;
     bool moving;
     unsigned drive_icon, flap_icon;

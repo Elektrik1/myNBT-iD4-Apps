@@ -4,7 +4,7 @@ import math
 
 from PIL import Image, ImageDraw
 
-from draw import BLUE, GRAY, OFF, RED, WHITE, font
+from draw import BLUE, GRAY, LIGHT, OFF, RED, WHITE, font
 
 COLD = "#81c4ff"
 WATER_LOW, WATER_HIGH = 70, 115  # coolant target
@@ -68,6 +68,13 @@ def warmth(hot):
     zones = [40 + i * 5 for i in range(24)]
     return list(bars(312, 9, 24, [BLUE if z < 79 else RED if z >= hot else WHITE for z in zones],
                      ["#0d2438" if z < 79 else "#3a1216" if z >= hot else OFF for z in zones]))
+
+
+# charge air on 0 to 90 degrees
+def air_bar(hot):
+    zones = [(i + 1) * 90 / 24 for i in range(24)]
+    return list(bars(312, 9, 24, [RED if z > hot else LIGHT for z in zones],
+                     ["#3a1216" if z > hot else OFF for z in zones]))
 
 
 def value_and_unit(text, unit, width=130):

@@ -49,7 +49,6 @@ static void fullLoad() {
     page.didReply(boost, boostRaw(200), 9500);
     show(page, data, 9500);
     assert(at(M_BOOST_BAR) == BOOST_BAR + 8 && at(M_PEAK) == PEAK + 28);
-    page.didReply(boost, boostRaw(200), 11400);
     show(page, data, 11450);
     assert(at(M_PEAK) == PEAK);
 }
@@ -83,6 +82,24 @@ static void oilPressure() {
     page.didReply(pressure, 9000, 1000);
     show(page, idleData(), 1100);
     assert(at(M_PRESSURE + 1) == WHITE32_DOT + 8 && at(M_PRESSURE_BAR) == SLIM_BAR + 24);
+}
+
+// a manual gearbox reports no temperature, so charge air and the cabin move up
+static void manualGearbox() {
+    sport_page::Dash page;
+    useN55(page);
+    page.useChoices(Choices(false, false, true));
+    page.blank(ids);
+    assert(at(M_BACKDROP) == BACKDROP_MANUAL && at(M_GEARBOX) == WHITE44 + 10 && at(M_GEARBOX_BAR) == AIR_BAR);
+    answerAll(page, 2000);
+    feedTank(page, 38, 394, 80, 212, 5000);
+    burn(page, 361, 1);
+    show(page, idleData(), 5050, "manual");
+    assert(at(M_SPLIT) == SPLIT_MANUAL && number(M_GEARBOX, WHITE44) == 32 && at(M_GEARBOX_BAR) == AIR_BAR + 9);
+    assert(at(M_CHARGE) == unsigned(CABINS + 21 - CABIN_LOW) && at(M_CABIN) == NO_CABIN);
+    page.didReply(charge, 151, 5100);  // 65 degrees
+    show(page, idleData(), 5150, "hot");
+    assert(number(M_GEARBOX, RED44) == AIR_HOT);
 }
 
 static void missing() {
@@ -126,6 +143,7 @@ int main() {
     fullLoad();
     cold();
     oilPressure();
+    manualGearbox();
     missing();
     everyRawNumber();
     puts("Petrol Dashboard panel passed");

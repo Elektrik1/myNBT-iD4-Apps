@@ -44,6 +44,11 @@ enum {
     BUTTONS = 55980,
     PEAK = 55983,
     WATER_TARGET = 56024,
+    BACKDROP_MANUAL = 56071,
+    SPLIT_MANUAL = 56072,
+    AIR_BAR = 56073,
+    AIR_HOT = 65,
+    NO_CABIN = 56098,
     M_BACKDROP = 31,
     M_BOOST = 32,
     M_BOOST_BAR = 35,
@@ -89,7 +94,7 @@ enum {
     WATER_LOW = 70,
     WATER_HIGH = 115,
     LAST_MODEL = 90,
-    LAST_IMAGE = 56070
+    LAST_IMAGE = 56098
 };
 }
 #endif

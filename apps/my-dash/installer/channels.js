@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the values the Petrol Dashboard page reads, in the order of dash::Channel, and the tools behind its two buttons
+// the values the Petrol Dashboard page reads, in the order of dash::Channel, and the tools behind its two buttons, and the gearbox
 const { InstallError } = require('#nbt/errors');
 const { sportChannels } = require('#nbt/sport-channels');
 
@@ -22,6 +22,9 @@ const CONTROLS = [
   { key: 'drive_control', label: 'AWD mode button', value: '',
     options: [{ value: '', label: 'Off' }, { value: 'xdelete', label: 'xDelete Live is flashed' }],
     tip: 'The button uses the modes that xDelete Live adds to the transfer case. Without it, leave this off.' },
+  { key: 'gearbox_type', label: 'Gearbox', value: '',
+    options: [{ value: '', label: 'Automatic' }, { value: 'manual', label: 'Manual' }],
+    tip: 'A manual gearbox reports no temperature. The page then shows charge air with a bar in its place.' },
 ];
 const settingsFields = [...base.settingsFields, ...CONTROLS];
 const defaults = Object.fromEntries(settingsFields.map(({ key, value }) => [key, value]));
@@ -37,10 +40,10 @@ function controls(settings) {
 function prepareFiles(settings = {}) {
   const given = settings?.dids ?? settings ?? {};
   const chosen = controls(given);
-  const files = base.prepareFiles(given);
+  const files = base.prepareFiles(chosen.gearbox_type ? { ...given, '18': '' } : given);
   if (!files.channels) {
     if (Object.values(chosen).some(Boolean)) {
-      throw new InstallError('Choose the engine control unit table before a button. Detect control units picks it.');
+      throw new InstallError('Choose the engine control unit table before a button or a manual gearbox. Detect control units picks it.');
     }
     return files;
   }

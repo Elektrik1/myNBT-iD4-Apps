@@ -115,7 +115,8 @@ public:
     }
 
 private:
-    void render(const dash::State& s, unsigned* ids) {
+    void render(dash::State& s, unsigned* ids) {
+        s.manual = choices_.manual;
         dash::Models m;
         dash::draw(s, m);
         show(m, ids);
