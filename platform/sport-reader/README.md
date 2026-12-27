@@ -56,7 +56,8 @@ The only operation is ReadDataByIdentifier (0x22), one request at a time through
 in the channels file go through the control unit's [temporary list](../diagnostic-list/README.md) instead: three requests
 without a gap between them, for one channel or for two that follow each other in the table.
 The reply must match the outstanding ECU, and a positive response must match its DID and width.
-The reader waits at least 250 ms after both the reply and the send return. A pending response (0x78)
+A line of the channels file that ends in `at:10/20` takes byte 10 of a reply of exactly 20 as the value.
+The reader waits at least 250 ms after both the reply and the send return; `build.py --gap-ms` shortens that for an app. A pending response (0x78)
 extends the deadline from two to five seconds from the send without another request. A final ECU refusal
 disables only that channel for the process lifetime, including across idle periods. A head unit refusal,
 conflicting route, duplicate, malformed frame, blocked send or timeout ends the session.

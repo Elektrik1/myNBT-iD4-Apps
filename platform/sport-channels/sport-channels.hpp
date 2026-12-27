@@ -12,13 +12,15 @@
 
 namespace sport {
 
-// One line per channel: "<ecu> <did> <bytes> <mul> <div> <add> <signed>", ecu and did in hex, and "list" when the
-// control unit gives the value only through its temporary list. "-" stands for a value the car lacks.
+// One line per channel: "<ecu> <did> <bytes> <mul> <div> <add> <signed>", ecu and did in hex; "-" for a value the car
+// lacks. An eighth word is "list" for the control unit's temporary list, or "at:10/20" for byte 10 of a reply of 20.
 struct ChannelScale {
     unsigned ecu, did, bytes;
     double mul, div, add;
     bool sign, present, listed;
-    ChannelScale() : ecu(0), did(0), bytes(0), mul(1), div(1), add(0), sign(false), present(false), listed(false) {}
+    Part part;
+    ChannelScale() : ecu(0), did(0), bytes(0), mul(1), div(1), add(0), sign(false), present(false),
+                     listed(false), part() {}
 };
 
 enum { channelFileBytes = 2048 };
@@ -37,6 +39,11 @@ inline bool parseNumber(const char* text, double& out) {
     return *text && !*end && out > -1e9 && out < 1e9;
 }
 
+inline bool parsePart(const char* text, Part& out) {
+    char end;
+    return sscanf(text, "at:%2u/%2u%c", &out.at, &out.size, &end) == 2 && out.at < out.size;
+}
+
 inline bool parseLine(char* line, ChannelScale& out) {
     out = ChannelScale();
     if (!strcmp(line, "-")) return true;
@@ -48,11 +55,12 @@ inline bool parseLine(char* line, ChannelScale& out) {
     }
     unsigned bytes = 0;
     out.listed = count == 8 && !strcmp(parts[7], "list");
-    if (count != (out.listed ? 8u : 7u)) return false;
+    if (count == 8 ? !out.listed && !parsePart(parts[7], out.part) : count != 7) return false;
     if (!parseHex(parts[0], 255, out.ecu) || !parseHex(parts[1], 65535, out.did)) return false;
     if (!parseHex(parts[2], 4, bytes) || !parseNumber(parts[3], out.mul) || !parseNumber(parts[4], out.div) ||
         !parseNumber(parts[5], out.add) || out.div == 0 || (strcmp(parts[6], "0") && strcmp(parts[6], "1")))
         return false;
+    if (out.part.size && bytes != 1) return false;
     out.bytes = bytes;
     out.sign = parts[6][0] == '1';
     out.present = true;
@@ -103,6 +111,7 @@ inline bool loadTable(const char* path) {
         c.ecu = scales[i].present ? scales[i].ecu : 0;
         c.did = scales[i].present ? scales[i].did : 0;
         c.bytes = scales[i].present ? scales[i].bytes : 0;
+        loadedParts()[i] = scales[i].part;
         listed |= unsigned(scales[i].listed) << i;
     }
     listedChannels() = listed;

@@ -40,6 +40,15 @@ inline unsigned& listedChannels() {
     static unsigned mask = 0;
     return mask;
 }
+// a channel can be one byte of a longer reply; size 0 stands for a reply that is the value
+struct Part {
+    unsigned at, size;
+};
+inline Part* loadedParts() {
+    static Part parts[maxChannels];
+    return parts;
+}
+inline Part part(unsigned index) { return channelsLoaded() ? loadedParts()[index] : Part(); }
 inline const Channel& channel(unsigned index) {
     return channelsLoaded() ? loadedChannels()[index] : channels[index];
 }
