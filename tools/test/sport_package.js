@@ -62,7 +62,7 @@ async function check(apps, index, directory) {
 
 async function run(id) {
   const ids = ['boost-sport', 'acceleration-timer', 'trip-and-fuel', 'g-force', 'engine-temperatures',
-    'tuning-health', 'particulate-filter', 'xdrive'];
+    'tuning-health', 'particulate-filter', 'xdrive', 'my-dash'];
   if (id !== 'both' && id !== 'boost-and-torque' && !ids.includes(id)) {
     throw new Error('usage: sport_package.js <app-id>|both');
   }

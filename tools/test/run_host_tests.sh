@@ -182,4 +182,16 @@ g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include xdrive_ram_files
     "$S/tunnel.cpp" "$S/tunnel_events.cpp" "$S/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_operation
 run test_operation > operation.log 2>&1 || { cat operation.log; exit 1; }
 tail -1 operation.log
+DASH="$ROOT/apps/my-dash"
+sed 's|/fs/ram3/||' "$DASH/ram_files.h" > my_dash_ram_files.h
+for t in test_panel_host test_schedule_host test_buttons_host; do
+    g++ -std=c++11 $F -pthread $DIDS -include my_dash_ram_files.h "$DASH/page/$t.cpp" "$DASH/reader/files.cpp" -o "$t"
+    run "$t"
+done
+S="$DASH/switch"
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include my_dash_ram_files.h \
+    "$S/test_operation_host.cpp" "$S/operation.cpp" \
+    "$S/tunnel.cpp" "$S/tunnel_events.cpp" "$S/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_dash_switch
+run test_dash_switch > dash_switch.log 2>&1 || { cat dash_switch.log; exit 1; }
+tail -1 dash_switch.log
 echo "all host tests passed"

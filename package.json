@@ -77,7 +77,8 @@
       "docs/images/particulate-filter-bars.png",
       "docs/images/particulate-filter-classic.png",
       "docs/images/fault-codes.png",
-      "docs/images/xdrive.png"
+      "docs/images/xdrive.png",
+      "docs/images/my-dash.png"
     ],
     "extraResources": [
       { "from": "build/payload", "to": "payload" },
