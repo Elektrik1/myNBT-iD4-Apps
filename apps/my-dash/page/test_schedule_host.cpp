@@ -69,5 +69,5 @@ int main() {
     nothingWithoutChannels();
     rounds();
     driveAfterStart();
-    puts("My BMW schedule passed");
+    puts("Petrol Dashboard schedule passed");
 }

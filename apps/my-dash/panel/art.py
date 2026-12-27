@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# digits, slanted bars and marks of the My BMW page
+# digits, slanted bars and marks of the Petrol Dashboard page
 import math
 
 from PIL import Image, ImageDraw

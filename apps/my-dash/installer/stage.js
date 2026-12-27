@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// prepare the My BMW files and the local symbol map for Apps Manager
+// prepare the Petrol Dashboard files and the local symbol map for Apps Manager
 const { stageBuild, stageSport } = require('#nbt/sport-status');
 const { loadPayload } = require('./payload');
 const paths = require('./paths');

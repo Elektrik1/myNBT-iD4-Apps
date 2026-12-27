@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// offline tests of the My BMW package and of the choices behind its two buttons
+// offline tests of the Petrol Dashboard package and of the choices behind its two buttons
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { tmpdir } = require('node:os');
@@ -15,14 +15,14 @@ const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, managedPath } = require('..
 const { stage } = require('../stage');
 const quiet = () => {};
 const N55 = { '12': 'MEVD172Y', '18': 'GSB231' };
-const XML = '<pluginApps><pluginApp text="My BMW"><imageIdModel id="31" imageId="55000"/>' +
+const XML = '<pluginApps><pluginApp text="Petrol Dashboard"><imageIdModel id="31" imageId="55000"/>' +
   '<imageIdModel id="90" imageId="55298"/><image id="131" model="31"></image></pluginApp></pluginApps>';
 
 test('the Manager lists the app with its author, its needs and the open MultiMap button', () => {
   const root = join(__dirname, '../../../..');
   const entry = discoverApps(root).get('my-dash');
   const card = require('../../app.json');
-  assert.equal(entry.name, 'My BMW');
+  assert.equal(entry.name, 'Petrol Dashboard');
   assert.deepEqual(card.authors, [{ name: 'Elektrik1', github: 'Elektrik1' }]);
   for (const word of [/MHD\+/, /xDelete Live/, /MultiMap switching: TBD/]) assert.match(card.description, word);
   assert.ok(require(join(root, 'package.json')).build.files.includes(card.image));
@@ -37,7 +37,7 @@ async function setup(t) {
   for (let id = 55000; id <= 56070; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   const written = {
     'MyDash.xml': XML,
-    'MyDash_ALL_Texts.zip': zip({ 'de.txt': '100000=de\n1=My BMW\n2=My BMW\n' }),
+    'MyDash_ALL_Texts.zip': zip({ 'de.txt': '100000=de\n1=Petrol Dashboard\n2=Petrol Dashboard\n' }),
     'MyDash_ALL_Images.zip': zip(images),
     nbt_sport: helper('my-dash'),
     nbt_log: logger(),
@@ -70,11 +70,11 @@ test('it installs only into its own folder and starts none of its programs', asy
 
 test('another app\'s files are refused before any command', async t => {
   const { unit, install, files } = await setup(t);
-  const wrong = { [MANIFEST]: ['<id>229</id>', '<id>216</id>'], 'MyDash.xml': ['text="My BMW"', 'text="xDrive"'] };
+  const wrong = { [MANIFEST]: ['<id>229</id>', '<id>216</id>'], 'MyDash.xml': ['text="Petrol Dashboard"', 'text="xDrive"'] };
   for (const [name, [from, to]] of Object.entries(wrong)) {
     const good = files[name];
     files[name] = Buffer.from(good.toString().replace(from, to));
-    await assert.rejects(install(N55), /is not a My BMW file|is damaged/);
+    await assert.rejects(install(N55), /is not a Petrol Dashboard file|is damaged/);
     files[name] = good;
   }
   files.nbt_switch = helper();

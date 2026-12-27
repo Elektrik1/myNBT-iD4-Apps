@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# every image of the My BMW page, in the order of its ids
+# every image of the Petrol Dashboard page, in the order of its ids
 import math
 import xml.etree.ElementTree as ET
 

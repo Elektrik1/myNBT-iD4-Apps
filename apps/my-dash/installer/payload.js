@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the native My BMW page payload
+// the native Petrol Dashboard page payload
 const { loadPayload: loadPage } = require('#nbt/page-payload');
 const { validateSportPayload } = require('#nbt/sport-page');
 const { validateIdentity } = require('./identity');

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="204" text="My BMW">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="204" text="Petrol Dashboard">
     <entryButton id="1" action="2" model="3"/>
     <actions>
       <hmiAction id="2" target="10" targetModel="5"/>
@@ -20,7 +20,7 @@
       <focusEvent id="20" target="10"/>
     </events>
     <hmiStates>
-      <toolbarHmiState id="10" textModel="4" text="My BMW">
+      <toolbarHmiState id="10" textModel="4" text="Petrol Dashboard">
         <properties>
           <property id="24" value="13"/>
         </properties>

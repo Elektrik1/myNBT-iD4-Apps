@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// My BMW: boost, fuel pressure, mixture, oil pressure, temperatures, fuel and battery, with a flap and a drive button
+// Petrol Dashboard: boost, fuel pressure, mixture, oil pressure, temperatures, fuel and battery, with two buttons
 #ifndef APPS_MY_DASH_PAGE_SCREEN_HPP
 #define APPS_MY_DASH_PAGE_SCREEN_HPP
 #include "apps/my-dash/choices.hpp"

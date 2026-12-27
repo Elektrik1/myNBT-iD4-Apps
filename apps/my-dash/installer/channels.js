@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the values the My BMW page reads, in the order of dash::Channel, and the tools behind its two buttons
+// the values the Petrol Dashboard page reads, in the order of dash::Channel, and the tools behind its two buttons
 const { InstallError } = require('#nbt/errors');
 const { sportChannels } = require('#nbt/sport-channels');
 
@@ -65,5 +65,6 @@ function match(text, tables) {
 }
 
 module.exports = { ...base, settingsFields, settingsTitle: 'Control unit tables and buttons',
-  settingsNote: base.settingsNote + ' The buttons need MHD+ and xDelete Live in the car. MultiMap switching: TBD.',
+  settingsNote: base.settingsNote + ' Petrol engines only. The buttons need MHD+ and xDelete Live in the car. ' +
+    'MultiMap switching: TBD.',
   prepare: settings => prepareFiles(settings).channels, prepareFiles, match };

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// volatile records for the My BMW page, its diagnostic reader and nbt_switch
+// volatile records for the Petrol Dashboard page, its diagnostic reader and nbt_switch
 #ifndef APPS_MY_DASH_RAM_FILES_H
 #define APPS_MY_DASH_RAM_FILES_H
 #define RAM3_DASH_WANT "/fs/ram3/my-dash-want"

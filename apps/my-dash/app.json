@@ -1,6 +1,6 @@
 {
-  "name": "My BMW",
-  "description": "Boost, rail pressure, lambda, oil pressure, temperatures, fuel and battery on one page. Its buttons work only with tuning tools flashed to the car: the exhaust flap needs MHD+, the AWD mode needs xDelete Live. MultiMap switching: TBD.",
+  "name": "Petrol Dashboard",
+  "description": "Petrol engines only: boost, rail pressure, lambda, oil pressure, temperatures, fuel and battery on one page. Its buttons work only with tuning tools flashed to the car: the exhaust flap needs MHD+, the AWD mode needs xDelete Live. MultiMap switching: TBD.",
   "image": "docs/images/my-dash.png",
   "order": 12,
   "license": "GPL-3.0-only",

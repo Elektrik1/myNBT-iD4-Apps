@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# where the images of the My BMW page go, in the full layout and in split screen
+# where the images of the Petrol Dashboard page go, in the full layout and in split screen
 # usage: python layout.py   writes the ids the page uses to page/images.hpp
 import math
 from pathlib import Path

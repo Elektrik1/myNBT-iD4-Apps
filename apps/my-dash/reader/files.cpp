@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the RAM files the My BMW reader shares with its page; the lock is the one every reader takes
+// the RAM files the Petrol Dashboard reader shares with its page; the lock is the one every reader takes
 #include "apps/my-dash/home.h"
 #include "apps/my-dash/ram_files.h"
 #include "platform/sport-reader/sport-reader.h"

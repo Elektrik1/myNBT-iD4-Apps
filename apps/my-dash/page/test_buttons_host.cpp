@@ -132,5 +132,5 @@ int main() {
     oneAfterTheOther();
     nothingSent();
     choicesFile();
-    puts("My BMW buttons passed");
+    puts("Petrol Dashboard buttons passed");
 }

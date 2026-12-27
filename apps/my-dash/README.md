@@ -1,14 +1,17 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- one page of engine, temperature and fuel values, with buttons for the exhaust flap and the AWD mode -->
 
-# My BMW
+# Petrol Dashboard
 
-**Vehicle information > My BMW** shows boost, rail pressure, lambda, oil pressure, temperatures, fuel and battery on one
-page. By [Elektrik1](https://github.com/Elektrik1).
+**Vehicle information > Petrol Dashboard** shows boost, rail pressure, lambda, oil pressure, temperatures, fuel and battery
+on one page. By [Elektrik1](https://github.com/Elektrik1).
 
-![The My BMW page with sample values and its three buttons](../../docs/images/my-dash.png)
+![The Petrol Dashboard page with sample values and its three buttons](../../docs/images/my-dash.png)
 
 > [!IMPORTANT]
+> **Petrol engines only.** Do not install it on a diesel: the scales are a petrol engine's, and there is no MHD+ for
+> diesels. Tested only on an N55 (F30 335i xDrive); other petrol engines are untested.
+>
 > The buttons work only with tuning tools that are already flashed to the car. The values need neither tool.
 >
 > | Button | Needs | Steps through |

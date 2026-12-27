@@ -128,5 +128,5 @@ int main() {
     oilPressure();
     missing();
     everyRawNumber();
-    puts("My BMW panel passed");
+    puts("Petrol Dashboard panel passed");
 }

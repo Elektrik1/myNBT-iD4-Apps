@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Apps Manager entry point for the My BMW page
+// Apps Manager entry point for the Petrol Dashboard page
 const { sportDescriptor } = require('#nbt/sport-status');
 const { loadPayload, validatePayload } = require('./payload');
 const paths = require('./paths');
