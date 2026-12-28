@@ -48,6 +48,13 @@ int main() {
     m.select(d, scales, units::metric_units());
     assert(m.at(51) == 55138 && m.at(52) == 55330 && m.at(41) == 55029);
     assert(m.at(53) == 55287 && m.at(54) == 55295);
+    // the diesel's track, in full and beside the split screen
+    assert(scales.select(6000, 600));
+    d.rpm = 4500;
+    m.select(d, scales, units::metric_units());
+    assert(m.at(51) == 55630 && m.at(57) == 55931);
+    assert(scales.select(8000, 600));
+    d.rpm = 7600;
     d.nm = -999;
     d.coolant = -5;
     d.oil = 200;

@@ -28,8 +28,8 @@
     return Boolean(now) && chosen(app, state) !== now;
   }
 
-  // manual: Manual gearbox is chosen, which installs a page that looks different
-  const pictureOf = (style, manual) => manual && style.manualImage || style.image;
+  // variant: 'manual' or 'diesel' when the chosen control units install a page that looks different
+  const pictureOf = (style, variant) => style[variant + 'Image'] || style.image;
 
   function setPicture(image, source) {
     if (image.src !== source) image.src = source;
@@ -58,19 +58,19 @@
     return label;
   }
 
-  function preview(app, style, manual) {
+  function preview(app, style, variant) {
     const image = byId('app-image');
-    setPicture(image, style ? pictureOf(style, manual) : app.image);
+    setPicture(image, style ? pictureOf(style, variant) : app.image);
     image.alt = app.payloadFolder === 'phone' ? '' : app.name + ' in iDrive' + (style ? ', style ' + style.name : '');
   }
 
   let shown;
-  function show(app, state, { busy, choose, manual }) {
+  function show(app, state, { busy, choose, variant }) {
     const now = onUnit(app, state);
     if (left(app, state)) seen.set(app.id, left(app, state));
     else if (state && !state.error) seen.delete(app.id);
     const style = chosen(app, state);
-    preview(app, style, manual);
+    preview(app, style, variant);
     const box = byId('styles');
     box.hidden = !style;
     if (!style) return;
@@ -79,7 +79,7 @@
     shown = app.id;
     for (const label of byId('style-list').children) {
       const input = label.querySelector('input');
-      setPicture(label.querySelector('img'), pictureOf(known(app, input.value), manual));
+      setPicture(label.querySelector('img'), pictureOf(known(app, input.value), variant));
       input.checked = input.value === style.id;
       input.disabled = busy;
       label.querySelector('.badge').hidden = input.value !== now?.id;
@@ -89,7 +89,7 @@
   window.styles = {
     show,
     setPicture,
-    tile: (app, manual) => app.styles ? pictureOf(app.styles[0], manual) : app.image,
+    tile: (app, variant) => app.styles ? pictureOf(app.styles[0], variant) : app.image,
     differs,
     chosen: (app, state) => chosen(app, state)?.id,
     installed: app => choices.delete(app.id),

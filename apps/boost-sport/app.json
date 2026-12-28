@@ -3,11 +3,16 @@
   "description": "Live engine speed, road speed, torque, coolant and oil temperatures.",
   "image": "docs/images/performance-boost.png",
   "styles": [
-    { "id": "basic", "name": "Basic", "image": "docs/images/performance-boost.png" },
-    { "id": "gauges", "name": "M Gauges", "image": "docs/images/performance-gauges.png" },
-    { "id": "bars", "name": "M Bars", "image": "docs/images/performance-bars.png" },
-    { "id": "classic", "name": "Classic", "image": "docs/images/performance-classic.png" }
+    { "id": "basic", "name": "Basic", "image": "docs/images/performance-boost.png",
+      "dieselImage": "docs/images/performance-boost-diesel.png" },
+    { "id": "gauges", "name": "M Gauges", "image": "docs/images/performance-gauges.png",
+      "dieselImage": "docs/images/performance-gauges-diesel.png" },
+    { "id": "bars", "name": "M Bars", "image": "docs/images/performance-bars.png",
+      "dieselImage": "docs/images/performance-bars-diesel.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/performance-classic.png",
+      "dieselImage": "docs/images/performance-classic-diesel.png" }
   ],
+  "diesel": true,
   "order": 2,
   "license": "GPL-3.0-only",
   "installer": "installer/descriptor.js",

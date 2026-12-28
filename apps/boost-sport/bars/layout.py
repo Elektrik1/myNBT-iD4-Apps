@@ -44,6 +44,7 @@ class Panel(SportPanel):
         self.add(55002, (backdrop(split_screen.WIDTH, SPLIT, speed) for speed in speeds))
         self.add(55004, [Image.new("RGBA", (8, 8))])
         self.add(55010, RPM_BAR.states())
+        self.add(55090, [RPM_BAR.unred(7)])
         self.add(55100, (rpm_numbers(limit) for limit in RPM_LIMITS))
         self.add(55104, (torque_numbers(limit) for limit in NM_STEPS))
         self.add(55112, (torque_numbers(limit, True) for limit in NM_STEPS))

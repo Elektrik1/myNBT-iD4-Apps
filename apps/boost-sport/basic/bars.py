@@ -3,8 +3,9 @@
 from draw import BLUE, LIGHT, RED, WHITE, track
 
 
-def rpm(width=683, height=34):
-    return track([WHITE]*22 + [LIGHT]*8 + [RED]*10, width, height, 8, 3, 30)
+# red: the first red segment of 40; a diesel's scale to 6000 turns red at 5400
+def rpm(width=683, height=34, red=30):
+    return track([WHITE]*22 + [LIGHT]*(red-22) + [RED]*(40-red), width, height, 8, 3, red)
 
 
 def torque(width=681, height=22):

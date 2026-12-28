@@ -47,6 +47,12 @@ class Dial:
             draw.polygon(self.blade(i), DARK_RED if self.red is not None and i >= self.red else DARK)
         return self.reduced(image)
 
+    # one sector's first blade painted over the ring's red one, for a red zone that starts a blade later
+    def unred(self, sector):
+        image = self.large()
+        ImageDraw.Draw(image).polygon(self.blade(sector * BLADES, 1, 1, .72), DARK)
+        return flat(self.reduced(image).crop(self.box(sector)))
+
     # marks: the text and the place of each number, 0 at the first blade and 1 after the last
     def numbers(self, marks, size=18):
         image, radius = Image.new("RGBA", (self.size,) * 2), self.inner - 20

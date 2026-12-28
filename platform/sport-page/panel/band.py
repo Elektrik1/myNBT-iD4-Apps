@@ -31,6 +31,10 @@ class Band:
     def track(self):
         return self.drawn((i, DARK_RED if self.red is not None and i >= self.red else DARK) for i in range(self.count))
 
+    # as dial.py's: one sector's first blade painted over the track's red one
+    def unred(self, sector):
+        return flat(self.drawn([(sector * BLADES, DARK)]).crop(self.box(sector)))
+
     # marks: the text and the place of each number from 0 to 1, under the foot of its blade and kept inside the bar
     def numbers(self, marks, size=17):
         image = Image.new("RGBA", (self.width, 22))
