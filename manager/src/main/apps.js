@@ -58,8 +58,11 @@ function readApp(root, id) {
   // the app has a second payload for a car with a manual gearbox
   const manualGearbox = entry.manualGearbox === true;
   const styles = styleList(root, id, entry.styles, manualGearbox);
+  // a picture for each combination of choices, by the preview words of the chosen options
+  const previews = entry.previews && Object.fromEntries(Object.entries(entry.previews)
+    .map(([key, path]) => [key, pathToFileURL(join(root, path)).href]));
   return { ...installer, id, releases, styles, manualGearbox, name, description, license, engine, controlUnit, order,
-    isNew, authors, project, image: pathToFileURL(join(root, image)).href };
+    isNew, authors, project, image: pathToFileURL(join(root, image)).href, ...(previews && { previews }) };
 }
 
 function discoverApps(root) {

@@ -9,15 +9,15 @@ static void warmIdle() {
     feedTank(page, 38, 394, 80, 212, 5000);
     burn(page, 361, 1);
     show(page, idleData(), 5050, "idle");
-    assert(number(M_BOOST, WHITE70, WHITE70_DOT) == 0 && number(M_RAIL, WHITE32) == 90);
-    assert(number(M_RAIL_TARGET, GRAY18) == 90 && number(M_LAMBDA, WHITE32, WHITE32_DOT) == 99);
-    assert(at(M_LAMBDA_TARGET) == GRAY18 && at(M_LAMBDA_TARGET + 1) == LAMBDA_TENTHS + 10);
+    assert(number(M_BOOST, WHITE70, WHITE70_DOT) == 0 && railNumber(M_RAIL, WHITE32, LEAD32) == 90);
+    assert(railNumber(M_RAIL_TARGET, GRAY18, LEAD18) == 90 && number(M_LAMBDA, WHITE32, WHITE32_DOT) == 99);
+    assert(at(M_LAMBDA_TARGET) == LAMBDA_TARGETS + 40);
     assert(number(M_OIL, WHITE44) == 81 && number(M_COOLANT, WHITE44) == 95 && number(M_GEARBOX, BLUE44) == 71);
     // 1.3 L/h
     assert(at(M_USE) == TENTHS + 11 && at(M_USE + 1) == TENTHS + 3 && at(M_USE_UNIT) == USE_UNIT + 4);
     assert(at(M_TANK) == TANK + 38 && at(M_TANK_BAR) == TANK_BAR + 19 && number(M_RANGE, WHITE44) == 394);
     assert(at(M_BATTERY) == PERCENT + 80 && at(M_CHARGE) == unsigned(CABINS + 32 - CABIN_LOW));
-    assert(at(M_PRESSURE) == WHITE32 + 5 && at(M_PRESSURE + 1) == WHITE32_DOT + 1);
+    assert(at(M_PRESSURE) == PRESSURE_TENTHS + 15);
     assert(at(M_VOLTS) == VOLTS + 150 - VOLTS_LOW && at(M_DRIVE) == DRIVE + 1 && at(M_FLAP) == FLAP + 2);
     assert(at(M_WATER_TARGET) == WATER_TARGET + 109 - WATER_LOW);
 }
@@ -41,7 +41,7 @@ static void fullLoad() {
     show(page, data, 9000, "load");
     assert(number(M_BOOST, WHITE70, WHITE70_DOT) == 69 && number(M_BOOST_TARGET, GRAY22, GRAY22_DOT) == 72);
     assert(at(M_BOOST_BAR) == BOOST_BAR + 28 && at(M_BOOST_MARK) == unsigned(BOOST_MARK + 73));
-    assert(number(M_RAIL, WHITE32) == 198 && number(M_LAMBDA, WHITE32, WHITE32_DOT) == 86);
+    assert(railNumber(M_RAIL, WHITE32, LEAD32) == 198 && number(M_LAMBDA, WHITE32, WHITE32_DOT) == 86);
     assert(number(M_OIL, RED44) == 153 && number(M_GEARBOX, WHITE44) == 102 && at(M_FLAP) == FLAP + 1);
     assert(at(M_USE_UNIT) == USE_UNIT + 2 && number(M_RANGE, WHITE44) == 999);
     assert(at(M_CABIN) == unsigned(CABINS - 7 - CABIN_LOW) && at(M_TANK_BAR) == TANK_BAR + 3);
@@ -75,13 +75,13 @@ static void oilPressure() {
     useN55(page);
     page.didReply(pressure, 1016, 1000);
     show(page, idleData(), 1100);
-    assert(at(M_PRESSURE) == WHITE32 + 10);
+    assert(at(M_PRESSURE) == PRESSURE_TENTHS + 100);
     page.didReply(ambient, idle_raw[ambient], 1000);
     show(page, idleData(), 1100);
-    assert(at(M_PRESSURE) == WHITE32 && at(M_PRESSURE + 1) == WHITE32_DOT && at(M_PRESSURE_BAR) == SLIM_BAR);
+    assert(at(M_PRESSURE) == PRESSURE_TENTHS && at(M_PRESSURE_BAR) == SLIM_BAR);
     page.didReply(pressure, 9000, 1000);
     show(page, idleData(), 1100);
-    assert(at(M_PRESSURE + 1) == WHITE32_DOT + 8 && at(M_PRESSURE_BAR) == SLIM_BAR + 24);
+    assert((at(M_PRESSURE) - PRESSURE_TENTHS) / 10 == 8 && at(M_PRESSURE_BAR) == SLIM_BAR + 24);
 }
 
 // a manual gearbox reports no temperature, so charge air and the cabin move up
@@ -96,7 +96,7 @@ static void manualGearbox() {
     burn(page, 361, 1);
     show(page, idleData(), 5050, "manual");
     assert(at(M_SPLIT) == SPLIT_MANUAL && number(M_GEARBOX, WHITE44) == 32 && at(M_GEARBOX_BAR) == AIR_BAR + 9);
-    assert(at(M_CHARGE) == unsigned(CABINS + 21 - CABIN_LOW) && at(M_CABIN) == NO_CABIN);
+    assert(at(M_CHARGE) == LINES && at(M_CABIN) == unsigned(CABINS + 21 - CABIN_LOW));
     page.didReply(charge, 151, 5100);  // 65 degrees
     show(page, idleData(), 5150, "hot");
     assert(number(M_GEARBOX, RED44) == AIR_HOT);
@@ -105,6 +105,7 @@ static void manualGearbox() {
 static void missing() {
     sport_page::Dash page;
     unsigned blank[sport_page::max_images];
+    page.useChoices(Choices(true, true));
     page.blank(ids);
     memcpy(blank, ids, sizeof blank);
     useN55(page);
@@ -113,8 +114,7 @@ static void missing() {
     page.didReply(oil, 0, 1100);
     show(page, idleData(), 1200);
     assert(number(M_OIL, WHITE44) == 96);
-    // too wide for two bytes
-    page.didReply(boost, 70000, 1300);
+    page.didReply(boost, 70000, 1300);  // too wide for two bytes
     show(page, idleData(), 1300);
     assert(at(M_BOOST) == WHITE70 + 10);
     show(page, SportData(), 400000);
@@ -146,5 +146,5 @@ int main() {
     manualGearbox();
     missing();
     everyRawNumber();
-    puts("Petrol Dashboard panel passed");
+    puts("My BMW panel passed");
 }

@@ -1,17 +1,32 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- one page of engine, temperature and fuel values, with buttons for the exhaust flap and the AWD mode -->
 
-# Petrol Dashboard
+# My BMW
 
-**Vehicle information > Petrol Dashboard** shows boost, rail pressure, lambda, oil pressure, temperatures, fuel and battery
-on one page. By [Elektrik1](https://github.com/Elektrik1).
+**Vehicle information > My BMW** shows boost, rail pressure, lambda, oil pressure (petrol) or filter soot (diesel),
+temperatures, fuel and battery on one page. By [Elektrik1](https://github.com/Elektrik1).
 
-![The Petrol Dashboard page with sample values and its three buttons](../../docs/images/my-dash.png)
+![The My BMW page with sample values and its buttons](../../docs/images/my-dash.png)
+
+## Petrol and diesel
+
+The page follows the engine control unit table chosen in the Apps Manager. Tested only on an N55 (F30 335i xDrive);
+other petrol engines and all diesels are untested.
+
+| | Petrol | Diesel |
+| --- | --- | --- |
+| Third value in the top row | oil pressure | particulate filter soot in grams, bar to 40 g |
+| Boost bar | 0 to 1 bar | 0 to 2.5 bar |
+| Rail bar | 0 to 200 bar | 0 to 2500 bar |
+| Lambda bar | 0.7 to 1.3 | 1 to 5 |
+| Exhaust flap button | only if **MHD+ is flashed** is chosen | never |
+| MultiMap button | a placeholder | never |
+| Battery voltage | with `MEVD172Y` only | DID `4201`, scale checked against `D72N47A0` only |
+| Lambda target, coolant target | shown (coolant target with `MEVD172Y` only) | the tables have none |
+
+![The page of a diesel with sample values](../../docs/images/my-dash-diesel-automatic-awd.png)
 
 > [!IMPORTANT]
-> **Petrol engines only.** Do not install it on a diesel: the scales are a petrol engine's, and there is no MHD+ for
-> diesels. Tested only on an N55 (F30 335i xDrive); other petrol engines are untested.
->
 > The buttons work only with tuning tools that are already flashed to the car. The values need neither tool.
 >
 > | Button | Needs | Steps through |
@@ -27,11 +42,15 @@ on one page. By [Elektrik1](https://github.com/Elektrik1).
 ## Installing
 
 1. Connect in the Apps Manager and let it detect the control units.
-2. Under **Control unit tables and buttons**, choose **MHD+ is flashed** and **xDelete Live is flashed** if your car has
-   them. Both are off by default. A button that is off shows **NOT SET UP** and sends nothing.
-3. For a manual car, set **Gearbox** to **Manual**. A manual gearbox reports no temperature, so charge air takes its
-   place with a bar of 0 to 90 °C, red from 65 °C, and the cabin temperature moves to where charge air was.
+2. Under the control unit tables, choose **MHD+ is flashed** and **xDelete Live is flashed** if your car has
+   them. Both are off by default. A button that is off is left out of the page, its symbol too.
+3. **Detect control units** finds a manual gearbox by itself and sets the gearbox table to **Manual gearbox**
+   (also choosable by hand). Charge air then takes the place of the gearbox temperature, with a bar of 0 to 90 °C,
+   red from 65 °C, and three coloured lines take the place charge air leaves.
 4. Install, then restart the head unit.
+
+The units follow iDrive, or are always metric or imperial: **Units** in the Apps Manager, later **OPTION > Settings >
+Units** on the NBT. In imperial units a diesel's rail pressure is in thousands of psi.
 
 To change a choice later, install the app again with the other one.
 
@@ -66,7 +85,8 @@ that stays for two seconds is the peak.
 | --- | --- |
 | Boost, rail pressure, lambda and their targets, charge air, oil | engine control unit, from the detected table |
 | Gearbox oil, automatic only | gearbox control unit, from the detected table |
-| Oil pressure and its target, coolant target, battery voltage, exhaust flap | engine control unit, only with the table `MEVD172Y` (N55) |
+| Oil pressure and its target, coolant target, exhaust flap; battery voltage on petrol | engine control unit, only with the table `MEVD172Y` (N55) |
+| Filter soot and battery voltage on a diesel | engine control unit, from the diesel table |
 | Coolant, cabin, tank, range, consumption, battery charge | iDrive's car data (CDS) |
 
-A value the car does not have shows a dash. The page is metric only, and its fuel bar covers 60 litres.
+A value the car does not have shows a dash. 

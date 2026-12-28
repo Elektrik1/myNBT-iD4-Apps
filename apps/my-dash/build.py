@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# build the Petrol Dashboard page, nbt_switch and this app's copy of the QNX reader
+# build the My BMW page, nbt_switch and this app's copy of the QNX reader
 import argparse
 import os
 from pathlib import Path
@@ -37,7 +37,7 @@ def page(args, stage):
     write_symbols(library, nm, providers, stage / "symbols.txt")
     build_images(stage / f"{NAME}_ALL_Images.zip", layout.generate(stage / f"{NAME}.xml"))
     shutil.copyfile(HERE / f"page/{NAME}.manifest", stage / f"{NAME}.manifest")
-    write_texts(stage / f"{NAME}_ALL_Texts.zip", ("Petrol Dashboard", "Petrol Dashboard"), stage / f"{NAME}.xml")
+    write_texts(stage / f"{NAME}_ALL_Texts.zip", ("My BMW", "My BMW"), stage / f"{NAME}.xml")
 
 
 def package(stage, folder):

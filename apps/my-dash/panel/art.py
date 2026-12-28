@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# digits, slanted bars and marks of the Petrol Dashboard page
+# digits, slanted bars and marks of the My BMW page
 import math
 
 from PIL import Image, ImageDraw
@@ -85,11 +85,11 @@ def value_and_unit(text, unit, width=130):
 
 
 # the coolant's target as a number above its bar and as a mark on it, on the bar's scale of 40 to 160 degrees
-def water_targets():
+def water_targets(fahrenheit=False):
     for v in [*range(WATER_LOW, WATER_HIGH + 1), None]:
         im = Image.new("RGBA", (312, 42))
         d = ImageDraw.Draw(im)
-        d.text((190, 18), "−" if v is None else str(v), GRAY, font=font(18, "Bold"), anchor="rs")
+        d.text((190, 18), "−" if v is None else str(round(v * 9 / 5 + 32) if fahrenheit else v), GRAY, font=font(18, "Bold"), anchor="rs")
         if v is not None:
             x = round((v - 40) / 120 * 309)
             d.rectangle([x, 23, x + 3, 41], fill=RED)

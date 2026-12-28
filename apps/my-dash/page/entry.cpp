@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the Petrol Dashboard plugin: the Sport page with its screen and files
+// the My BMW plugin: the Sport page with its screen and files
 #include "apps/my-dash/page/screen.hpp"
 #include "apps/my-dash/ram_files.h"
 

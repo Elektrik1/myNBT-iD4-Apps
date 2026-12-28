@@ -39,6 +39,12 @@ inline int number(unsigned model, unsigned base, unsigned dotted = 0) {
     return negative ? -n : n;
 }
 
+// the rail's two cells and the one with its thousands and hundreds
+inline int railNumber(unsigned model, unsigned base, unsigned lead) {
+    const int tens = at(model + 1) - base;
+    return 100 * int(at(model + 2) - lead) + 10 * (tens < 10 ? tens : 0) + int(at(model) - base);
+}
+
 inline void useN55(sport_page::Dash& page) {
     static const char lines[] = "12 4205 2 0.078125 1 0 0\n12 4AB0 2 0.0390625 1 0 0\n12 58EF 2 0.0005 1 0 0\n"
         "12 4AC4 2 0.0005 1 0 0\n12 5889 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n12 580F 1 0.75 1 -48 0\n"
@@ -50,6 +56,7 @@ inline void useN55(sport_page::Dash& page) {
     sport::ChannelScale scales[used];
     assert(sport::readChannels("channels", scales, used));
     page.useChannels(scales);
+    page.useChoices(Choices(true, true));
 }
 
 // readings of a car at warm idle, in the order of dash::Channel

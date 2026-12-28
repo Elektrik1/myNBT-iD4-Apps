@@ -9,7 +9,7 @@
     <dependencies>
       <pluginAppConnector>
         <type>Etch</type>
-        <id>229</id>
+        <id>234</id>
         <asyncCallbacks>yes</asyncCallbacks>
       </pluginAppConnector>
     </dependencies>

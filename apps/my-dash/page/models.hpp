@@ -3,6 +3,7 @@
 #ifndef APPS_MY_DASH_PAGE_MODELS_HPP
 #define APPS_MY_DASH_PAGE_MODELS_HPP
 #include "apps/my-dash/page/images.hpp"
+#include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/images.hpp"
 
 namespace dash {
@@ -27,8 +28,17 @@ struct Models : sport_page::ImageSet<FIRST_MODEL, LAST_MODEL> {
     }
 
     // degrees with their unit in one image
-    void degrees(unsigned model, int value, bool valid) {
-        at(model) = CABINS + (valid ? clamp(value, CABIN_LOW, CABIN_HIGH) : CABIN_HIGH + 1) - CABIN_LOW;
+    void degrees(unsigned model, int celsius, bool valid, bool f) {
+        const int low = f ? F_LOW : CABIN_LOW, high = f ? F_HIGH : CABIN_HIGH;
+        const int value = f ? units::fahrenheit(celsius) : celsius;
+        at(model) = (f ? CABINS_F : CABINS) + (valid ? clamp(value, low, high) : high + 1) - low;
+    }
+
+    // the rail: ones and tens in cells, thousands and hundreds together; a point after the tens' digit for kpsi
+    void rail(unsigned model, unsigned base, unsigned point, unsigned lead, int value, bool valid) {
+        at(model) = base + (valid ? value % 10 : 10);
+        at(model+1) = !valid ? base + 11 : point ? point + value / 10 % 10 : base + (value > 9 ? value / 10 % 10 : 11);
+        at(model+2) = lead + (valid ? value / 100 : 0);
     }
 
     void bar(unsigned model, unsigned base, unsigned segments, double part, bool valid) {
@@ -38,15 +48,19 @@ struct Models : sport_page::ImageSet<FIRST_MODEL, LAST_MODEL> {
         at(model) = base + (valid ? 1 + clamp(whole(part * steps), 0, steps) : 0);
     }
 
-    void temperature(unsigned model, unsigned bars, int degrees, bool valid, int hot) {
+    // the bar and the colours go by Celsius, the number by the units shown
+    void temperature(unsigned model, unsigned bars, int degrees, bool valid, int hot, bool f) {
         const unsigned base = !valid ? WHITE44 : degrees < 79 ? BLUE44 : degrees >= hot ? RED44 : WHITE44;
-        digits(model, base, 0, 3, 0, degrees, valid);
+        const int shown = f ? units::fahrenheit(degrees) : degrees;
+        digits(model, base, 0, 3, 0, shown, valid);
         at(model+3) = bars + (valid ? clamp((degrees - 40 + 4) / 5, 0, 24) : 0);
     }
 
     // on a bar of 0 to 90 degrees
-    void chargeAir(unsigned model, int degrees, bool valid) {
-        digits(model, valid && degrees >= AIR_HOT ? RED44 : WHITE44, 0, 3, 0, degrees, valid);
+    void chargeAir(unsigned model, int degrees, bool valid, bool f) {
+        const bool red = valid && degrees >= AIR_HOT;
+        const int shown = f ? units::fahrenheit(degrees) : degrees;
+        digits(model, red ? RED44 : WHITE44, 0, 3, 0, shown, valid);
         bar(model+3, AIR_BAR, 24, degrees / 90.0, valid);
     }
 };

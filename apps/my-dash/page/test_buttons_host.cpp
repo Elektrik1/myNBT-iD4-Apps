@@ -114,7 +114,7 @@ static void nothingSent() {
     page.press(FLAP_KEY, 26000);
     page.press(DRIVE_KEY, 26000);
     show(page, idleData(), 26100, "not_set_up");
-    assert(at(M_FLAP) == FLAP + 9 && at(M_DRIVE) == DRIVE + 9 && !page.task(60000));
+    assert(at(M_FLAP) == NO_FLAP && at(M_DRIVE) == NO_DRIVE && !page.task(60000));
 }
 
 static void choicesFile() {
@@ -132,5 +132,5 @@ int main() {
     oneAfterTheOther();
     nothingSent();
     choicesFile();
-    puts("Petrol Dashboard buttons passed");
+    puts("My BMW buttons passed");
 }

@@ -1,16 +1,20 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# where the images of the Petrol Dashboard page go, in the full layout and in split screen
+# where the images of the My BMW page go, in the full layout and in split screen
 # usage: python layout.py   writes the ids the page uses to page/images.hpp
 import math
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
 
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parents[3]
 if __name__ == "__main__":
     sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build")]
 
-from art import WATER_HIGH, WATER_LOW, markers, numerals, pitch
+from diesel import pack_diesel
+from imperial import pack_imperial, place_imperial
+from art import WATER_HIGH, WATER_LOW, pitch
 from images import CABIN, CABIN_HIGH, CABIN_LOW, FUEL, FUEL_END, USE, USE_SPLIT, BATTERY, VOLTS_HIGH, VOLTS_LOW, pack
 from sport_panel import Panel
 
@@ -28,6 +32,11 @@ class Page(Panel):
         self.names.append((name, self.next))
         setattr(self, name, self.next)
         self.next += len(images)
+
+    # shortcut: 32 colours keep the images under the package limit; lower it when more images are added
+    def add(self, base, images):
+        super().add(base, [im.quantize(32, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+                           for im in images])
 
     def put(self, name, *places):
         self.names.append((name, self.model))
@@ -48,19 +57,22 @@ class Page(Panel):
 def place(g):
     p18, pt = pitch(18), pitch(44) + 9
     g.put("M_BACKDROP", (g.BACKDROP, 0, 0))
-    g.right("M_BOOST", g.WHITE70, 70, 134, 82, g.WHITE70_DOT, 14)
+    g.right("M_BOOST", g.WHITE70, 70, 134, 84, g.WHITE70_DOT, 14)
     g.put("M_BOOST_BAR", (g.BOOST_BAR, 270, 56))
     g.put("M_BOOST_MARK", (g.BOOST_MARK, 268, 51))
     g.right("M_BOOST_TARGET", g.GRAY22, 22, 1006, 32, g.GRAY22_DOT, 5)
-    for name, base_x, dot, cells in (("M_RAIL", 18, 0, 3), ("M_LAMBDA", 356, 2, 3), ("M_PRESSURE", 694, 1, 2)):
-        xs = [base_x + 310 - (i + 1) * pitch(32) - (7 if dot and i >= dot else 0) for i in range(cells)]
-        g.put(name, *(((g.WHITE32_DOT if dot and i == dot else g.WHITE32) + (11 if i else 10), x, 118)
-                      for i, x in enumerate(xs)))
+    g.right("M_LAMBDA", g.WHITE32, 32, 666, 146, g.WHITE32_DOT, 7)
+    g.put("M_PRESSURE", (g.PRESSURE_TENTHS + 100, 694 + 310 - 64, 118))
+    for name, base_x in (("M_RAIL", 18), ("M_LAMBDA", 356), ("M_PRESSURE", 694)):
         g.put(name + "_BAR", (g.SLIM_BAR, base_x, 156))
         g.put(name + "_MARK", (g.SLIM_MARK, base_x - 2, 151))
-    g.right("M_RAIL_TARGET", g.GRAY18, 18, 18 + 236, 144)
-    g.put("M_LAMBDA_TARGET", (g.GRAY18 + 10, 356 + 240 - p18, 130),
-          (g.LAMBDA_TENTHS + 20, 356 + 240 - 3 * p18 - 4, 130))
+    # thousands and hundreds share the third cell
+    for name, right, lead, base, size, y in (("M_RAIL", 328, g.LEAD32, g.WHITE32, 32, 118),
+                                             ("M_RAIL_TARGET", 254, g.LEAD18, g.GRAY18, 18, 130)):
+        p = pitch(size)
+        g.put(name, (base + 10, right - p, y), (base + 11, right - 2 * p, y),
+              (lead, right - 4 * p, y))
+    g.put("M_LAMBDA_TARGET", (g.LAMBDA_TARGETS + 91, 596 - 48, 130))
     for i, name in enumerate(("OIL", "COOLANT", "GEARBOX")):
         x = 18 + i * 338
         g.right("M_" + name, g.WHITE44, 44, x + 288, 246)
@@ -93,11 +105,13 @@ def place_split(g):
 
     shift("M_BOOST", 3, 0)
     shift("M_BOOST_TARGET", 3, 672 - 1006)
-    shift("M_RAIL", 5, 0)
+    shift("M_RAIL", 3, 0)
+    shift("M_RAIL_BAR", 2, 0)
     shift("M_RAIL_TARGET", 3, 0)
-    shift("M_LAMBDA", 5, 18 - 356, 52)
-    shift("M_LAMBDA_TARGET", 2, 18 - 356, 52)
-    shift("M_PRESSURE", 4, 356 - 694)
+    for name, count in (("M_LAMBDA", 3), ("M_LAMBDA_BAR", 2), ("M_LAMBDA_TARGET", 1)):
+        shift(name, count, 18 - 356, 52)
+    shift("M_PRESSURE", 1, 356 - 694)
+    shift("M_PRESSURE_BAR", 2, 356 - 694)
     for i, name in enumerate(("OIL", "COOLANT", "GEARBOX")):
         shift("M_" + name, 3, 226 * i - 338 * i - 104, 22)
     shift("M_CHARGE", 1, 0)
@@ -112,8 +126,11 @@ def place_split(g):
 def build():
     g = Page()
     pack(g)
+    pack_diesel(g)
+    pack_imperial(g)
     place(g)
     place_split(g)
+    place_imperial(g)
     g.names += [("CABIN_LOW", CABIN_LOW), ("CABIN_HIGH", CABIN_HIGH), ("VOLTS_LOW", VOLTS_LOW),
                 ("VOLTS_HIGH", VOLTS_HIGH), ("WATER_LOW", WATER_LOW), ("WATER_HIGH", WATER_HIGH),
                 ("LAST_MODEL", g.model - 1), ("LAST_IMAGE", g.next - 1)]

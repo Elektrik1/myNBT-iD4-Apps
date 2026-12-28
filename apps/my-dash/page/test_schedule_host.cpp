@@ -65,9 +65,37 @@ static void driveAfterStart() {
     assert(at(M_DRIVE) == DRIVE && at(M_FLAP) == FLAP);
 }
 
+static void diesel() {
+    sport_page::Dash page;
+    useN55(page);
+    page.useChoices(Choices(false, false, false, true));
+    page.didReply(rail, 0xFFFF, 1000);
+    page.didReply(pressure, 13, 1000);
+    show(page, idleData(), 1100);
+    assert(at(M_BACKDROP) == DIESEL && at(M_FLAP) == NO_FLAP && at(M_DRIVE) == NO_DRIVE);
+    assert(at(M_WATER_TARGET) == NO_WATER_TARGET && at(M_LAMBDA_TARGET) == LAMBDA_TARGETS + 92);
+    // 0.0005 MPa a unit in the N55's line: 327.7 bar
+    assert(railNumber(M_RAIL, WHITE32, LEAD32) == 328);
+}
+
+// imperial units change the numbers and their captions, not the bars
+static void imperial() {
+    sport_page::Dash page;
+    useN55(page);
+    page.units(units::resolve(units::imperial, units::Car()));
+    answerAll(page, 2000);
+    feedTank(page, 38, 394, 80, 212, 5000);
+    show(page, idleData(), 5050);
+    assert(number(M_COOLANT, WHITE44) == 203 && number(M_RANGE, WHITE44) == 245 && at(M_TANK) == TANK_GAL + 10);
+    assert(at(M_UNITS) == UNITS + 14 && at(M_UNITS_SPLIT) == UNITS_SPLIT + 14);
+    assert(at(M_CABIN) == unsigned(CABINS_F + 70 - F_LOW) && at(M_OIL_BAR) == OIL_BAR + 9);
+}
+
 int main() {
+    imperial();
+    diesel();
     nothingWithoutChannels();
     rounds();
     driveAfterStart();
-    puts("Petrol Dashboard schedule passed");
+    puts("My BMW schedule passed");
 }

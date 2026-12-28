@@ -3,6 +3,7 @@
 #ifndef APPS_MY_DASH_PAGE_READINGS_HPP
 #define APPS_MY_DASH_PAGE_READINGS_HPP
 #include "apps/my-dash/page/fuel.hpp"
+#include "platform/sport-page/units.hpp"
 
 namespace dash {
 // the order of the channels file, as in installer/channels.js
@@ -24,6 +25,9 @@ struct State {
     int water, engine_oil;
     bool has_water, has_oil;
     bool manual;  // charge air stands in for the gearbox oil, and the cabin for charge air
+    bool diesel;  // other scales, soot for the oil pressure
+    units::Choice u;  // metric while zero
+    bool has_flap, has_drive;  // the buttons chosen at the install; without one its symbol is blank
     int consumption10;
     bool moving;
     unsigned drive_icon, flap_icon;

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# every image of the Petrol Dashboard page, in the order of its ids
+# every image of the My BMW page, in the order of its ids
 import math
 import xml.etree.ElementTree as ET
 
@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 from art import COLD, WATER_HIGH, WATER_LOW, bars, markers, numerals, picture, pitch, segments, value_and_unit
 from art import air_bar, warmth, water_targets
-from draw import GRAY, LIGHT, RED, SCALE, WHITE, font, label
+from draw import GRAY, LIGHT, RED, WHITE, font, label
 from icons import buttons, drive_icons, flap_icons
 
 OIL_HOT, COOLANT_HOT, GEARBOX_HOT, AIR_HOT = 151, 118, 121, 65  # the Temperatures app's limits
@@ -16,41 +16,47 @@ CABIN, FUEL, FUEL_END, USE, USE_SPLIT, BATTERY = 134, 244, 790, 446, 366, 820
 CABIN_LOW, CABIN_HIGH, VOLTS_LOW, VOLTS_HIGH = -30, 90, 90, 160  # volts in tenths
 
 
-# a manual gearbox reports no temperature: charge air takes its place, and the cabin that of charge air
-def words(split, manual=False):
+# three thin coloured lines, where a manual gearbox leaves charge air's old place empty
+def lines():
+    im = Image.new("RGBA", (130, 46))
+    d = ImageDraw.Draw(im)
+    for i, color in enumerate((LIGHT, "#16588e", RED)):
+        x = i * 32
+        d.polygon([(x + 3, 12), (x + 31, 12), (x + 28, 18), (x, 18)], fill=color)
+    return im
+
+
+# a manual gearbox reports no temperature: charge air takes its place
+def words(split, manual=False, diesel=False):
     im = Image.new("RGBA", (690 if split else 1024, 374))
     d = ImageDraw.Draw(im)
 
     def text(x, y, s, size, color=GRAY, anchor="ls"):
         d.text((x, y), s, color, font=font(size), anchor=anchor)
-    label(im, "BOOST", 18, 28, 20, 3)
-    text(142, 82, "bar", 22)
+    label(im, "BOOST", 18, 18, 20, 3)
+    for i, color in enumerate((LIGHT, "#16588e", RED)):  # the stripes the other pages head with
+        x = 18 + i * 38
+        d.polygon([(x + 3, 24), (x + 39, 24), (x + 36, 30), (x, 30)], fill=color)
     edge = 672 if split else 1006
     text(edge - 48, 32, "target", 22, anchor="rs")
-    x0, w = (270, 400) if split else (270, 736)
-    for v in (0, .25, .5, .75, 1):
-        text(x0 + v * (w - 4), 100, "%g" % v, 18, SCALE, "ms")
-    for name, x, y in (("RAIL bar", 18, 144), ("LAMBDA", *((18, 196) if split else (356, 144))),
-                       ("OIL PRESSURE bar", 356 if split else 694, 144)):
+    for name, x, y in (("LAMBDA", *((18, 196) if split else (356, 144))),):
         label(im, name, x, y, 17, 2)
-        if not name.startswith("OIL"):
+        if not diesel:
             text(x + 200, y, "target", 18, anchor="rs")
-    y = 268 if split else 246
     if not split:
         d.line([18, 186, 1006, 186], fill="#2a313b")
+    y = 268 if split else 246
     for i, name in enumerate(("OIL", "COOLANT", "CHARGE AIR" if manual else "GEARBOX")):
         x = 18 + i * (226 if split else 338)
         label(im, name, x, y, 17, 2)
-        text(x + (206 if split else 310), y, "°C", 20, anchor="rs")
-        if name == "COOLANT" and not split:
+        if name == "COOLANT" and not split and not diesel:
             text(x + 154, y, "target", 18, anchor="rs")
     end = 672 if split else FUEL_END
-    small = (("CABIN", 18),) if manual else (("CHARGE AIR", 18), ("CABIN", CABIN))
+    small = (("CABIN", CABIN),) if manual else (("CHARGE AIR", 18), ("CABIN", CABIN))
     for name, x in (*small, ("TANK", FUEL), ("RANGE", end - 54),
                     ("CONSUMPTION", USE_SPLIT if split else USE), ("BATTERY", BATTERY)):
         if x < im.width:
             label(im, name, x, 306, 17, 2)
-    text(end, 352, "km", 20, anchor="rs")
     if not split:  # behind the widest voltage, once instead of in every image
         text(912 + math.ceil(font(44, "Bold").getlength("14.4")) + 6, 352, "V", 20)
     return im
@@ -77,10 +83,17 @@ def pack(g):
     g.pack("BOOST_MARK_SPLIT", markers(400, 30, 50))
     g.pack("SLIM_BAR", bars(312, 9, 24, [LIGHT] * 24))
     g.pack("SLIM_MARK", markers(312, 19, 50))
-    # the lambda target's first two digits: 0.0 to 1.9, then a blank
-    p18 = pitch(18)
-    tenths = [f"{v / 10:.1f}" for v in range(20)] + [""]
-    g.pack("LAMBDA_TENTHS", [picture(2 * p18 + 4, 20, text, 2 * p18 + 4, 14, 18, GRAY, "rs") for text in tenths])
+    # the lambda target as one image: 0.60 to 1.50, a dash, a blank
+    targets = [f"{v / 100:.2f}" for v in range(60, 151)] + ["−", ""]
+    g.pack("LAMBDA_TARGETS", [picture(48, 20, text, 48, 14, 18, GRAY, "rs") for text in targets])
+    # the oil pressure as one image: 0.0 to 9.9 bar or a dash, then 0 to 99 (psi or grams of soot) or a dash
+    for name, numbers in (("PRESSURE_TENTHS", [f"{v / 10:.1f}" for v in range(100)]),
+                          ("PRESSURE_WHOLE", [str(v) for v in range(100)])):
+        g.pack(name, [picture(64, 34, text, 64, 28, 32, WHITE, "rs") for text in numbers + ["−"]])
+    # the rail's thousands and hundreds in one cell, blank below 100; 3999 is past any rail in bar or psi
+    for name, size, color in (("LEAD32", 32, WHITE), ("LEAD18", 18, GRAY)):
+        w = 2 * pitch(size)
+        g.pack(name, [picture(w, size + 2, str(v) if v else "", w, size - 4, size, color, "rs") for v in range(40)])
     for name, hot in (("OIL", OIL_HOT), ("COOLANT", COOLANT_HOT), ("GEARBOX", GEARBOX_HOT)):
         g.pack(name + "_BAR", warmth(hot))
         g.names.append((name + "_HOT", hot))
@@ -113,4 +126,4 @@ def pack(g):
     g.pack("SPLIT_MANUAL", [words(True, True)])
     g.pack("AIR_BAR", air_bar(AIR_HOT))
     g.names.append(("AIR_HOT", AIR_HOT))
-    g.pack("NO_CABIN", [value_and_unit("", "")])
+    g.pack("LINES", [lines()])

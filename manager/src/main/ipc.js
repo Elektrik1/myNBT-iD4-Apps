@@ -133,7 +133,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     languages: await languageList(payload),
     apps: [...apps.values()].map(app => ({
       ...pick(app, ['id', 'name', 'description', 'image', 'engine', 'controlUnit', 'settingsFields', 'payloadFolder',
-        'authors', 'project', 'updated', 'changed', 'order', 'isNew', 'releases', 'styles']),
+        'authors', 'project', 'updated', 'changed', 'order', 'isNew', 'releases', 'styles',
+        'previews']),
       fileCount: typeof app.fileCount === 'function' ? app.fileCount(join(payload, app.payloadFolder ?? app.id)) : app.fileCount,
     })),
   }));

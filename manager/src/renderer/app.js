@@ -65,7 +65,7 @@ function render() {
   for (const card of document.querySelectorAll('.app-card')) {
     const app = apps.find(({ id }) => id === card.dataset.id);
     const status = summary(states.get(app.id), app);
-    styles.setPicture(card.querySelector('img'), styles.tile(app, isManual(app, chosenSettings(app))));
+    styles.setPicture(card.querySelector('img'), styles.tile(withPreview(app), isManual(app, chosenSettings(app))));
     const label = card.querySelector('.app-status');
     // every tile would say Not connected, so the status appears only with a head unit
     label.textContent = connected ? status : '';
@@ -84,8 +84,9 @@ function render() {
   byId('restart').disabled = byId('download-logs').disabled = byId('detect').disabled = busy;
   byId('app').hidden = !descriptor;
   if (descriptor) {
+    hidePetrolOnly(descriptor);
     const manual = isManual(descriptor, chosenSettings(descriptor));
-    styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseLook, manual });
+    styles.show(withPreview(descriptor), connected ? state : undefined, { busy, choose: chooseLook, manual });
     languages.show(descriptor, connected ? state : undefined, { busy, choose: chooseLook });
     byId('settings').hidden = !descriptor.settingsFields && byId('languages').hidden;
   }
@@ -809,6 +810,29 @@ api.onDisconnect(() => {
 const ENGINE_TIP = 'These apps read data straight from the engine control unit, which differs between engines. ' +
   'They work only with the one named here.';
 
+
+// the preview words of the chosen options; the choices a diesel does not have neither show nor count
+function chosenWords(app) {
+  const values = chosenSettings(app);
+  const word = ({ key, options }) => options.find(option => option.value === values[key])?.preview;
+  const diesel = app.settingsFields.some(field => word(field) === 'diesel');
+  return app.settingsFields.filter(field => !(diesel && field.petrolOnly)).map(word).filter(Boolean);
+}
+
+// an app with previews has its own picture for every combination of choices
+function withPreview(app) {
+  return app.previews ? { ...app, image: app.previews[chosenWords(app).join('+')] ?? app.image } : app;
+}
+
+// a diesel has no use for what only a petrol engine has
+function hidePetrolOnly(app) {
+  if (!app.settingsFields) return;
+  const diesel = chosenWords(app).includes('diesel');
+  for (const { key } of app.settingsFields.filter(field => field.petrolOnly)) {
+    const input = byId('settings-fields').querySelector('select[name="' + key + '"]');
+    if (input) input.parentElement.hidden = diesel;
+  }
+}
 
 function savedSettings(app) {
   const saved = states.get(app.id)?.dids ?? {};

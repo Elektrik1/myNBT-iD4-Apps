@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Petrol Dashboard: boost, fuel pressure, mixture, oil pressure, temperatures, fuel and battery, with two buttons
+// My BMW: boost, fuel pressure, mixture, oil pressure, temperatures, fuel and battery, with two buttons
 #ifndef APPS_MY_DASH_PAGE_SCREEN_HPP
 #define APPS_MY_DASH_PAGE_SCREEN_HPP
 #include "apps/my-dash/choices.hpp"
@@ -13,12 +13,15 @@ class Dash : public StyledScreen<dash::Models> {
 public:
     enum { flap_press, drive_press, map_press, all_presses };
 
-    Dash() { enter(); }
+    Dash() : units_() { enter(); }
+    // from OPTION > Settings > Units, or as iDrive has them
+    void units(const units::Choice& choice) { units_ = choice; }
     unsigned readings() const { return SPORT_RPM | SPORT_KMH | SPORT_COOLANT | SPORT_OIL; }
     unsigned firstPress() const { return 22; }
     unsigned presses() const { return all_presses; }
     void press(unsigned i, uint64_t now) {
         // MultiMap switching has no command yet
+        if (i == flap_press && choices_.diesel) return;
         if (i == map_press) note("map button: to be done, nothing sent");
         else if (i == flap_press ? !choices_.flap : !choices_.drive) buttons_.refuse(i, now);
         else buttons_.press(i, now, engine_.drive(state_.r[dash::drive]), engine_.running() != 0);
@@ -52,11 +55,14 @@ public:
         engine_ = dash::Engine();
         since_ = now_ = 0;
         buttons_.forget();
-        choices_ = dash::readChoices(DASH_TABLES);
+        useChoices(dash::readChoices(DASH_TABLES));
         useChannels(sport::readChannels(DASH_CHANNELS, scales, dash::used) ? scales : 0);
     }
     void useChannels(const sport::ChannelScale* scales) { diagnostics_.use(scales); }
-    void useChoices(const dash::Choices& choices) { choices_ = choices; }
+    void useChoices(const dash::Choices& choices) {
+        choices_ = choices;
+        diagnostics_.useDiesel(choices.diesel);
+    }
 
     void deliver(unsigned i, const char* text, uint64_t ms) {
         if (i == 0) state_.counter.push(text, ms);
@@ -116,11 +122,16 @@ public:
 
 private:
     void render(dash::State& s, unsigned* ids) {
+        s.u = units_;
         s.manual = choices_.manual;
+        s.diesel = choices_.diesel;
+        s.has_flap = choices_.flap;
+        s.has_drive = choices_.drive;
         dash::Models m;
         dash::draw(s, m);
         show(m, ids);
     }
+    units::Choice units_;
     dash::State state_;
     dash::Diagnostics diagnostics_;
     dash::Buttons buttons_;

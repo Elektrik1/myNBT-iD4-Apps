@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the values the Petrol Dashboard page reads, in the order of dash::Channel, and the tools behind its two buttons, and the gearbox
+// the values the My BMW page reads, in the order of dash::Channel, and the tools behind its two buttons
 const { InstallError } = require('#nbt/errors');
 const { sportChannels } = require('#nbt/sport-channels');
+const { PROFILES, listed } = require('#nbt/profiles');
 
 const base = sportChannels(['boost_abs', 'boost_target', 'rail_actual', 'rail_target', 'lambda_actual',
   'lambda_target', 'charge_air', 'ambient', 'oil_sensor', 'gearbox_oil'], { '12': '', '18': '' });
@@ -12,6 +13,16 @@ const N55 = ['12 586A 2 0.00025 1 6 0', '12 4A65 1 1 1 0 0', '12 4310 2 0.01 1 0
   '12 5862 2 1 1 0 0'];
 const MORE = { MEVD172Y: N55 };
 const NONE = N55.map(() => '-');
+// only a diesel's table has soot; a diesel's page shows it where a petrol's shows the oil pressure
+const isDiesel = table => Boolean(PROFILES[table]?.values.soot);
+function sootLine(table) {
+  const { did, bytes, mul, div, add, signed } = PROFILES[table].values.soot;
+  return [VALUE_ECU, did, bytes, mul, div, add, signed ? 1 : 0, ...(listed(table) ? ['list'] : [])].join(' ');
+}
+const VALUE_ECU = '12';
+// a diesel's battery voltage in mV; 4201 is the air pressure on petrol engines
+const dieselVolts = table => [VALUE_ECU, '4201', 2, 0.389105, 1000, 0, 0, ...(listed(table) ? ['list'] : [])].join(' ');
+
 // xDelete Live's mode
 const DRIVE = '19 400B 1 1 1 0 0 @10';
 
@@ -22,11 +33,16 @@ const CONTROLS = [
   { key: 'drive_control', label: 'AWD mode button', value: '',
     options: [{ value: '', label: 'Off' }, { value: 'xdelete', label: 'xDelete Live is flashed' }],
     tip: 'The button uses the modes that xDelete Live adds to the transfer case. Without it, leave this off.' },
-  { key: 'gearbox_type', label: 'Gearbox', value: '',
-    options: [{ value: '', label: 'Automatic' }, { value: 'manual', label: 'Manual' }],
-    tip: 'A manual gearbox reports no temperature. The page then shows charge air with a bar in its place.' },
 ];
-const settingsFields = [...base.settingsFields, ...CONTROLS];
+// the window shows the preview that has the words of the chosen options, and hides what a diesel does not have
+const word = (key, value) => key === '12' ? isDiesel(value) && 'diesel' : key === '18' ? value === 'manual' && 'manual' :
+  value && { flap_control: 'flap', drive_control: 'awd' }[key];
+const settingsFields = [...base.settingsFields, ...CONTROLS].map(field => ({ ...field,
+  ...(field.key === 'flap_control' && { petrolOnly: true }),
+  options: field.options.map(option => {
+    const preview = word(field.key, option.value);
+    return preview ? { ...option, preview } : option;
+  }) }));
 const defaults = Object.fromEntries(settingsFields.map(({ key, value }) => [key, value]));
 
 function controls(settings) {
@@ -40,19 +56,23 @@ function controls(settings) {
 function prepareFiles(settings = {}) {
   const given = settings?.dids ?? settings ?? {};
   const chosen = controls(given);
-  const files = base.prepareFiles(chosen.gearbox_type ? { ...given, '18': '' } : given);
+  const diesel = isDiesel(given['12']);
+  // a diesel has no exhaust flap, whatever an earlier choice says
+  if (diesel) chosen.flap_control = '';
+  const files = base.prepareFiles(given);
   if (!files.channels) {
     if (Object.values(chosen).some(Boolean)) {
-      throw new InstallError('Choose the engine control unit table before a button or a manual gearbox. Detect control units picks it.');
+      throw new InstallError('Choose the engine control unit table before a button. Detect control units picks it.');
     }
     return files;
   }
   const [volts, flap, ...rest] = MORE[given['12']] ?? NONE;
-  const lines = [volts, flap, chosen.drive_control ? DRIVE : '-', ...rest];
+  if (diesel) rest[1] = sootLine(given['12']);
+  const lines = [diesel ? dieselVolts(given['12']) : volts, flap, chosen.drive_control ? DRIVE : '-', ...rest];
   return {
     channels: Buffer.concat([files.channels, Buffer.from(lines.join('\n') + '\n')]),
-    // the page and nbt_switch read the two choices from here
-    tables: Buffer.from(JSON.stringify({ ...JSON.parse(files.tables), ...chosen }) + '\n'),
+    // the page and nbt_switch read the two choices and the gearbox from here
+    tables: Buffer.from(JSON.stringify({ ...JSON.parse(files.tables), ...chosen, ...(diesel && { engine: 'diesel' }) }) + '\n'),
   };
 }
 
@@ -67,7 +87,5 @@ function match(text, tables) {
   }
 }
 
-module.exports = { ...base, settingsFields, settingsTitle: 'Control unit tables and buttons',
-  settingsNote: base.settingsNote + ' Petrol engines only. The buttons need MHD+ and xDelete Live in the car. ' +
-    'MultiMap switching: TBD.',
+module.exports = { ...base, settingsFields,
   prepare: settings => prepareFiles(settings).channels, prepareFiles, match };

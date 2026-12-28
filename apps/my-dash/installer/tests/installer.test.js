@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// offline tests of the Petrol Dashboard package and of the choices behind its two buttons
+// offline tests of the My BMW package and of the choices behind its two buttons
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { tmpdir } = require('node:os');
@@ -15,14 +15,14 @@ const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, managedPath } = require('..
 const { stage } = require('../stage');
 const quiet = () => {};
 const N55 = { '12': 'MEVD172Y', '18': 'GSB231' };
-const XML = '<pluginApps><pluginApp text="Petrol Dashboard"><imageIdModel id="31" imageId="55000"/>' +
-  '<imageIdModel id="90" imageId="55298"/><image id="131" model="31"></image></pluginApp></pluginApps>';
+const XML = '<pluginApps><pluginApp text="My BMW"><imageIdModel id="31" imageId="55000"/>' +
+  '<imageIdModel id="90" imageId="56476"/><image id="131" model="31"></image></pluginApp></pluginApps>';
 
 test('the Manager lists the app with its author, its needs and the open MultiMap button', () => {
   const root = join(__dirname, '../../../..');
   const entry = discoverApps(root).get('my-dash');
   const card = require('../../app.json');
-  assert.equal(entry.name, 'Petrol Dashboard');
+  assert.equal(entry.name, 'My BMW');
   assert.deepEqual(card.authors, [{ name: 'Elektrik1', github: 'Elektrik1' }]);
   for (const word of [/MHD\+/, /xDelete Live/, /MultiMap switching: TBD/]) assert.match(card.description, word);
   assert.ok(require(join(root, 'package.json')).build.files.includes(card.image));
@@ -34,10 +34,10 @@ async function setup(t) {
   const unit = new FakeHeadUnit(join(root, 'unit'));
   await unit.seed();
   const images = {};
-  for (let id = 55000; id <= 56098; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  for (let id = 55000; id <= 56809; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   const written = {
     'MyDash.xml': XML,
-    'MyDash_ALL_Texts.zip': zip({ 'de.txt': '100000=de\n1=Petrol Dashboard\n2=Petrol Dashboard\n' }),
+    'MyDash_ALL_Texts.zip': zip({ 'de.txt': '100000=de\n1=My BMW\n2=My BMW\n' }),
     'MyDash_ALL_Images.zip': zip(images),
     nbt_sport: helper('my-dash'),
     nbt_log: logger(),
@@ -70,11 +70,11 @@ test('it installs only into its own folder and starts none of its programs', asy
 
 test('another app\'s files are refused before any command', async t => {
   const { unit, install, files } = await setup(t);
-  const wrong = { [MANIFEST]: ['<id>229</id>', '<id>216</id>'], 'MyDash.xml': ['text="Petrol Dashboard"', 'text="xDrive"'] };
+  const wrong = { [MANIFEST]: ['<id>234</id>', '<id>216</id>'], 'MyDash.xml': ['text="My BMW"', 'text="xDrive"'] };
   for (const [name, [from, to]] of Object.entries(wrong)) {
     const good = files[name];
     files[name] = Buffer.from(good.toString().replace(from, to));
-    await assert.rejects(install(N55), /is not a Petrol Dashboard file|is damaged/);
+    await assert.rejects(install(N55), /is not a My BMW file|is damaged/);
     files[name] = good;
   }
   files.nbt_switch = helper();
@@ -92,7 +92,17 @@ test('both buttons are off until their tool is chosen, and the choices are kept'
   await install({ ...N55, flap_control: 'mhd', drive_control: 'xdelete' });
   assert.equal((await lines())[12], '19 400B 1 1 1 0 0 @10');
   const { dids } = await app.status(remote, quiet);
-  assert.deepEqual(dids, { ...N55, flap_control: 'mhd', drive_control: 'xdelete', gearbox_type: '' });
+  assert.deepEqual(dids, { ...N55, flap_control: 'mhd', drive_control: 'xdelete', units: 'automatic' });
+});
+
+test('the chosen units are written for the page, and read back', async t => {
+  const { directory, install, remote } = await setup(t);
+  assert.ok(app.settingsFields.some(field => field.key === 'units'));
+  for (const units of ['imperial', 'metric', 'automatic']) {
+    await install({ ...N55, units });
+    assert.equal(await fs.readFile(join(directory, 'units'), 'utf8'), units + '\n');
+    assert.equal((await app.status(remote, quiet)).dids.units, units);
+  }
 });
 
 test('with a manual gearbox its temperature is not read', async t => {
@@ -100,16 +110,71 @@ test('with a manual gearbox its temperature is not read', async t => {
   const line = async () => (await fs.readFile(join(directory, 'channels'), 'utf8')).split('\n')[9];
   await install(N55);
   assert.match(await line(), /^18 /);
-  await install({ ...N55, gearbox_type: 'manual' });
+  await install({ ...N55, '18': 'manual' });
   assert.equal(await line(), '-');
   const { dids } = await app.status(remote, quiet);
-  assert.equal(dids.gearbox_type, 'manual');
-  assert.equal(dids['18'], '');
+  assert.equal(dids['18'], 'manual');
+});
+
+// no compiler runs in this test, so the page's size is checked against the shared limit here
+test('the page fits the image models a Sport page holds', () => {
+  const read = path => require('node:fs').readFileSync(join(__dirname, '../../../..', path), 'utf8');
+  const number = (path, name) => Number(read(path).match(new RegExp(name + ' = (\\d+)'))[1]);
+  const ids = 'apps/my-dash/page/images.hpp';
+  const models = number(ids, 'LAST_MODEL') - number(ids, 'FIRST_MODEL') + 1;
+  // iDrive draws 60 images of a page, and the toolbar's buttons use model ids from 101
+  assert.ok(models <= number('platform/sport-page/screen.hpp', 'max_images'), String(models));
+  assert.ok(number(ids, 'LAST_MODEL') <= 100);
+});
+
+test('a diesel table reads soot for the oil pressure and offers no flap', () => {
+  const settings = { '12': 'D72N47A0', flap_control: 'mhd', drive_control: 'xdelete', '18': 'manual' };
+  const { channels, tables } = prepareFiles(settings);
+  const lines = channels.toString().trimEnd().split('\n');
+  assert.equal(lines.length, 16);
+  assert.equal(lines[10], '12 4201 2 0.389105 1000 0 0 list');
+  for (const i of [5, 9, 11, 13, 15]) assert.equal(lines[i], '-', 'line ' + i);
+  assert.match(lines[14], /^12 44BE 2 0\.015259 1 0 0 list$/);
+  assert.equal(JSON.parse(tables).engine, 'diesel');
+  assert.equal(JSON.parse(tables).flap_control, '');
+  assert.equal(match(channels.toString(), tables.toString()).engine, 'diesel');
+  assert.equal(JSON.parse(prepareFiles(N55).tables).engine, undefined);
+  const field = key => app.settingsFields.find(entry => entry.key === key);
+  assert.equal(field('flap_control').petrolOnly, true);
+  assert.deepEqual(['D72N47A0', 'MEVD172Y'].map(table =>
+    field('12').options.find(option => option.value === table).preview), ['diesel', undefined]);
+});
+
+test('a button that was not chosen is not on the toolbar, nor the map on a diesel', () => {
+  const xml = require('node:fs').readFileSync(join(__dirname, '../../page/template.xml'));
+  const actions = settings => [...app.tailor({ 'MyDash.xml': xml }, prepareFiles(settings).tables)['MyDash.xml']
+    .toString().matchAll(/<button action="(\d+)"/g)].map(found => Number(found[1]));
+  assert.deepEqual(actions({}), [21, 24]);
+  assert.deepEqual(actions({ ...N55, flap_control: 'mhd', drive_control: 'xdelete' }), [21, 22, 23, 24]);
+  assert.deepEqual(actions({ ...N55, drive_control: 'xdelete' }), [21, 23, 24]);
+  assert.deepEqual(actions({ '12': 'D72N47A0', flap_control: 'mhd', drive_control: 'xdelete' }), [21, 23]);
+  assert.deepEqual(actions({ '12': 'D72N47A0' }), [21]);
+});
+
+test('there is a preview picture for every combination of choices', () => {
+  const root = join(__dirname, '../../../..');
+  const { previews } = require('../../app.json');
+  const words = key => app.settingsFields.find(field => field.key === key).options.map(option => option.preview);
+  for (const engine of ['', 'diesel']) {
+    for (const box of ['', words('18').find(Boolean)]) {
+      for (const flap of engine ? [''] : ['', words('flap_control')[1]]) {
+        for (const awd of ['', words('drive_control')[1]]) {
+          const path = previews[[engine, box, flap, awd].filter(Boolean).join('+')];
+          assert.ok(path && require('node:fs').existsSync(join(root, path)), [engine, box, flap, awd].join('+'));
+        }
+      }
+    }
+  }
+  assert.equal(Object.keys(previews).length, 12);
 });
 
 test('a button without an engine table, an unknown choice and edited files are refused', () => {
   assert.throws(() => prepareFiles({ flap_control: 'mhd' }), /engine control unit table/);
-  assert.throws(() => prepareFiles({ '18': 'GSB231', gearbox_type: 'manual' }), /engine control unit table/);
   assert.throws(() => prepareFiles({ ...N55, drive_control: 'other' }), /Unknown choice/);
   assert.equal(prepareFiles({}).channels, null);
   const { channels, tables } = prepareFiles({ ...N55, flap_control: 'mhd' });

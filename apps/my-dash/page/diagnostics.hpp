@@ -10,7 +10,8 @@ enum { settle_ms = 4000, peak_ms = 2000, opening_ms = 8000, apart_ms = 700 };
 
 class Diagnostics {
 public:
-    Diagnostics() : refused_(0) {}
+    Diagnostics() : refused_(0), diesel_(false) {}
+    void useDiesel(bool diesel) { diesel_ = diesel; }
 
     // null when there is no valid channels file; nothing is asked then
     void use(const sport::ChannelScale* scales) {
@@ -57,6 +58,8 @@ public:
     bool answer(State& state, unsigned i, unsigned raw, uint64_t ms) const {
         const sport::ChannelScale& c = scales_[i];
         const Limits& limit = limits(i);
+        // a diesel's rail goes to 250 MPa
+        const double high = diesel_ && (i == rail || i == rail_target) ? 260 : limit.high;
         Reading& r = state.r[i];
         const bool first = !r.asked;
         r.asked = ms;
@@ -64,7 +67,7 @@ public:
         // an oil sensor that is not there answers exactly zero
         const bool absent = i == oil && r.value > -0.004 && r.value < 0.004;
         const bool wide = c.bytes < 4 && raw >> (8 * c.bytes);
-        r.stamp = !wide && !absent && r.value >= limit.low && r.value <= limit.high ? ms : 0;
+        r.stamp = !wide && !absent && r.value >= limit.low && r.value <= high ? ms : 0;
         if (i == boost && r.stamp && (!state.peak_ms || r.value >= state.peak)) {
             state.peak = r.value;
             state.peak_ms = ms;
@@ -75,6 +78,7 @@ public:
 private:
     sport::ChannelScale scales_[sport::maxChannels];
     unsigned refused_;
+    bool diesel_;
 };
 
 inline void expire(State& state, uint64_t now) {

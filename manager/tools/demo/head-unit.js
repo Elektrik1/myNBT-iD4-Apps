@@ -135,11 +135,14 @@ async function identifyUnits(_session, _binary, log) {
     await wait(600);
     throw new InstallError('A gauge page is reading the car right now. Close it in iDrive and try again.');
   }
-  const answers = { 12: settings.identify === 'unknown' ? '0F1D40' : '0F13F0', 18: '0F14B0', 19: '0F1480', 29: '0F1060' };
+  const manual = settings.identify === 'manual';
+  const answers = { 12: settings.identify === 'unknown' ? '0F1D40' : '0F13F0', 18: manual ? null : '0F14B0',
+    19: '0F1480', 29: '0F1060' };
   const units = [];
   for (const ecu of UNITS) {
     await wait(500);
     const unit = describe(ecu, answers[ecu] ? { index: answers[ecu] } : null);
+    if (ecu === '18' && manual) unit.status = 'manual';
     log(summary(unit));
     units.push(unit);
   }

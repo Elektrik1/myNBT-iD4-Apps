@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- licensing of the Petrol Dashboard page and its diagnostic reader -->
+<!-- licensing of the My BMW page and its diagnostic reader -->
 
-# Petrol Dashboard licensing
+# My BMW licensing
 
 Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
