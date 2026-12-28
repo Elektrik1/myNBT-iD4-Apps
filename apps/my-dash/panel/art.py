@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# digits, slanted bars and marks of the Petrol Dashboard page
+import math
+
+from PIL import Image, ImageDraw
+
+from draw import BLUE, GRAY, LIGHT, OFF, RED, WHITE, font
+
+COLD = "#81c4ff"
+WATER_LOW, WATER_HIGH = 70, 115  # coolant target
+
+
+def pitch(size):
+    return math.ceil(max(font(size, "Bold").getlength(c) for c in "0123456789"))
+
+
+def picture(w, h, text, x, y, size, color, anchor, weight="Bold"):
+    im = Image.new("RGBA", (w, h))
+    if text.strip():
+        ImageDraw.Draw(im).text((x, y), text, color, font=font(size, weight), anchor=anchor)
+    return im
+
+
+# 0-9, minus, blank; dotted ones have the point on their right in a wider image
+def numerals(size, color, dot=0):
+    p = pitch(size)
+    for c in "0123456789− ":
+        im = picture(p + dot, size + 2, c, p / 2, size - 4, size, color, "ms")
+        if dot and c.isdigit():
+            ImageDraw.Draw(im).text((p + dot / 2, size - 4), ".", color, font=font(size, "Bold"), anchor="ms")
+        yield im
+
+
+# slanted segments like those of the other pages
+def bars(w, h, n, colors, dims=None):
+    tilt = round(h / 4) + 1
+    for lit in range(n + 1):
+        im = Image.new("RGBA", (w * 4, h * 4))
+        d = ImageDraw.Draw(im)
+        for i in range(n):
+            a, b = round(i * (w - tilt) / n * 4), round(((i + 1) * (w - tilt) / n - 3) * 4)
+            fill = colors[i] if i < lit else (dims[i] if dims else OFF)
+            d.polygon([(a + tilt * 4, 0), (b + tilt * 4, 0), (b, h * 4 - 1), (a, h * 4 - 1)], fill=fill)
+        yield im.resize((w, h), Image.Resampling.BOX)
+
+
+# one white segment of such a bar, for the peak
+def segments(w, h, n):
+    tilt = round(h / 4) + 1
+    yield Image.new("RGBA", (w, h))
+    for i in range(n):
+        im = Image.new("RGBA", (w * 4, h * 4))
+        a, b = round(i * (w - tilt) / n * 4), round(((i + 1) * (w - tilt) / n - 3) * 4)
+        ImageDraw.Draw(im).polygon([(a + tilt * 4, 0), (b + tilt * 4, 0), (b, h * 4 - 1), (a, h * 4 - 1)], fill=WHITE)
+        yield im.resize((w, h), Image.Resampling.BOX)
+
+
+def markers(w, h, steps=100):
+    yield Image.new("RGBA", (w + 4, h))
+    for k in range(steps + 1):
+        im = Image.new("RGBA", (w + 4, h))
+        x = round(k * (w - 1) / steps)
+        ImageDraw.Draw(im).rectangle([x, 0, x + 3, h - 1], fill=RED)
+        yield im
+
+
+def warmth(hot):
+    zones = [40 + i * 5 for i in range(24)]
+    return list(bars(312, 9, 24, [BLUE if z < 79 else RED if z >= hot else WHITE for z in zones],
+                     ["#0d2438" if z < 79 else "#3a1216" if z >= hot else OFF for z in zones]))
+
+
+# charge air on 0 to 90 degrees
+def air_bar(hot):
+    zones = [(i + 1) * 90 / 24 for i in range(24)]
+    return list(bars(312, 9, 24, [RED if z > hot else LIGHT for z in zones],
+                     ["#3a1216" if z > hot else OFF for z in zones]))
+
+
+def value_and_unit(text, unit, width=130):
+    im = picture(width, 46, text, 0, 40, 44, WHITE, "ls")
+    x = font(44, "Bold").getlength(text) + 6
+    ImageDraw.Draw(im).text((x, 40), unit, GRAY, font=font(20), anchor="ls")
+    return im
+
+
+# the coolant's target as a number above its bar and as a mark on it, on the bar's scale of 40 to 160 degrees
+def water_targets():
+    for v in [*range(WATER_LOW, WATER_HIGH + 1), None]:
+        im = Image.new("RGBA", (312, 42))
+        d = ImageDraw.Draw(im)
+        d.text((190, 18), "−" if v is None else str(v), GRAY, font=font(18, "Bold"), anchor="rs")
+        if v is not None:
+            x = round((v - 40) / 120 * 309)
+            d.rectangle([x, 23, x + 3, 41], fill=RED)
+        yield im
