@@ -65,8 +65,7 @@ def main():
     folder = OUT / "page"
     folder.mkdir(exist_ok=True, parents=True)
     os.environ["TMP"] = os.environ["TEMP"] = str(folder)
-    reader = [ROOT / "platform/sport-reader/build.py", "--files", HERE / "reader/files.cpp", "--out", OUT / "reader",
-              "--gap-ms", "25"]
+    reader = [ROOT / "platform/sport-reader/build.py", "--files", HERE / "reader/files.cpp", "--out", OUT / "reader"]
     subprocess.run([sys.executable, "-B", *reader], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         stage = Path(temp)
