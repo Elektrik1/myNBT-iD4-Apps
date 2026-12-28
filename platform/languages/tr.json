@@ -425,7 +425,24 @@
     "Highest": "En çok",
     "Needs an automatic gearbox.": "Yalnızca otomatik.",
     "Try again.": "Tekrar deneyin.",
-    "Reading the car...": "Araç okunuyor..."
+    "Reading the car...": "Araç okunuyor...",
+    "target": "hedef",
+    "RAIL bar": "RAY bar",
+    "RAIL psi": "RAY psi",
+    "RAIL kpsi": "RAY kpsi",
+    "OIL PRESSURE bar": "YAĞ BASINCI bar",
+    "OIL PRESSURE psi": "YAĞ BASINCI psi",
+    "SOOT g": "KURUM g",
+    "FLAP": "KLAPE",
+    "FLAP OPEN": "AÇIK",
+    "FLAP CLOSED": "KAPALI",
+    "FORCED OPEN": "HEP AÇIK",
+    "FORCED SHUT": "HEP KAPALI",
+    "→ AUTO": "→ OTO",
+    "→ OPEN": "→ AÇ",
+    "→ CLOSED": "→ KAPAT",
+    "FAILED": "HATA",
+    "NOT SET UP": "AYARSIZ"
   },
   "apps": {
     "g-force": {

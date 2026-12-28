@@ -425,9 +425,29 @@
     "Highest": "Maks.",
     "Needs an automatic gearbox.": "Tylko z automatem.",
     "Try again.": "Spróbuj ponownie.",
-    "Reading the car...": "Odczyt z auta..."
+    "Reading the car...": "Odczyt z auta...",
+    "target": "cel",
+    "RAIL bar": "LISTWA bar",
+    "RAIL psi": "LISTWA psi",
+    "RAIL kpsi": "LISTWA kpsi",
+    "OIL PRESSURE bar": "CIŚN. OLEJU bar",
+    "OIL PRESSURE psi": "CIŚN. OLEJU psi",
+    "SOOT g": "SADZA g",
+    "FLAP": "KLAPA",
+    "FLAP OPEN": "OTWARTA",
+    "FLAP CLOSED": "ZAMKNIĘTA",
+    "FORCED OPEN": "WYMUS. OTW.",
+    "FORCED SHUT": "WYMUS. ZAMK.",
+    "→ AUTO": "→ AUTO",
+    "→ OPEN": "→ OTWÓRZ",
+    "→ CLOSED": "→ ZAMKNIJ",
+    "FAILED": "BŁĄD",
+    "NOT SET UP": "NIEUSTAWIONE"
   },
   "apps": {
+    "my-dash": {
+      "Engine off": "Silnik stoi"
+    },
     "boost-sport": {
       "Speed": "Tempo",
       "Coolant": "Płyn"

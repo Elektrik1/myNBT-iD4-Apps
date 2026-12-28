@@ -440,9 +440,30 @@
     "Highest": "Макс.",
     "Needs an automatic gearbox.": "Лише з автоматом.",
     "Try again.": "Спробуйте ще раз.",
-    "Reading the car...": "Читання даних..."
+    "Reading the car...": "Читання даних...",
+    "target": "ціль",
+    "RAIL bar": "РАМПА bar",
+    "RAIL psi": "РАМПА psi",
+    "RAIL kpsi": "РАМПА kpsi",
+    "OIL PRESSURE bar": "ТИСК ОЛИВИ bar",
+    "OIL PRESSURE psi": "ТИСК ОЛИВИ psi",
+    "SOOT g": "САЖА g",
+    "FLAP": "ЗАСЛІНКА",
+    "FLAP OPEN": "ВІДКРИТА",
+    "FLAP CLOSED": "ЗАКРИТА",
+    "FORCED OPEN": "ЗАВЖДИ ВІДКР.",
+    "FORCED SHUT": "ЗАВЖДИ ЗАКР.",
+    "→ AUTO": "→ АВТО",
+    "→ OPEN": "→ ВІДКРИТИ",
+    "→ CLOSED": "→ ЗАКРИТИ",
+    "FAILED": "ПОМИЛКА",
+    "NOT SET UP": "НЕ НАЛАШТ."
   },
   "apps": {
+    "my-dash": {
+      "Engine off": "Мотор вимк.",
+      "Range": "Запас"
+    },
     "boost-sport": {
       "Speed": "Швидк.",
       "Coolant": "ОР",

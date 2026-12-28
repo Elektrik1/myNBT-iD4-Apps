@@ -3,6 +3,7 @@
 from PIL import Image, ImageDraw
 
 from art import WATER_HIGH, WATER_LOW, picture, pitch, value_and_unit, water_targets
+from images import ending
 from draw import GRAY, SCALE, WHITE, font, label
 
 # the Fahrenheit of -30 to 90 degrees Celsius, the cabin's range
@@ -23,7 +24,7 @@ def captions(split, diesel, psi, fahrenheit, miles):
         text(270 + v * (w - 4), 100, number, 18, SCALE, "ms")
     label(im, "RAIL " + (("kpsi" if diesel else "psi") if psi else "bar"), 18, 144, 17, 2)
     # a diesel's rail and a rail in psi have four digits
-    text(18 + (188 if diesel or psi else 200), 144, "target", 18, anchor="rs")
+    ending(im, "target", 18 + (188 if diesel or psi else 200), 144, 18)
     oil = "SOOT g" if diesel else "OIL PRESSURE " + ("psi" if psi else "bar")
     label(im, oil, 356 if split else 694, 144, 17, 2)
     y = 268 if split else 246

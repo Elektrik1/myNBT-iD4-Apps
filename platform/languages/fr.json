@@ -425,9 +425,30 @@
     "Highest": "Max.",
     "Needs an automatic gearbox.": "Boîte auto requise.",
     "Try again.": "Réessayez.",
-    "Reading the car...": "Lecture en cours..."
+    "Reading the car...": "Lecture en cours...",
+    "target": "cible",
+    "RAIL bar": "RAMPE bar",
+    "RAIL psi": "RAMPE psi",
+    "RAIL kpsi": "RAMPE kpsi",
+    "OIL PRESSURE bar": "PRESSION HUILE bar",
+    "OIL PRESSURE psi": "PRESSION HUILE psi",
+    "SOOT g": "SUIE g",
+    "FLAP": "CLAPET",
+    "FLAP OPEN": "OUVERT",
+    "FLAP CLOSED": "FERMÉ",
+    "FORCED OPEN": "FORCÉ OUVERT",
+    "FORCED SHUT": "FORCÉ FERMÉ",
+    "→ AUTO": "→ AUTO",
+    "→ OPEN": "→ OUVRIR",
+    "→ CLOSED": "→ FERMER",
+    "FAILED": "ÉCHEC",
+    "NOT SET UP": "NON CONFIG."
   },
   "apps": {
+    "my-dash": {
+      "Engine off": "Mot. arrêté",
+      "Range": "Auton."
+    },
     "trip-and-fuel": {
       "Range": "Auton.",
       "Tank": "Rés."

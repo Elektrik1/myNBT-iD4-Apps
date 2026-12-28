@@ -16,12 +16,12 @@ from diesel import pack_diesel
 from imperial import pack_imperial, place_imperial
 from art import WATER_HIGH, WATER_LOW, pitch
 from images import CABIN, CABIN_HIGH, CABIN_LOW, FUEL, FUEL_END, USE, USE_SPLIT, BATTERY, VOLTS_HIGH, VOLTS_LOW, pack
-from sport_panel import Panel
+from sport_panel import Panel as SportPanel
 
 IDS = ROOT / "apps/my-dash/page/images.hpp"
 
 
-class Page(Panel):
+class Page(SportPanel):
     def __init__(self):
         super().__init__(ROOT / "apps/my-dash/page/template.xml")
         self.next, self.model, self.names = 55000, 31, [("FIRST_MODEL", 31)]
@@ -141,6 +141,13 @@ def ids(g):
     return ("// SPDX-License-Identifier: GPL-3.0-only\n// image and model ids, written by panel/layout.py\n"
             "#ifndef APPS_MY_DASH_PAGE_IMAGES_HPP\n#define APPS_MY_DASH_PAGE_IMAGES_HPP\n\nnamespace dash {\nenum {\n" +
             "".join(f"    {name} = {value},\n" for name, value in g.names)[:-2] + "\n};\n}\n#endif\n")
+
+
+# what tools/build/language_packs.py draws again in another language
+def Panel():
+    g = build()
+    g.generate = g.save
+    return g
 
 
 # writes the description and yields the installed images

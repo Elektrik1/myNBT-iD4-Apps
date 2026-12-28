@@ -425,9 +425,30 @@
     "Highest": "Máx.",
     "Needs an automatic gearbox.": "Só com automática.",
     "Try again.": "Tente novamente.",
-    "Reading the car...": "A ler o carro..."
+    "Reading the car...": "A ler o carro...",
+    "target": "alvo",
+    "RAIL bar": "RAMPA bar",
+    "RAIL psi": "RAMPA psi",
+    "RAIL kpsi": "RAMPA kpsi",
+    "OIL PRESSURE bar": "PRESSÃO ÓLEO bar",
+    "OIL PRESSURE psi": "PRESSÃO ÓLEO psi",
+    "SOOT g": "FULIGEM g",
+    "FLAP": "VÁLVULA",
+    "FLAP OPEN": "ABERTA",
+    "FLAP CLOSED": "FECHADA",
+    "FORCED OPEN": "FIXA ABERTA",
+    "FORCED SHUT": "FIXA FECHADA",
+    "→ AUTO": "→ AUTO",
+    "→ OPEN": "→ ABRIR",
+    "→ CLOSED": "→ FECHAR",
+    "FAILED": "FALHA",
+    "NOT SET UP": "SEM CONFIG."
   },
   "apps": {
+    "my-dash": {
+      "Engine off": "Motor off",
+      "Range": "Auton."
+    },
     "boost-sport": {
       "Speed": "Veloc."
     },

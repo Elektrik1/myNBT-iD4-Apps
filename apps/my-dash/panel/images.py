@@ -7,8 +7,9 @@ from PIL import Image, ImageDraw
 
 from art import COLD, WATER_HIGH, WATER_LOW, bars, markers, numerals, picture, pitch, segments, value_and_unit
 from art import air_bar, warmth, water_targets
-from draw import GRAY, LIGHT, RED, WHITE, font, label
+from draw import GRAY, LIGHT, RED, WHITE, drawn_width, font, label
 from icons import buttons, drive_icons, flap_icons
+import wording
 
 OIL_HOT, COOLANT_HOT, GEARBOX_HOT, AIR_HOT = 151, 118, 121, 65  # the Temperatures app's limits
 # left edges in the bottom row; tank, consumption and range share one block over the fuel bar
@@ -26,6 +27,12 @@ def lines():
     return im
 
 
+# a caption that ends at `right`, in the language of the build
+def ending(im, text, right, baseline, size):
+    size = wording.fitted(text, size, drawn_width(text, size), right, "r", im)
+    label(im, text, right - drawn_width(text, size), baseline, size)
+
+
 # a manual gearbox reports no temperature: charge air takes its place
 def words(split, manual=False, diesel=False):
     im = Image.new("RGBA", (690 if split else 1024, 374))
@@ -38,11 +45,11 @@ def words(split, manual=False, diesel=False):
         x = 18 + i * 38
         d.polygon([(x + 3, 24), (x + 39, 24), (x + 36, 30), (x, 30)], fill=color)
     edge = 672 if split else 1006
-    text(edge - 48, 32, "target", 22, anchor="rs")
+    ending(im, "target", edge - 48, 32, 22)
     for name, x, y in (("LAMBDA", *((18, 196) if split else (356, 144))),):
         label(im, name, x, y, 17, 2)
         if not diesel:
-            text(x + 200, y, "target", 18, anchor="rs")
+            ending(im, "target", x + 200, y, 18)
     if not split:
         d.line([18, 186, 1006, 186], fill="#2a313b")
     y = 268 if split else 246
@@ -50,7 +57,7 @@ def words(split, manual=False, diesel=False):
         x = 18 + i * (226 if split else 338)
         label(im, name, x, y, 17, 2)
         if name == "COOLANT" and not split and not diesel:
-            text(x + 154, y, "target", 18, anchor="rs")
+            ending(im, "target", x + 154, y, 18)
     end = 672 if split else FUEL_END
     small = (("CABIN", CABIN),) if manual else (("CHARGE AIR", 18), ("CABIN", CABIN))
     for name, x in (*small, ("TANK", FUEL), ("RANGE", end - 54),

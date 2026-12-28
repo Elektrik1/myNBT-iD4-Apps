@@ -16,6 +16,7 @@
     "diesel+manual": "docs/images/my-dash-diesel-manual.png",
     "diesel+manual+awd": "docs/images/my-dash-diesel-manual-awd.png"
   },
+  "drawn": "panel",
   "order": 12,
   "license": "GPL-3.0-only",
   "installer": "installer/descriptor.js",

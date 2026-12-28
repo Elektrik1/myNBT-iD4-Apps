@@ -2,7 +2,7 @@
 # the drive and flap symbols with their words, and the three buttons
 from PIL import Image, ImageDraw
 
-from draw import GRAY, LIGHT, RED, WHITE, font
+from draw import GRAY, LIGHT, RED, WHITE, drawn_width, font, word
 
 DIM = "#59636f"
 
@@ -10,9 +10,9 @@ DIM = "#59636f"
 # text behind a symbol; an arrow marks a setting that is on its way
 def caption(im, x, text, color):
     size = 22
-    while x + font(size, "Bold").getlength(text) > im.width:
+    while x + drawn_width(text, size, "Bold") > im.width:
         size -= 1
-    ImageDraw.Draw(im).text((x, 25), text, color, font=font(size, "Bold"), anchor="ls")
+    word(im, text, x, 25, size, color)
     return im
 
 

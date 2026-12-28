@@ -425,7 +425,24 @@
     "Highest": "Max.",
     "Needs an automatic gearbox.": "Jen s automatem.",
     "Try again.": "Zkuste to znovu.",
-    "Reading the car...": "Čtení z auta..."
+    "Reading the car...": "Čtení z auta...",
+    "target": "cíl",
+    "RAIL bar": "RAIL bar",
+    "RAIL psi": "RAIL psi",
+    "RAIL kpsi": "RAIL kpsi",
+    "OIL PRESSURE bar": "TLAK OLEJE bar",
+    "OIL PRESSURE psi": "TLAK OLEJE psi",
+    "SOOT g": "SAZE g",
+    "FLAP": "KLAPKA",
+    "FLAP OPEN": "OTEVŘENÁ",
+    "FLAP CLOSED": "ZAVŘENÁ",
+    "FORCED OPEN": "VŽDY OTEVŘ.",
+    "FORCED SHUT": "VŽDY ZAVŘ.",
+    "→ AUTO": "→ AUTO",
+    "→ OPEN": "→ OTEVŘÍT",
+    "→ CLOSED": "→ ZAVŘÍT",
+    "FAILED": "CHYBA",
+    "NOT SET UP": "NENASTAVENO"
   },
   "apps": {
     "engine-temperatures": {
