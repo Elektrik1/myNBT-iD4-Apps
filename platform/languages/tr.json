@@ -184,6 +184,8 @@
     "Locked by Apps Manager.": "Apps Manager kilitledi.",
     "No answer: DSC.": "DSC yanıt vermiyor.",
     "No answer: gearbox.": "Şanzıman yanıt vermiyor.",
+    "Set the parking brake.": "El frenini çekin.",
+    "No parking brake signal.": "El freni sinyali yok.",
     "No answer: transfer case.": "Transfer yanıt vermiyor.",
     "Transfer case fallback.": "Transfer acil modda.",
     "Transfer case not ready.": "Transfer hazır değil.",

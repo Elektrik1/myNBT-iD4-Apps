@@ -184,6 +184,8 @@
     "Locked by Apps Manager.": "Vom Apps Manager gesperrt.",
     "No answer: DSC.": "DSC antwortet nicht.",
     "No answer: gearbox.": "Getriebe antwortet nicht.",
+    "Set the parking brake.": "Handbremse anziehen.",
+    "No parking brake signal.": "Kein Handbremssignal.",
     "No answer: transfer case.": "Verteilergetriebe stumm.",
     "Transfer case fallback.": "Verteilergetriebe Notlauf.",
     "Transfer case not ready.": "Verteilergetriebe nicht bereit.",

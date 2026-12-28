@@ -185,6 +185,8 @@
     "Locked by Apps Manager.": "Apps Managerがロック中。",
     "No answer: DSC.": "DSC応答なし。",
     "No answer: gearbox.": "ミッション応答なし。",
+    "Set the parking brake.": "パーキングブレーキをかけて下さい。",
+    "No parking brake signal.": "ブレーキ信号がありません。",
     "No answer: transfer case.": "トランスファー応答なし。",
     "Transfer case fallback.": "トランスファー非常モード。",
     "Transfer case not ready.": "トランスファー準備中。",

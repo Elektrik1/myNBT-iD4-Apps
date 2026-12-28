@@ -185,6 +185,8 @@
     "Locked by Apps Manager.": "已被 Apps Manager 锁定。",
     "No answer: DSC.": "DSC 无应答。",
     "No answer: gearbox.": "变速箱无应答。",
+    "Set the parking brake.": "请拉起驻车制动。",
+    "No parking brake signal.": "无驻车制动信号。",
     "No answer: transfer case.": "分动箱无应答。",
     "Transfer case fallback.": "分动箱处于应急模式。",
     "Transfer case not ready.": "分动箱未就绪。",

@@ -184,6 +184,8 @@
     "Locked by Apps Manager.": "Bloqueado: Apps Manager.",
     "No answer: DSC.": "DSC no responde.",
     "No answer: gearbox.": "Caja no responde.",
+    "Set the parking brake.": "Ponga el freno de mano.",
+    "No parking brake signal.": "Sin señal del freno de mano.",
     "No answer: transfer case.": "Transfer no responde.",
     "Transfer case fallback.": "Transfer en emergencia.",
     "Transfer case not ready.": "Transfer no listo.",

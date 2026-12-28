@@ -73,7 +73,8 @@ g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$ROOT/platform/sport-rea
     "$ROOT/platform/most-dsi/most/client.cpp" -o test_link_host
 run test_link_host
 for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host \
-         test_units_host test_native_host test_task_host test_popup_host test_oil_sensor_host; do
+         test_units_host test_native_host test_task_host test_popup_host test_oil_sensor_host \
+         test_task_feed_host test_gearbox_host; do
     channels=4
     case "$t" in
         test_dids_host) channels=16 ;;
@@ -220,7 +221,7 @@ done
 sh "$ROOT/apps/fault-codes/reader/test_host.sh"
 XDRIVE="$ROOT/apps/xdrive"
 sed 's|/fs/ram3/||' "$XDRIVE/ram_files.h" > xdrive_ram_files.h
-for t in test_status_host test_control_host test_hints_host test_retry_host test_wait_host test_manual_host; do
+for t in test_status_host test_control_host test_hints_host test_retry_host test_wait_host test_manual_host test_manual_car_host test_gearbox_host; do
     g++ -std=c++11 $F -pthread -include xdrive_ram_files.h "$XDRIVE/page/$t.cpp" -o "$t"
     run "$t"
 done
@@ -232,6 +233,11 @@ g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include xdrive_ram_files
     "$S/test_operation_host.cpp" "$S/operation.cpp" "$S/check.cpp" "$S/report.cpp" \
     "$U/tunnel.cpp" "$U/tunnel_events.cpp" "$U/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_operation
 run test_operation > operation.log 2>&1 || { cat operation.log; exit 1; }
+tail -1 operation.log
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include xdrive_ram_files.h \
+    "$S/test_manual_host.cpp" "$S/operation.cpp" "$S/report.cpp" \
+    "$U/tunnel.cpp" "$U/tunnel_events.cpp" "$U/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_manual_switch
+run test_manual_switch > operation.log 2>&1 || { cat operation.log; exit 1; }
 tail -1 operation.log
 CONTROL="$ROOT/platform/engine-control"
 for t in test_request_host test_lasting_host; do

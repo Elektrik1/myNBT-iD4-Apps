@@ -185,6 +185,8 @@
     "Locked by Apps Manager.": "Заблокував Apps Manager.",
     "No answer: DSC.": "DSC не відповідає.",
     "No answer: gearbox.": "КПП не відповідає.",
+    "Set the parking brake.": "Затягніть стоянкове гальмо.",
+    "No parking brake signal.": "Немає сигналу гальма.",
     "No answer: transfer case.": "Роздатка не відповідає.",
     "Transfer case fallback.": "Роздатка: аварійний режим.",
     "Transfer case not ready.": "Роздатка не готова.",
