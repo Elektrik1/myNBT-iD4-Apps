@@ -91,7 +91,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 - [Android Auto and CarPlay](#android-auto-and-carplay)
 - [Testers welcome](#testers-welcome)
 - [Reporting problems](#reporting-problems)
-- [Credits](#credits) · [License](#license) · [Disclaimer](#disclaimer-and-limitation-of-liability)
+- [Contributors](#contributors) · [Credits](#credits) · [License](#license) · [Disclaimer](#disclaimer-and-limitation-of-liability)
 
 ## Apps
 
@@ -202,6 +202,12 @@ the app. A problem in Android Auto or CarPlay itself is best reported in
 [Compatibility Reports](../../discussions/new?category=compatibility-reports).
 If the Apps Manager itself failed, attach its own log too: every start writes one to `mynbt/logs/installer` next to the
 program. The logs can contain the car's VIN and the phone's name: remove them if you do not want them public.
+
+## Contributors
+
+- [Kammelleon](https://github.com/Kammelleon): author
+- [Ryan88x](https://github.com/Ryan88x): Temperatures for manual gearboxes, the engine's own oil sensor, Auto-connect sign-in,
+  Classic fixes
 
 ## Credits
 
