@@ -14,7 +14,8 @@ class Dash : public StyledScreen<dash::Models> {
 public:
     enum { flap_press, drive_press, map_press, cooling_press, all_presses };
 
-    Dash() : units_() { enter(); }
+    // the description starts with every symbol, so a blank one has to differ from the first images to be sent
+    Dash() : units_() { enter(); choices_ = dash::Choices(true, true, false, false, true); }
     // from OPTION > Settings > Units, or as iDrive has them
     void units(const units::Choice& choice) { units_ = choice; }
     unsigned readings() const { return SPORT_RPM | SPORT_KMH | SPORT_COOLANT | SPORT_OIL; }

@@ -90,6 +90,20 @@ static void nothingSent() {
     assert(at(M_MAPS) == NO_DRIVE && at(M_COOLING) == NO_DRIVE);
 }
 
+// the page only sends what differs from its first images, which are those of the description: every symbol is there
+static void unchosenSymbolsGo() {
+    sport_page::Dash page;
+    unsigned first[sport_page::max_images];
+    page.blank(first);
+    const unsigned from = page.first();
+    assert(first[M_DRIVE - from] == DRIVE && first[M_FLAP - from] == FLAP);
+    assert(first[M_MAPS - from] == MAPS && first[M_COOLING - from] == COOLING);
+    page.enter();
+    page.blank(first);
+    assert(first[M_DRIVE - from] == NO_DRIVE && first[M_FLAP - from] == NO_FLAP);
+    assert(first[M_MAPS - from] == NO_DRIVE && first[M_COOLING - from] == NO_DRIVE);
+}
+
 static void choicesFile() {
     FILE* f = fopen("tables", "w");
     fputs("{\"12\":\"MEVD172Y\",\"18\":\"\",\"flap_control\":\"mhd\",\"drive_control\":\"\"}\n", f);
@@ -105,5 +119,6 @@ int main() {
     oneAfterTheOther();
     nothingSent();
     choicesFile();
+    unchosenSymbolsGo();
     puts("My BMW buttons passed");
 }
