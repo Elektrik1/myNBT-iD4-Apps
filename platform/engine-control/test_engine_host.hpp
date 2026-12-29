@@ -40,7 +40,7 @@ static std::vector<uint8_t> answerOf(uint8_t unit, const std::vector<uint8_t>& q
     for (size_t i = 0; i < q.size(); ++i) snprintf(text, sizeof text, "%02X", q[i]), sent += text;
     sent += " ";
     if (++writes == stop_after) cancelled = 1;
-    if (unit == 0x12 && q[3] == 0) usleep(engine.slow_ms * 1000);
+    if (unit == 0x12 && q.size() > 3 && q[3] == 0) usleep(engine.slow_ms * 1000);
     if (engine.outer) return std::vector<uint8_t>(1, 0x25);
     const bool no = q.size() > 4 ? engine.stubborn && unit == 0x13 : engine.keeps;
     if (engine.refusal || no) {
