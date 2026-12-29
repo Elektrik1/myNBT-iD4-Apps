@@ -70,8 +70,10 @@ jobs:
             build/installer/*.dmg
           if-no-files-found: error
 
+  # one system that fails or gets no runner must not hold back the other's files
   publish:
     needs: package
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -86,8 +88,9 @@ jobs:
         run: |
           gh release download "$TAG" --pattern SHA256SUMS.txt --dir sums
           cd packages
-          # a second run replaces the lines of the first
-          grep -v -e '-linux-' -e '-macos-' ../sums/SHA256SUMS.txt > ../sums/all || true
+          # a second run replaces the lines of the files it uploads again
+          printf '  %s\n' * > ../sums/names
+          grep -v -F -f ../sums/names ../sums/SHA256SUMS.txt > ../sums/all || true
           sha256sum * >> ../sums/all
           mv ../sums/all SHA256SUMS.txt
           gh release upload "$TAG" * --clobber
