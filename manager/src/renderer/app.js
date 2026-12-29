@@ -571,6 +571,7 @@ async function connectOrDisconnect() {
 async function login() {
   const options = connection.loginOptions({ user: byId('user').value, password: byId('password').value });
   if (!options) return;
+  const byHand = connection.view().screen === 'manual';
   clearPassword();
   clearNotices();
   busy = true;
@@ -591,6 +592,10 @@ async function login() {
       else editedSettings.delete(id);
     }
     connected = true;
+    if (byHand) {
+      window.lastLogin.keep(localStorage, options);
+      connection.remember(options);
+    }
     connection.sessionStarted(options.host);
     if (appState()?.error) message(appState().error, 'error');
     await window.headUnitOptions.read();
@@ -975,6 +980,11 @@ api.initialize().then(async settings => {
   document.title = 'myNBT Apps Manager ' + settings.version;
   byId('version').textContent = 'v' + settings.version;
   connection.setDefault(settings.host);
+  const last = window.lastLogin.read(localStorage);
+  if (last) {
+    connection.remember(last);
+    byId('user').value = last.user;
+  }
   connection.refreshAdapters();
   apps = window.appOrder.inOrder(settings.apps);
   for (const app of apps) {

@@ -694,3 +694,25 @@ test('the window has every element the script looks up, and none of the removed 
   }
   for (const id of ['saved-host-key', 'check-access', 'ssh-access']) assert.ok(!ids.includes(id), id);
 });
+
+test('a remembered login fills Manual and stays through a check and a disconnect', async () => {
+  const { world, connection, view } = setup({ state: unlocked });
+  connection.remember({ host: '192.168.16.149', port: 8000 });
+  connection.manual();
+  assert.deepEqual([view().target.host, view().target.port], ['192.168.16.149', '8000']);
+  await connection.check();
+  assert.deepEqual([view().target.host, view().target.port], ['192.168.16.149', '8000']);
+  assert.equal(world.signIn().port, 8000);
+  world.connected = false;
+  connection.sessionEnded();
+  connection.manual();
+  assert.deepEqual([view().target.host, view().target.port], ['192.168.16.149', '8000']);
+});
+
+test('Auto-connect does not use a remembered login', async () => {
+  const { connection } = setup({ state: unlocked });
+  connection.remember({ host: '192.168.16.149', port: 8000 });
+  await connection.autoConnect();
+  const { host, port } = connection.loginOptions({ user: 'admin', password: '' });
+  assert.deepEqual([host, port], [UNIT, 22]);
+});
