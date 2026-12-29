@@ -34,7 +34,9 @@ async function setup(t) {
   const unit = new FakeHeadUnit(join(root, 'unit'));
   await unit.seed();
   const images = {};
-  for (let id = 55000; id <= 56883; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  for (let id = 55000; id <= 57023; ++id) {
+    if (id <= 56883 || id >= 56900) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  }
   const written = {
     'MyDash.xml': XML,
     'MyDash_ALL_Texts.zip': zip({ 'de.txt': '100000=de\n1=My BMW\n2=My BMW\n' }),

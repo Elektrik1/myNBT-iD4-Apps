@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // what the panel shows at idle, under load, in the cold and without values
 #include "apps/my-dash/page/test_scene.hpp"
+#include "apps/my-dash/page/test_pressure.hpp"
 
 static void warmIdle() {
     sport_page::Dash page;
@@ -20,6 +21,7 @@ static void warmIdle() {
     assert(at(M_PRESSURE) == PRESSURE_TENTHS + 15);
     assert(at(M_VOLTS) == VOLTS + 150 - VOLTS_LOW && at(M_DRIVE) == DRIVE + 1 && at(M_FLAP) == FLAP + 2);
     assert(at(M_WATER_TARGET) == WATER_TARGET + 109 - WATER_LOW);
+    assert(at(M_PRESSURE_MARK) == PRESSURE_TARGETS + 15);
 }
 
 static void fullLoad() {
@@ -67,21 +69,6 @@ static void cold() {
     // vacuum shows as zero, a fuel cut fills the lambda bar
     assert(boostNumber(M_BOOST, WHITE70, LEAD70) == 0 && at(M_LAMBDA_BAR) == SLIM_BAR + 24);
     assert(number(M_OIL, BLUE44) == -12 && number(M_COOLANT, BLUE44) == -12 && number(M_GEARBOX, BLUE44) == -10);
-}
-
-// oil pressure is measured with the air pressure in it
-static void oilPressure() {
-    sport_page::Dash page;
-    useN55(page);
-    page.didReply(pressure, 1016, 1000);
-    show(page, idleData(), 1100);
-    assert(at(M_PRESSURE) == PRESSURE_TENTHS + 100);
-    page.didReply(ambient, idle_raw[ambient], 1000);
-    show(page, idleData(), 1100);
-    assert(at(M_PRESSURE) == PRESSURE_TENTHS && at(M_PRESSURE_BAR) == SLIM_BAR);
-    page.didReply(pressure, 9000, 1000);
-    show(page, idleData(), 1100);
-    assert((at(M_PRESSURE) - PRESSURE_TENTHS) / 10 == 8 && at(M_PRESSURE_BAR) == SLIM_BAR + 24);
 }
 
 // a manual gearbox reports no temperature, so charge air and the cabin move up

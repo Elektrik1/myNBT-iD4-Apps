@@ -8,6 +8,7 @@ from draw import BLUE, GRAY, LIGHT, OFF, RED, WHITE, font
 
 COLD = "#81c4ff"
 WATER_LOW, WATER_HIGH = 70, 115  # coolant target
+PRESSURE_FULL = 60  # tenths of a bar at the end of the oil pressure bar
 
 
 def pitch(size):
@@ -94,6 +95,21 @@ def value_and_unit(text, unit, width=130):
     x = font(44, "Bold").getlength(text) + 6
     ImageDraw.Draw(im).text((x, 40), unit, GRAY, font=font(20), anchor="ls")
     return im
+
+
+# the oil pressure's target like the coolant's below, 0.0 to 6.0 bar, then a dash and a blank for a diesel; or in psi
+def pressure_targets(psi=False):
+    for v in range(PRESSURE_FULL + 1 if psi else PRESSURE_FULL + 3):
+        im = Image.new("RGBA", (316, 44))
+        d = ImageDraw.Draw(im)
+        text = str(round(v * 1.45038)) if psi else f"{v / 10:.1f}"
+        if v <= PRESSURE_FULL:
+            x = round(v * 311 / PRESSURE_FULL)
+            d.rectangle([x, 25, x + 3, 43], fill=RED)
+        else:
+            text = "−" if v == PRESSURE_FULL + 1 else ""
+        d.text((242, 18), text, GRAY, font=font(18, "Bold"), anchor="rs")
+        yield im
 
 
 # the coolant's target as a number above its bar and as a mark on it, on the bar's scale of 40 to 160 degrees

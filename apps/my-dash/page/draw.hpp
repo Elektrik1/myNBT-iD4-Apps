@@ -64,7 +64,7 @@ inline void drawSoot(const Reading& r, Models& m) {
     const int grams = clamp(whole(r.value), 0, 99);
     m.at(M_PRESSURE) = PRESSURE_WHOLE + (r.fresh() ? grams : 100);
     m.bar(M_PRESSURE_BAR, SLIM_BAR, 24, r.value / 40, r.fresh());
-    m.marker(M_PRESSURE_MARK, SLIM_MARK, 0, false);
+    m.at(M_PRESSURE_MARK) = PRESSURE_TARGETS + PRESSURE_FULL + 2;
 }
 
 inline void drawPressure(const State& s, Models& m) {
@@ -81,7 +81,10 @@ inline void drawPressure(const State& s, Models& m) {
     m.at(M_PRESSURE) = s.u.psi ? PRESSURE_WHOLE + (oiled ? clamp(whole(psi(oil_bar)), 0, 99) : 100) :
         PRESSURE_TENTHS + (oiled ? clamp(whole(oil_bar * 10), 0, 99) : 100);
     m.bar(M_PRESSURE_BAR, SLIM_BAR, 24, oil_bar / 6, oiled);
-    m.marker(M_PRESSURE_MARK, SLIM_MARK, (r[pressure_target].value - r[ambient].value) / 6000, wants);
+    // the number and its mark on the bar in one image, like the coolant's
+    const int aim = clamp(whole((r[pressure_target].value - r[ambient].value) / 100), 0, PRESSURE_FULL);
+    m.at(M_PRESSURE_MARK) = !wants ? PRESSURE_TARGETS + PRESSURE_FULL + 1 :
+        (s.u.psi ? PRESSURE_TARGETS_PSI : PRESSURE_TARGETS) + aim;
 }
 
 inline void drawTemperatures(const State& s, Models& m) {

@@ -14,11 +14,18 @@ if __name__ == "__main__":
 
 from diesel import pack_diesel
 from imperial import pack_imperial, place_imperial
-from art import WATER_HIGH, WATER_LOW, pitch
+from art import PRESSURE_FULL, WATER_HIGH, WATER_LOW, pitch, pressure_targets
 from images import CABIN, CABIN_HIGH, CABIN_LOW, FUEL, FUEL_END, USE, USE_SPLIT, BATTERY, VOLTS_HIGH, VOLTS_LOW, pack
 from sport_panel import Panel as SportPanel
 
 IDS = ROOT / "apps/my-dash/page/images.hpp"
+
+
+def stepped(image):
+    image, clear = image.convert("RGBA"), Image.new("RGBA", image.size)
+    edge = image.getchannel("A").point([round(a / 51) * 51 for a in range(256)])
+    image.putalpha(edge)
+    return Image.composite(image, clear, edge.point(lambda a: 255 if a else 0))
 
 
 class Page(SportPanel):
@@ -33,8 +40,10 @@ class Page(SportPanel):
         setattr(self, name, self.next)
         self.next += len(images)
 
-    # shortcut: 32 colours keep the images under the package limit; lower it when more images are added
+    # 32 colours, and in the long rows of numbers six steps of their soft edges, keep the images under the package limit
     def add(self, base, images):
+        if len(images) >= 40:
+            images = [stepped(im) for im in images]
         super().add(base, [im.quantize(32, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
                            for im in images])
 
@@ -71,7 +80,10 @@ def place(g):
     g.put("M_PRESSURE", (g.PRESSURE_TENTHS + 100, 694 + 310 - 64, 118))
     for name, base_x in (("M_RAIL", 18), ("M_LAMBDA", 356), ("M_PRESSURE", 694)):
         g.put(name + "_BAR", (g.SLIM_BAR, base_x, 156))
-        g.put(name + "_MARK", (g.SLIM_MARK, base_x - 2, 151))
+        if name == "M_PRESSURE":  # with its number
+            g.put("M_PRESSURE_MARK", (g.PRESSURE_TARGETS + PRESSURE_FULL + 1, base_x - 2, 126))
+        else:
+            g.put(name + "_MARK", (g.SLIM_MARK, base_x - 2, 151))
     # thousands and hundreds share the third cell
     for name, right, lead, base, size, y in (("M_RAIL", 328, g.LEAD32, g.WHITE32, 32, 118),
                                              ("M_RAIL_TARGET", 254, g.LEAD18, g.GRAY18, 18, 130)):
@@ -139,11 +151,15 @@ def build():
     pack(g)
     pack_diesel(g)
     pack_imperial(g)
+    g.next = 56900  # 56892 is iDrive's own flag
+    g.pack("PRESSURE_TARGETS", pressure_targets())
+    g.pack("PRESSURE_TARGETS_PSI", pressure_targets(True))
     place(g)
     place_split(g)
     place_imperial(g)
     g.names += [("CABIN_LOW", CABIN_LOW), ("CABIN_HIGH", CABIN_HIGH), ("VOLTS_LOW", VOLTS_LOW),
                 ("VOLTS_HIGH", VOLTS_HIGH), ("WATER_LOW", WATER_LOW), ("WATER_HIGH", WATER_HIGH),
+                ("PRESSURE_FULL", PRESSURE_FULL),
                 ("LAST_MODEL", g.model - 1), ("LAST_IMAGE", g.next - 1)]
     return g
 

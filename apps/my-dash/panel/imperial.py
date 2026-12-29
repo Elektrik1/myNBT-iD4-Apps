@@ -27,6 +27,8 @@ def captions(split, diesel, psi, fahrenheit, miles):
     ending(im, "target", 18 + (188 if diesel or psi else 200), 144, 18)
     oil = "SOOT g" if diesel else "OIL PRESSURE " + ("psi" if psi else "bar")
     label(im, oil, 356 if split else 694, 144, 17, 2)
+    if not diesel:
+        ending(im, "target", (356 if split else 694) + 205, 144, 18)
     y = 268 if split else 246
     for i in range(3):
         text(18 + i * (226 if split else 338) + (206 if split else 310), y, "°F" if fahrenheit else "°C", 20,

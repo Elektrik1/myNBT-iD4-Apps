@@ -74,6 +74,7 @@ static void diesel() {
     show(page, idleData(), 1100);
     assert(at(M_BACKDROP) == DIESEL && at(M_FLAP) == NO_FLAP && at(M_DRIVE) == NO_DRIVE);
     assert(at(M_WATER_TARGET) == NO_WATER_TARGET && at(M_LAMBDA_TARGET) == LAMBDA_TARGETS + 92);
+    assert(at(M_PRESSURE_MARK) == PRESSURE_TARGETS + PRESSURE_FULL + 2);
     // 0.0005 MPa a unit in the N55's line: 327.7 bar
     assert(railNumber(M_RAIL, WHITE32, LEAD32) == 328);
 }

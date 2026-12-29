@@ -41,9 +41,6 @@ def words(split, manual=False, diesel=False):
     def text(x, y, s, size, color=GRAY, anchor="ls"):
         d.text((x, y), s, color, font=font(size), anchor=anchor)
     label(im, "BOOST", 18, 18, 20, 3)
-    for i, color in enumerate((LIGHT, "#16588e", RED)):  # the stripes the other pages head with
-        x = 18 + i * 38
-        d.polygon([(x + 3, 24), (x + 39, 24), (x + 36, 30), (x, 30)], fill=color)
     edge = 672 if split else 1006
     ending(im, "target", edge - 48, 32, 22)
     for name, x, y in (("LAMBDA", *((18, 196) if split else (356, 144))),):

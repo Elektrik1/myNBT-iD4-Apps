@@ -73,6 +73,8 @@ enum {
     F_LOW = -22,
     F_HIGH = 194,
     GALLONS = 19,
+    PRESSURE_TARGETS = 56900,
+    PRESSURE_TARGETS_PSI = 56963,
     M_BACKDROP = 31,
     M_BOOST = 32,
     M_BOOST_BAR = 34,
@@ -121,8 +123,9 @@ enum {
     VOLTS_HIGH = 160,
     WATER_LOW = 70,
     WATER_HIGH = 115,
+    PRESSURE_FULL = 60,
     LAST_MODEL = 90,
-    LAST_IMAGE = 56883
+    LAST_IMAGE = 57023
 };
 }
 #endif
