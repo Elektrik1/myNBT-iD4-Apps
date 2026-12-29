@@ -22,7 +22,11 @@ const appImage = path => ({ path, ext: '.AppImage', asset: /^myNBT-Apps-Manager-
 // a Mac app is a folder inside the downloaded disk image
 function bundle(path, inside, arch, tool) {
   return { path, ext: '.dmg', asset: new RegExp(`^myNBT-Apps-Manager-[\\d.]+-macos-${arch}\\.dmg$`),
-    copy: (from, to) => tool('ditto', [from, to]),
+    // synced before the old app is removed, or a power loss could leave neither
+    copy: async (from, to) => {
+      await tool('ditto', [from, to]);
+      await tool('sync', []);
+    },
     prepare: async (dmg, folder, version) => {
       const [mount, source] = [join(folder, 'mounted'), join(folder, version + '.app')];
       await tool('hdiutil', ['attach', '-nobrowse', '-readonly', '-mountpoint', mount, dmg]);

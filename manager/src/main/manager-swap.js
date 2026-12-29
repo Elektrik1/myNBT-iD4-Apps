@@ -109,9 +109,10 @@ async function startNew({ exe, file, program: run = file, sha256, folder, copy =
 // a folder cannot be renamed onto, so an old Mac app steps aside first and comes back if the new one does not fit
 async function replace(from, exe) {
   if (!(await fs.stat(exe).catch(() => null))?.isDirectory()) return fs.rename(from, exe);
-  const old = exe + '.mynbt-old';
+  // a new name each time: a leftover that another account may not delete must not block later updates
+  // shortcut: a power loss between the two renames leaves only the renamed folders
+  const old = exe + '.mynbt-old-' + Date.now();
   await fs.access(from);
-  await fs.rm(old, { recursive: true, force: true });
   await fs.rename(exe, old);
   await fs.rename(from, exe).catch(async error => {
     await fs.rename(old, exe);

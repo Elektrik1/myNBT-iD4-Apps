@@ -47,7 +47,7 @@ test('a Mac app is unpacked from its disk image and takes the old one\'s place',
   const tool = async (program, args) => {
     if (program === 'ditto') await fs.cp(args[0], args[1], { recursive: true });
     else if (args[0] === 'attach') await fs.mkdir(join(args[4], 'myNBT Apps Manager.app', 'new'), { recursive: true });
-    else await fs.rm(args[1], { recursive: true, force: true });
+    else if (args[0] === 'detach') await fs.rm(args[1], { recursive: true, force: true });
   };
   const kind = { ...ownInstall({ platform: 'darwin', arch: 'arm64', env: {}, tool,
     execPath: '/x.app/Contents/MacOS/m' }), path: installed };
