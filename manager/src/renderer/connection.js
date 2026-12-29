@@ -377,6 +377,10 @@
         fallback = host;
         retire('default');
       },
+      // an earlier login made by hand counts as typed, so a check or a lost unit leaves it alone
+      remember({ host, port }) {
+        setTarget({ host, port: String(port), hostFrom: 'typed', portFrom: 'typed' });
+      },
       sessionStarted(host) {
         sessionHost = host;
       },

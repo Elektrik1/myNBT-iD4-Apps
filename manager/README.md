@@ -157,7 +157,8 @@ the Manager reimplements it. See [Credits](#credits-and-license).
 an SSH server. **Check SSH** does the same check as Auto-connect and never replaces an address you typed.
 
 Use a direct ENET cable and check the adapter and address before signing in. The Manager accepts any SSH host key
-without prompting. In **Manual** you enter the password for each login.
+without prompting. In **Manual** you enter the password for each login. The address, port and user
+of the last manual login that worked are filled in at the next start; the password is not kept.
 
 Connecting can finish a removal you requested before the last restart.
 
