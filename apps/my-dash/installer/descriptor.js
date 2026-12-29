@@ -30,5 +30,5 @@ module.exports = {
     app.install(nbt, providers, tailor(files, channels.prepareFiles(settings).tables), log, progress, settings),
   // the installed description has only the buttons chosen then, so the comparison drops the same ones
   checkUpdate: async (nbt, pack) =>
-    checkPageUpdate(nbt, tailor(pack.files, (await nbt.readSetting(TABLES))?.toString('latin1'))),
+    checkPageUpdate(nbt, { ...pack, files: tailor(pack.files, (await nbt.readSetting(TABLES))?.toString('latin1')) }),
 };

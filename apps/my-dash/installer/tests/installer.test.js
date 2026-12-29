@@ -62,6 +62,9 @@ test('it installs only into its own folder and starts none of its programs', asy
   await install(N55);
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels', 'channels.sgbd'].sort());
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
+  assert.deepEqual(await app.checkUpdate(remote, { files }), { current: true });
+  const other = { ...files, nbt_log: Buffer.from('other') };
+  assert.deepEqual(await app.checkUpdate(remote, { files: other }), { current: false });
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_switch') + ".tmp'")));
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|nbt_switch (map|flap|cooling|drive)/.test(c)));
   await app.uninstall(remote, quiet);
