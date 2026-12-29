@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// nbt_switch map|flap|cooling|drive <value> <until_ms> <id>: set one of them once and write what became of it
+// nbt_switch map|flap|cooling|drive|look <value> <until_ms> <id>: set one once and write the result; look only reads
 #include "apps/my-dash/choices.hpp"
 #include "apps/my-dash/home.h"
 #include "apps/my-dash/ram_files.h"
@@ -59,12 +59,12 @@ bool setup() {
            signal(SIGPIPE, SIG_IGN) != SIG_ERR;
 }
 
-enum Setting { map, flap, cooling, drive, settings };
+enum Setting { map, flap, cooling, drive, look, settings };
 
 // the setting with this name, when it has the value
 Setting settingOf(const char* name, unsigned value) {
     static const struct { const char* name; unsigned values; } all[settings] = {
-        {"map", dash::maps}, {"flap", 3}, {"cooling", 2}, {"drive", 3}};
+        {"map", dash::maps}, {"flap", 3}, {"cooling", 2}, {"drive", 3}, {"look", 1}};
     for (unsigned i = 0; i < settings; ++i)
         if (!strcmp(name, all[i].name) && value < all[i].values) return Setting(i);
     return settings;
@@ -73,6 +73,7 @@ Setting settingOf(const char* name, unsigned value) {
 std::string run(dash::Operation& operation, Setting setting, unsigned value) {
     if (setting == map) return operation.setMap(value);
     if (setting == flap) return operation.setFlap(dash::Flap(value));
+    if (setting == look) return operation.lookAtMap();
     if (setting == cooling) return operation.setCooling(dash::Cooling(value));
     return operation.setDrive(dash::Drive(value));
 }

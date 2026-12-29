@@ -16,7 +16,7 @@ enum { tunnel_block = 6, tunnel_instance = 0xF0, tunnel_function = 0x050, answer
 
 struct Question {
     uint8_t unit, size, echo;  // echo: how many bytes of the question a positive answer repeats
-    uint8_t uds[6];
+    uint8_t uds[8];
 
     static Question data(Unit unit, unsigned id);
     // MHD+ and xDelete Live put these functions into the control units
@@ -25,6 +25,8 @@ struct Question {
     static Question setCooling(Cooling cooling);
     static Question setDrive(Drive drive);
     static Question live(uint8_t pid);
+    // bytes of the engine unit's memory, as MHD itself reads them
+    static Question memory(uint32_t address, uint8_t count);
     bool writes() const { return uds[0] == 0x2F || uds[0] == 0x31; }
 };
 

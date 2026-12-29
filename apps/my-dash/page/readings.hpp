@@ -28,6 +28,7 @@ struct State {
     bool diesel;  // other scales, soot for the oil pressure
     units::Choice u;  // metric while zero
     bool has_mhd, has_drive;  // the buttons chosen at the install; without one its symbol is blank
+    bool one_map;  // the engine unit has no MultiMap, so there are no numbers to show
     int consumption10;
     bool moving;
     unsigned drive_icon, flap_icon, map_icon, cooling_icon;

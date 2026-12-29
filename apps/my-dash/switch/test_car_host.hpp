@@ -3,6 +3,7 @@
 #ifndef APPS_MY_DASH_SWITCH_TEST_CAR_HOST_HPP
 #define APPS_MY_DASH_SWITCH_TEST_CAR_HOST_HPP
 #include "apps/my-dash/switch/operation.hpp"
+#include <assert.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -14,9 +15,25 @@ static struct Car {
     bool keeps, mute_write, cancel_in_send;
     unsigned mute, pending;  // a DID that gets no answer, and one whose unit only asks for more time
     std::vector<uint8_t> last;
+    uint8_t map, top, software;  // MHD's bytes, and the last byte of the engine unit's index
+    bool no_memory;
 } car;
 
+// F150 and the memory that MHD reads; empty for anything else
+static std::vector<uint8_t> identity(const uint8_t* q) {
+    typedef std::vector<uint8_t> Bytes;
+    if (q[0] == 0x22 && q[1] == 0xF1) return Bytes{0x62, 0xF1, 0x50, 0x0F, 0x19, car.software};
+    if (q[0] != 0x23) return Bytes();
+    if (car.no_memory) return Bytes{0x7F, 0x23, 0x31};
+    assert(q[1] == 0x24 && !q[6]);
+    if (q[2] == 0x80) return q[7] == 4 ? Bytes{0x63, 'M', 'H', 'D', '2'} : Bytes();
+    assert(q[2] == 0x8F && q[3] == 0xE8 && !q[4] && q[7] == 1);
+    return Bytes{0x63, q[5] == 0x45 ? car.map : q[5] == 0x4B ? car.top : uint8_t(0xEE)};
+}
+
 static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q, size_t size) {
+    const std::vector<uint8_t> known = identity(q);
+    if (!known.empty()) return known;
     std::vector<uint8_t> r(q, q + (q[0] == 1 ? 2 : 3));
     r[0] += 0x40;
     if (q[0] == 0x2F || q[0] == 0x31) {
@@ -25,6 +42,7 @@ static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q, size_t size) {
         car.last.insert(car.last.begin(), unit);
         if (car.refusal) return std::vector<uint8_t>{0x7F, q[0], car.refusal};
         if (!car.keeps && q[0] == 0x2F && q[1] == 2) car.flap = q[2];
+        if (!car.keeps && q[0] == 0x2F && q[1] == 1) car.map = q[2];
         if (!car.keeps && q[0] == 0x31) car.drive = q[5] - 0xC4;
     } else if (q[0] == 1 && q[1] == 0x0D) {
         r.push_back(car.speed);

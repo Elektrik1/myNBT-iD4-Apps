@@ -6,11 +6,12 @@
 
 using page_runtime::now_ms;
 
-enum Setting { drive, flap, map, cooling };
+enum Setting { drive, flap, map, cooling, look };
 
 static std::string start(Operation& operation, Setting setting, unsigned value) {
     if (setting == flap) return operation.setFlap(Flap(value));
     if (setting == map) return operation.setMap(value);
+    if (setting == look) return operation.lookAtMap();
     if (setting == cooling) return operation.setCooling(Cooling(value));
     return operation.setDrive(Drive(value));
 }
@@ -32,6 +33,8 @@ static void run(const char* expected, Setting setting, unsigned value, unsigned 
 static void idle() {
     car = Car();
     car.rpm = 700;
+    car.top = 3;
+    car.software = 0x10;
 }
 
 static bool sent(std::vector<uint8_t> bytes) { return car.last == bytes; }
@@ -68,6 +71,31 @@ static void mapAndCooling() {
     run("engine-off", cooling, 1, 1);
     run("done", cooling, 0, 2);
     assert(sent({0x12, 0x2F, 0x03, 0x00}));
+}
+
+// the active map is read, and read back after a change; without the known unit the acceptance has to do
+static void activeMap() {
+    static const char* const names[] = {"map-1", "map-2", "map-3", "map-4"};
+    for (unsigned value = 0; value < maps; ++value) {
+        idle();
+        car.map = uint8_t(value);
+        run(names[value], look, 0, 0);
+    }
+    car.keeps = true;
+    run("unconfirmed", map, 1, 1);
+    car.top = 0;  // the count still has the command of the run before
+    run("no-multimap", look, 0, 1);
+    run("no-multimap", map, 1, 1);
+    car.top = 9;
+    run("not-readable", look, 0, 1);
+    for (unsigned i = 0; i < 2; ++i) {
+        idle();
+        car.keeps = true;
+        car.no_memory = i;
+        car.software += !i;
+        run("not-readable", look, 0, 0);
+        run("done", map, 1, 1);
+    }
 }
 
 // a car without the tool, a stopped engine or an unknown drive
@@ -113,6 +141,7 @@ int main() {
     alarm(60);
     commands();
     mapAndCooling();
+    activeMap();
     refusals();
     unclear();
     puts("map, flap, cooling and drive runs passed");

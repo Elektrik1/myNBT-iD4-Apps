@@ -1,6 +1,6 @@
 {
   "name": "My BMW",
-  "description": "Boost, rail pressure, lambda, temperatures, fuel and battery on one page, with oil pressure on petrol engines and filter soot on diesels. Its buttons work only with tuning tools flashed to the car: map 1 to 4, the exhaust flap and maximum cooling (petrol only) need MHD+, the AWD mode needs xDelete Live. A button that is not chosen is left off the page. The lit map number is the last one this page set.",
+  "description": "Boost, rail pressure, lambda, temperatures, fuel and battery on one page, with oil pressure on petrol engines and filter soot on diesels. Its buttons work only with tuning tools flashed to the car: map 1 to 4, the exhaust flap and maximum cooling (petrol only) need MHD+, the AWD mode needs xDelete Live. A button that is not chosen is left off the page. The lit map number is read from the engine control unit of an N55 (0F1910); on others it is the last one this page set.",
   "image": "docs/images/my-dash.png",
   "previews": {
     "": "docs/images/my-dash-petrol-automatic.png",

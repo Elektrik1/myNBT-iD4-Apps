@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# build nbt_switch, the program that sets the exhaust flap and the drive
+# build nbt_switch, the program that sets the map, the exhaust flap, the cooling and the drive
 from pathlib import Path
 import subprocess
 
@@ -7,7 +7,7 @@ import qnx_toolchain as qnx
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-SOURCES = ("main.cpp", "operation.cpp", "tunnel.cpp", "tunnel_events.cpp", "exchange.cpp")
+SOURCES = ("main.cpp", "operation.cpp", "active_map.cpp", "tunnel.cpp", "tunnel_events.cpp", "exchange.cpp")
 
 
 def build_switch(binary):

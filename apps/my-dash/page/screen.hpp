@@ -3,6 +3,7 @@
 #ifndef APPS_MY_DASH_PAGE_SCREEN_HPP
 #define APPS_MY_DASH_PAGE_SCREEN_HPP
 #include "apps/my-dash/choices.hpp"
+#include "apps/my-dash/page/commands.hpp"
 #include "apps/my-dash/page/draw.hpp"
 #include "apps/my-dash/page/status.hpp"
 #include "platform/sport-page/sport-page.hpp"
@@ -21,20 +22,18 @@ public:
     unsigned presses() const { return all_presses; }
     void press(unsigned i, uint64_t now) {
         if (i != drive_press && choices_.diesel) return;
-        if (i == drive_press ? !choices_.drive : !choices_.mhd) buttons_.refuse(i, now);
+        const bool flashed = i == drive_press ? choices_.drive : choices_.mhd;
+        if (!flashed || (i == map_press && buttons_.oneMap())) buttons_.refuse(i, now);
         else buttons_.press(i, now, engine_.drive(state_.r[dash::drive]), engine_.running() != 0);
     }
-    const char* const* task(uint64_t now) { return buttons_.task(now); }
+    const char* const* task(uint64_t now) { return buttons_.task(now, choices_.mhd && !choices_.diesel); }
     void taskStarts(uint64_t now) { buttons_.starts(now); }
     void moves(uint64_t now) { buttons_.moves(now); }
     bool cancelTask() const { return buttons_.stop(); }
     void taskEnded(uint64_t now, bool ran) {
-        char outcome[40], line[80];
-        const unsigned i = buttons_.ended(now, ran, outcome, sizeof outcome);
-        if (i == dash::Buttons::all) return;
-        static const char* const names[] = {"flap", "drive", "map", "cooling"};
-        snprintf(line, sizeof line, "%s %d: %s", names[i], buttons_.value(), outcome);
-        note(line);
+        char line[80] = "";
+        const unsigned i = buttons_.ended(now, ran, line, sizeof line);
+        if (*line) note(line);
         if (i > drive_press) return;
         const unsigned channel = i ? dash::drive : dash::flap;
         dash::Reading& r = state_.r[channel];
@@ -56,7 +55,7 @@ public:
         state_ = dash::State();
         engine_ = dash::Engine();
         since_ = now_ = 0;
-        buttons_.forget();
+        buttons_.enter();
         useChoices(dash::readChoices(DASH_TABLES));
         useChannels(sport::readChannels(DASH_CHANNELS, scales, dash::used) ? scales : 0);
     }
@@ -131,6 +130,7 @@ private:
         s.diesel = choices_.diesel;
         s.has_mhd = choices_.mhd && !choices_.diesel;
         s.has_drive = choices_.drive;
+        s.one_map = buttons_.oneMap();
         dash::Models m;
         dash::draw(s, m);
         show(m, ids);
@@ -138,7 +138,7 @@ private:
     units::Choice units_;
     dash::State state_;
     dash::Diagnostics diagnostics_;
-    dash::Buttons buttons_;
+    dash::Commands buttons_;
     dash::Choices choices_;
     dash::Engine engine_;
     uint64_t since_, now_;

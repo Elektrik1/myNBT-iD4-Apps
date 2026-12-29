@@ -66,12 +66,19 @@ std::string Operation::setFlap(Flap flap) {
 }
 
 // another map can change the torque at once, so the car has to stand; the speed is read last
-std::string Operation::setMap(unsigned map) {
+std::string Operation::setMap(unsigned wanted) {
+    const int before = map();
+    if (before == no_multimap) return "no-multimap";
     const Answer speed = ask(Question::live(speed_pid), Tunnel::answer_ms);
     if (!speed.ok(3) || speed.byte(2) == no_speed) return "no-answer";
     if (speed.byte(2)) return "moving";
-    const std::string fault = command(Question::setMap(map));
-    return fault.empty() ? "done" : fault;
+    const std::string fault = command(Question::setMap(wanted));
+    if (!fault.empty()) return fault;
+    for (unsigned i = 0; before >= 0 && i < looks; ++i) {
+        if (map() == int(wanted)) return "done";
+        rest(settle_ms);
+    }
+    return before >= 0 ? "unconfirmed" : "done";
 }
 
 // full fan and pump load the battery, so the engine has to run for it

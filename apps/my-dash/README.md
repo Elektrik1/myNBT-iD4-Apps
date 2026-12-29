@@ -69,20 +69,24 @@ icons above the boost bar show the setting on its way with an arrow and then the
   as done once the transfer case reports the new mode.
 - **Flap:** the engine control unit reports open or closed but not who set it. **FORCED** means that the unit took the
   command of this page. A flap set with MHD+ itself shows as plain open or closed.
-- **Map:** the lit number is the last map that the engine control unit accepted from this page. Nothing reads the active
-  map, so no number is lit at first, and a change made in the MHD app or with the steering wheel buttons is not seen.
-  The first press then picks map 1. A car that starts to roll takes the change back and shows **STOP CAR**.
+- **Map:** the lit number is the map that the engine control unit reports. It is read when the page opens and after a
+  change of this page, so one made with the steering wheel buttons shows once the page is opened again. Without a
+  MultiMap there are no numbers and the button sends nothing. A car that starts to roll takes the change back and shows
+  **STOP CAR**. The map can be read on an N55 with engine unit `0F1910` only; on others the lit number is the last one
+  accepted from this page, none at first.
 - **Cooling:** the fan is lit with **MAX** once the engine control unit accepted it. How fast the fan and the pump run
   is not read.
 - **FAILED** and **ENGINE OFF** stay for six seconds. The reason is in the app's log.
 
 The program `nbt_switch` sends one command and does not repeat it. The values pause for a few seconds meanwhile.
-The flap requests were recorded from MHD on an N55. Those for the map and the cooling are the ones of the
-[MHD app](../mhd/README.md) and were not confirmed on a car yet.
+The requests for the map and the flap were recorded from MHD on an N55 with a MultiMap. Those for the cooling are the ones
+of the [MHD app](../mhd/README.md) and were not confirmed on a car yet. Whether the head unit passes the memory reads on
+to the engine unit is not tested either; without an answer the page falls back to the last accepted map.
 
 | Command | Control unit | Request |
 | --- | --- | --- |
 | Map 1 to 4 | engine, `12` | `2F 01 00` to `2F 01 03` |
+| Read the active map | engine, `12` | `23 24 8F E8 00 45 00 01`: 0 to 3; `... 4B ...` is 0 without a MultiMap |
 | Flap automatic, open, closed | engine, `12` | `2F 02 00`, `2F 02 01`, `2F 02 02` |
 | Cooling normal, maximum | engine, `12` | `2F 03 00`, `2F 03 01` |
 | 4WD, 2WD, Sport | transfer case, `19` | `31 01 F0 0A 09 C4`, `C5`, `C6` |

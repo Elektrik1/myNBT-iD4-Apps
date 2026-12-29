@@ -17,7 +17,7 @@ public:
     enum Fault { none, failed, engine_off, not_set_up, moving };
     enum { rest_ms = 1500, deadline_ms = 8000, fault_ms = 6000 };
 
-    Buttons() : flight_(all), value_(0), stop_(false) {
+    Buttons() : flight_(all), value_(0), stop_(false), map_read_(false) {
         lost();
         forget();
     }
@@ -30,7 +30,10 @@ public:
     }
     // what the engine unit was last told and accepted; -1 when nobody knows
     int told(unsigned i) const { return told_[i]; }
-    void lost() { for (unsigned i = 0; i < all; ++i) told_[i] = -1; }
+    // a map that was read stays: MHD+ keeps it over a restart of the engine
+    void lost() { for (unsigned i = 0; i < all; ++i) if (i != map_button || !map_read_) told_[i] = -1; }
+    // the engine unit named its map
+    void learn(int map) { told_[map_button] = map, map_read_ = true; }
     // the run was cut short, so its setting may or may not have changed
     void interrupted() { if (flight_ < all) told_[flight_] = -1; }
     // a map is for a standing car: one that rolls takes the change back
@@ -125,7 +128,7 @@ private:
     int value_, told_[all], wanted_[all];
     uint64_t due_[all], fault_at_[all];
     Fault fault_[all];
-    bool stop_;
+    bool stop_, map_read_;
     char digit_[2], until_[24], id_[24];
     const char* args_[6];
 };

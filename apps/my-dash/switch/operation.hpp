@@ -16,8 +16,10 @@ public:
     // until_ms: the last moment the command may leave
     Operation(Tunnel& tunnel, uint64_t until_ms);
     // done, refused-XX, unconfirmed, cancelled, late, no-link, no-answer; the drive also engine-off, mode-unknown,
-    // the cooling engine-off, the map moving
+    // the cooling engine-off, the map moving or no-multimap
     std::string setMap(unsigned map);
+    // map-1 to map-4, no-multimap, or not-readable
+    std::string lookAtMap();
     std::string setFlap(Flap flap);
     std::string setCooling(Cooling cooling);
     std::string setDrive(Drive drive);
@@ -29,6 +31,9 @@ private:
     // empty with the engine running
     std::string engineRuns();
     Drive drive();
+    // 0 to 3, or one of these
+    enum { not_readable = -1, no_multimap = -2 };
+    int map();
 
     Tunnel& tunnel_;
 };

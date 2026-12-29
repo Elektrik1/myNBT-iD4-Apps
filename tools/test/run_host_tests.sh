@@ -247,7 +247,7 @@ for t in test_panel_host test_schedule_host test_buttons_host test_mhd_host; do
 done
 S="$DASH/switch"
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include my_dash_ram_files.h \
-    "$S/test_operation_host.cpp" "$S/operation.cpp" \
+    "$S/test_operation_host.cpp" "$S/operation.cpp" "$S/active_map.cpp" \
     "$S/tunnel.cpp" "$S/tunnel_events.cpp" "$S/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_dash_switch
 run test_dash_switch > dash_switch.log 2>&1 || { cat dash_switch.log; exit 1; }
 tail -1 dash_switch.log
