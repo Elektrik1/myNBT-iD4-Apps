@@ -104,7 +104,8 @@ A set parking brake is weaker than P: the engine can still turn the shafts, and 
 manual car has not been confirmed on a car.
 
 A car whose gearbox stays silent without `engine.info` saying manual shows its drive, and **Off** only reads for the log:
-the page says **Needs an automatic gearbox.** **Save logs** in the Manager collects the answers.
+the page says **Needs an automatic gearbox.**, or **Try again.** while `engine.info` has not said automatic.
+**Save logs** in the Manager collects the answers.
 
 ## The car render
 

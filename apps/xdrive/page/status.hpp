@@ -77,7 +77,7 @@ public:
     void taskInterrupted() { control_.interrupted(); }
     void taskTimedOut(uint64_t ms) { control_.cancel(); taskEnded(ms, true); }
     void taskEnded(uint64_t ms, bool ran) {
-        reportSwitch("outcome", control_.ended(ran ? RAM3_XDRIVE_OUTCOME : 0, ms));
+        reportSwitch("outcome", control_.ended(ran ? RAM3_XDRIVE_OUTCOME : 0, ms, feeds_.automatic()));
         // what was read before the change says nothing about now
         data_ = previous_ = xdrive::Readings(), guard(ms);
         entered_ = ms;

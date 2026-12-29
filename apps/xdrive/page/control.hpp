@@ -101,7 +101,7 @@ public:
     void launches(uint64_t now) { snprintf(until_, sizeof until_, "%llu", (unsigned long long)(now + deadline_ms)); }
 
     // a null path means the program never started
-    const char* ended(const char* path, uint64_t now) {
+    const char* ended(const char* path, uint64_t now, bool automatic) {
         static char outcome[40];
         const bool skipped = !path && cancelled_;
         if (cancelled_ || !path) strcpy(outcome, cancelled_ ? "cancelled" : "busy");
@@ -116,8 +116,8 @@ public:
         if (!again_ && !strcmp(outcome, "no-answer")) return again_ = true, start(verb_, now), outcome;
         hidden_ = false;
         if (skipped) return outcome;
-        const char* reason = refusalReason(outcome);
-        if (!reason && checking()) reason = refusalReason("checked");
+        const bool blames = checking() && (!strcmp(outcome, "checked") || !refusalReason(outcome));  // maybe a manual
+        const char* reason = refusalReason(!blames ? outcome : automatic ? "checked" : "gearbox-answers");
         say(reason ? reason : "Change not confirmed.", now);
         unsettled_ = !reason;
         doubt_ = doubt_ || unsettled_;

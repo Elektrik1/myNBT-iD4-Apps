@@ -10,6 +10,7 @@ class Feeds {
 public:
     Feeds() : brake_(brake_unknown), braked_(0), silent_(false) {}
     const char* gearbox() const { return gearbox_.name(); }
+    bool automatic() const { return gearbox_.type() == sport_page::Gearbox::automatic; }
 
     static const sport_page::Feed* feed(unsigned i) {
         static const sport_page::Feed brake = {"driving.parkingBrake", 200, 1000, true};
