@@ -103,7 +103,7 @@ installing.
 ### Updates of the Manager
 
 Versions up to 1.1.1 can't update themselves: download the next one by hand from the [releases](../../../releases) page.
-From then on the Manager asks GitHub for a newer version each time it starts. Without the internet it says nothing.
+From then on the Windows exe asks GitHub for a newer version each time it starts. Without the internet it says nothing.
 
 1. **Download now** gets the new version in the background and checks its size and its checksum against GitHub's.
    Nothing is downloaded before that.
@@ -113,6 +113,10 @@ From then on the Manager asks GitHub for a newer version each time it starts. Wi
 
 The file keeps its name and folder, so shortcuts and a name you gave it stay valid. If the name has a version number in
 it, that number stays the old one; the version that runs is in the window's title.
+
+From 1.4.2 on the Mac app and the Linux AppImage update themselves the same way. A copy unpacked from the `.tar.gz` only
+says that a newer version is out and opens the releases page. On a Mac, move the app to **Applications** first: macOS
+does not let an app change itself in the folder it was downloaded to.
 
 The old file stays until the new version's window is open. If anything fails before that, the old version goes on
 working and the notice links to the releases page.
@@ -186,8 +190,8 @@ lock. Wait for any other Manager to finish before restarting.
 ### macOS and Linux
 
 Each release also has a `.dmg` for Macs (`arm64` for Apple silicon, `x64` for Intel) and an AppImage and a `.tar.gz` for
-64-bit Linux. They hold the same apps as the Windows exe. A copy on macOS or Linux does not update itself: get later
-versions from the releases page.
+64-bit Linux. They hold the same apps as the Windows exe, and update themselves as
+[described above](#updates-of-the-manager). Versions up to 1.4.1 can't: download the next one by hand.
 
 - **macOS:** the app is not signed by Apple. When macOS refuses to open it, allow it once under **System Settings > Privacy
   & Security**. Logs go to `~/Library/Application Support/myNBT Apps Manager/logs`.

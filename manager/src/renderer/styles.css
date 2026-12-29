@@ -102,9 +102,18 @@ form > .primary { margin-top: 4px; }
 .connection-state[data-state="error"] { color: var(--bad); }
 .connection-state[data-state="error"]::before { background: var(--bad); }
 
+/* a bar slides from the laptop to the car while the Manager talks to it */
+.cable { display: none; align-items: center; gap: 8px; margin: -4px 0 14px; color: var(--muted); }
+.connection-state[data-state="working"] + .cable { display: flex; }
+.cable svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.cable span { flex: 1; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line); }
+.cable span::after { content: ""; display: block; width: 35%; height: 100%; background: var(--accent); animation: cable 1.2s ease-in-out infinite; }
+@keyframes cable { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+
 #intro { display: grid; gap: 16px; padding-top: 8px; }
 #intro-title { display: flex; align-items: center; }
 #intro-title .version { align-self: center; margin-top: 4px; }
+#intro-title .version + .version { margin-left: 4px; }
 #intro-title .logo { width: 44px; height: 44px; margin-right: 12px; }
 #intro .lead { max-width: 720px; }
 .lead { color: var(--muted); }
