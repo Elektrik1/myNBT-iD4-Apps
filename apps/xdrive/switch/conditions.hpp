@@ -18,11 +18,12 @@ struct Findings {
     Findings() : asked_ms(0) {}
 };
 
-// DA27 is the selector's position on the display: P is 1, then R, N and D
+// DA27 holds the position on the display (P is 1, then R, N and D), the lever, which has to rest, and its P button
 inline const char* selectorFault(const Answer& park) {
-    if (!park.ok(9) || park.byte(3)) return "selector-unknown";
-    for (unsigned i = 5; i < 9; ++i)
-        if (park.byte(i)) return "selector-unknown";
+    // GS100A names 3 an invalid signal; the lever of an X6M has no P button and reports it
+    enum { released = 0, no_button = 3 };
+    if (!park.ok(9) || park.byte(3) || park.byte(5) || park.byte(6) || park.byte(7)) return "selector-unknown";
+    if (park.byte(8) != released && park.byte(8) != no_button) return "selector-unknown";
     if (park.byte(4) == 1) return NULL;
     return park.byte(4) >= 2 && park.byte(4) <= 4 ? "not-in-park" : "selector-unknown";
 }
@@ -45,7 +46,10 @@ inline const char* driveFault(bool hybrid, const Findings& f) {
 inline const char* transferCaseFault(const Findings& f) {
     if (!f.request.ok(7) || !f.service.ok(5)) return "transfer-case-unknown";
     if (drive(1, f.request.byte(5)) != all_wheels) return "transfer-case-busy";
-    return f.service.byte(3) == 0x02 && !(f.service.byte(4) & 0xE0) ? NULL : "transfer-case-protected";
+    const bool sound = !(f.service.byte(4) & 0xE0);
+    // available, but limited for good: "Langzeitschutz aktiv"
+    if (f.service.byte(3) == 0x03 && sound) return "transfer-case-wear";
+    return f.service.byte(3) == 0x02 && sound ? NULL : "transfer-case-protected";
 }
 
 // null when the function may be set; "already" when there is nothing to change

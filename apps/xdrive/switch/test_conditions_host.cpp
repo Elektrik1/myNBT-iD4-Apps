@@ -63,11 +63,13 @@ static void obstacles() {
         f.speed = Answer();
         is("speed-unknown", on, f);
         f = base;
-        f.park.uds[4] = 4;
-        is("not-in-park", on, f);
-        f.park.uds[4] = 1;
-        f.park.uds[8] = 1;
-        is("selector-unknown", on, f);
+        f.park.uds[8] = 3;
+        is(NULL, on, f);
+        for (unsigned i = 3; i < 9; ++i) {
+            f.park.uds[i] ^= 2;
+            is(i == 4 ? "not-in-park" : "selector-unknown", on, f);
+            f.park.uds[i] ^= 2;
+        }
         f = base;
         f.rpm.uds[2] = f.rpm.uds[3] = 0;
         is("engine-off", on, f);
@@ -79,17 +81,23 @@ static void obstacles() {
         f.function.uds[3] = 2;
         is("function-unknown", on, f);
     }
-    // only Off needs the transfer case to be well
+}
+
+static void serviceIs(const char* expected, uint8_t state, uint8_t flags) {
     Findings f = idling(1, 0x20);
-    f.service.uds[4] = 0x1F;
-    is(NULL, false, f);
-    for (unsigned flags = 0x20; flags < 0x100; flags += 0x10) {
-        f.service.uds[4] = uint8_t(flags);
-        is("transfer-case-protected", false, f);
-    }
-    f.service.uds[4] = 0;
-    f.service.uds[3] = 0x0B;
-    is("transfer-case-protected", false, f);
+    f.service.uds[3] = state;
+    f.service.uds[4] = flags;
+    is(expected, false, f);
+}
+
+// only Off needs the transfer case to be well
+static void transferCase() {
+    serviceIs(NULL, 2, 0x1F);
+    serviceIs("transfer-case-wear", 3, 0);
+    serviceIs("transfer-case-protected", 3, 0x20);
+    for (unsigned flags = 0x20; flags < 0x100; flags += 0x10) serviceIs("transfer-case-protected", 2, uint8_t(flags));
+    for (unsigned state = 4; state < 16; ++state) serviceIs("transfer-case-protected", uint8_t(state), 0);
+    Findings f = idling(1, 0x20);
     f.service = Answer();
     is("transfer-case-unknown", false, f);
     f = idling(0, 0xE8);
@@ -133,6 +141,7 @@ static void answers() {
 int main() {
     cars();
     obstacles();
+    transferCase();
     hybrid();
     answers();
     puts("recognised cars, conditions and answers passed");

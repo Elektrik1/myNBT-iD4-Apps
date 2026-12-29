@@ -35,9 +35,17 @@ each question once. One failed check or missing answer means that nothing is sen
 | Selector in P, 0 km/h | yes | yes |
 | Engine between 400 and 2000 rpm, or READY in the plug-in hybrid | yes | yes |
 | DSC reports the function as on (Off) or off (On) | yes | yes |
-| Transfer case follows DSC and reports no emergency controller, unknown position or protection | yes | not asked |
+| Transfer case follows DSC and reports no emergency controller, unknown position, fault or protection | yes | not asked |
 | Every measurement at most 2 seconds old, speed read last | yes | yes |
 | Less than 5 seconds since the program was started | yes | yes |
+
+P is what the gearbox shows on its display. The lever has to rest, and its P button may not be pressed or faulty. The lever
+of an X6M has no P button. Its gearbox reports `03` there, a value its table does not name, and the page accepts that.
+
+**Wear protection is active.** comes from the transfer case. Its service state in `4004` is then `03`, which the table names
+permanently limited, long-term protection active. Nobody has shown that the clutch opens fully in that state, so **Off** stays
+blocked. Look for stored faults of the transfer case, such as oil wear (`440102`), with the Fault memory app. Whether an oil
+change with the reset in ISTA ends the state is not documented.
 
 Leaving the page, closing the wait, a fault of the page or a road speed above zero cancels a change that has not left
 yet; one that has left cannot be called back. Unless DSC refuses it, the program then waits 0.7 seconds and reads DSC

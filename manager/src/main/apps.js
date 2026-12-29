@@ -16,16 +16,15 @@ function releaseSource(id, { repository, asset }) {
 }
 
 // the looks an app comes in, the default first; each has its own picture, which the window shows before installing, and
-// another one when the app has a second payload for a manual gearbox
-function styleList(id, styles, manualGearbox, picture) {
+// others when the app installs something else for a manual gearbox or for a diesel
+function styleList(id, styles, variants, picture) {
   if (styles === undefined) return undefined;
   const known = Array.isArray(styles) ? styles.map(style => STYLES.indexOf(style?.id)) : [];
   const valid = known.length > 1 && known.every((place, index) => place > (known[index - 1] ?? -1)) &&
-    styles.every(({ name, image, manualImage }) => [name, image, ...(manualGearbox ? [manualImage] : [])]
-      .every(text => typeof text === 'string' && text));
+    styles.every(style => ['name', 'image', ...variants].every(key => typeof style[key] === 'string' && style[key]));
   if (!valid) throw new Error(id + '/app.json: bad styles');
-  return styles.map(({ id: style, name, image, manualImage }) =>
-    ({ id: style, name, image: picture(image), ...(manualGearbox && { manualImage: picture(manualImage) }) }));
+  return styles.map(style => ({ id: style.id, name: style.name,
+    ...Object.fromEntries(['image', ...variants].map(key => [key, picture(style[key])])) }));
 }
 
 // every apps/<id>/app.json is one app; an app without an installer yet is not offered
@@ -56,8 +55,11 @@ function readApp(root, id, picture) {
   const releases = entry.releases && releaseSource(id, entry.releases);
   // the app has a second payload for a car with a manual gearbox
   const manualGearbox = entry.manualGearbox === true;
-  const styles = styleList(id, entry.styles, manualGearbox, picture);
-  return { ...installer, id, releases, styles, manualGearbox, name, description, license, engine, controlUnit, order,
+  // the app draws another engine speed scale on a diesel
+  const diesel = entry.diesel === true;
+  const variants = [...(manualGearbox ? ['manualImage'] : []), ...(diesel ? ['dieselImage'] : [])];
+  const styles = styleList(id, entry.styles, variants, picture);
+  return { ...installer, id, releases, styles, manualGearbox, diesel, name, description, license, engine, controlUnit, order,
     isNew, authors, project, image: picture(image) };
 }
 
