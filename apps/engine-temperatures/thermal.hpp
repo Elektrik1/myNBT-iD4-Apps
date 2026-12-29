@@ -44,6 +44,7 @@ template<unsigned last> struct Thermal : ImageSet<200, last>, ThermalState {
     void reset() {}
     void revisit() {}
     void gearboxRate(const Sample&) {}
+    void fan(const Sample&, bool) {}
 
     // whole degrees in the shown unit; the thresholds and bars stay in Celsius
     int shown(int celsius) const { return fahrenheit ? units::fahrenheit(celsius) : celsius; }

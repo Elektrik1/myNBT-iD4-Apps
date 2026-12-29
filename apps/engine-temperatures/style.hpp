@@ -10,5 +10,9 @@
 #include "apps/engine-temperatures/classic/classic.hpp"
 #else
 #include "apps/engine-temperatures/basic/basic.hpp"
+#define TEMPERATURES_FAN 1
+#endif
+#ifndef TEMPERATURES_FAN
+#define TEMPERATURES_FAN 0  // only Basic has room for it
 #endif
 #endif

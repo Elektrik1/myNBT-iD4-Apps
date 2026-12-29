@@ -15,6 +15,7 @@ struct ThermalPanel : ClassicSet<31, 58, manual_gearbox ? 29 : 32>, ThermalState
     void reset() {}
     void revisit() {}
     void gearboxRate(const Sample&) {}
+    void fan(const Sample&, bool) {}
     int shown(int celsius) const { return fahrenheit ? units::fahrenheit(celsius) : celsius; }
 
     void scale(unsigned i, const char* name, int celsius, bool valid, int red, int low, int step) {

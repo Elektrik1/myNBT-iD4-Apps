@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// three independent diagnostic channels alongside the shared engine temperature feed
+// four independent diagnostic channels alongside the shared engine temperature feed
 #ifndef APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
 #define APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
 #include "platform/sport-page/sport-page.hpp"
@@ -46,8 +46,11 @@ class Temperatures : public StyledScreen<ThermalPanel> {
         panel.oil_warm = channels.diesel() ? ThermalPanel::diesel_oil_warm : ThermalPanel::warm;
     }
 
-    // never asked: what the car lacks and, in a manual car, the gearbox
-    unsigned absent() const { return channels.absent() | (manual_gearbox ? 1u << Channels::gearbox : 0); }
+    // never asked: what the car lacks, the fan where the style has no room and, in a manual car, the gearbox
+    unsigned absent() const {
+        return channels.absent() | (manual_gearbox ? 1u << Channels::gearbox : 0) |
+               (TEMPERATURES_FAN ? 0 : 1u << Channels::fan);
+    }
 
     // The engine's own oil sensor takes the place of iDrive's value, which follows the gauge in the cluster. While its
     // answer is due the oil stays blank; an engine without one keeps iDrive's value.
@@ -101,10 +104,11 @@ public:
 
     void didReply(unsigned i, unsigned raw, uint64_t stamp) {
         if (i >= Channels::count || (refused & (1u << i))) return;
-        static const int highest[] = {143, 180, 200};
+        static const int highest[] = {143, 180, 200, 100};
         int degrees = 0;
         const bool fits = channels.degrees(i, raw, degrees) && (i != Channels::oil || !channels.nothing(i, raw));
-        const bool valid = stamp && fits && degrees >= -40 && degrees <= highest[i];
+        const bool valid = stamp && fits && degrees >= (i == Channels::fan ? 0 : -40) &&
+                           degrees <= highest[i];
         replies[i].record(channels.did(i), raw, stamp, degrees, valid);
         Sample value = {stamp, degrees};
         const bool gearbox = i == Channels::gearbox;
@@ -125,6 +129,7 @@ public:
     void select(const SportData& data, unsigned* ids) {
         panel.engine(measured(data), now_ms);
         panel.diagnostics(samples[Channels::air], samples[Channels::gearbox]);
+        panel.fan(samples[Channels::fan], !(refused & (1u << Channels::fan)));
         show(panel, ids);
     }
 
@@ -132,6 +137,7 @@ public:
         ThermalPanel empty(panel.fahrenheit);
         empty.engine(SportData(), 0);
         empty.diagnostics(Sample(), Sample());
+        empty.fan(Sample(), true);
         show(empty, ids);
     }
 };
