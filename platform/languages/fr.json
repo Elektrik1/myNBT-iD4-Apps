@@ -9,6 +9,8 @@
     "Engine oil": "Huile",
     "Coolant": "Eau",
     "Gearbox": "Boîte",
+    "Fan": "Ventilateur",
+    "Fan # %": "Ventilateur # %",
     "Engine": "Moteur",
     "Engine and gearbox": "Moteur et boîte",
     "Charge air": "Admission",

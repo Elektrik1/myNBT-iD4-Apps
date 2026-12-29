@@ -10,6 +10,8 @@
     "Engine oil": "Масло",
     "Coolant": "Антифриз",
     "Gearbox": "КПП",
+    "Fan": "Вентилятор",
+    "Fan # %": "Вентилятор # %",
     "Engine": "Двигатель",
     "Engine and gearbox": "Двигатель и КПП",
     "Charge air": "Впуск",
