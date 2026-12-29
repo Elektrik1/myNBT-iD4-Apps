@@ -54,7 +54,8 @@ inline void drawMixture(const State& s, Models& m) {
     // a diesel's table has no lambda target: blank, not a dash
     m.at(M_LAMBDA_TARGET) = LAMBDA_TARGETS + (s.diesel ? 92 : mix);
     const double low = s.diesel ? 1 : 0.7, span = s.diesel ? 4 : 0.6;
-    m.bar(M_LAMBDA_BAR, SLIM_BAR, 24, (r[lambda].value - low) / span, r[lambda].fresh());
+    // a fuel cut fills the bar, a standing engine reads the same but leaves it empty
+    m.bar(M_LAMBDA_BAR, SLIM_BAR, 24, (r[lambda].value - low) / span, r[lambda].fresh() && (mixed || s.runs));
     m.marker(M_LAMBDA_MARK, SLIM_MARK, (r[lambda_target].value - 0.7) / 0.6, r[lambda_target].fresh());
 }
 

@@ -30,7 +30,7 @@ struct State {
     bool has_mhd, has_drive;  // the buttons chosen at the install; without one its symbol is blank
     bool one_map;  // the engine unit has no MultiMap, so there are no numbers to show
     int consumption10;
-    bool moving;
+    bool moving, runs;
     unsigned drive_icon, flap_icon, map_icon, cooling_icon;
 };
 

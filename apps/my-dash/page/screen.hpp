@@ -101,6 +101,7 @@ public:
         // whether the engine unit keeps its settings over a long stop is not known
         if (engine_.longOff(now_)) buttons_.lost();
         dash::State s = state_;
+        s.runs = engine_.running() != 0;
         s.drive_icon = dash::driveIcon(buttons_, engine_.drive(s.r[dash::drive]), now_);
         s.flap_icon = dash::flapIcon(buttons_, s.r[dash::flap], now_);
         s.map_icon = dash::mapIcon(buttons_, now_);

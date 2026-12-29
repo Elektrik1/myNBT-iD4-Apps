@@ -91,7 +91,21 @@ static void imperial() {
     assert(at(M_CABIN) == unsigned(CABINS_F + 70 - F_LOW) && at(M_OIL_BAR) == OIL_BAR + 9);
 }
 
+// the lambda reading of a standing engine is that of a fuel cut
+static void standingEngine() {
+    sport_page::Dash page;
+    useN55(page);
+    SportData data = idleData();
+    page.didReply(lambda, 65535, 1000);
+    show(page, data, 1100);
+    assert(at(M_LAMBDA_BAR) == SLIM_BAR + 24);
+    data.rpm = 0;
+    show(page, data, 1200);
+    assert(at(M_LAMBDA_BAR) == SLIM_BAR);
+}
+
 int main() {
+    standingEngine();
     imperial();
     diesel();
     nothingWithoutChannels();
