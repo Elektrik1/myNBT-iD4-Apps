@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// asking again when iDrive kept the menu, and asking an iDrive that never tells what it shows
+// asking again when iDrive kept the menu
 #include "platform/come-back/rule.hpp"
 #include <assert.h>
 #include <stdio.h>
@@ -24,7 +24,5 @@ int main() {
     twice.visible(true, 15100);
     assert(twice.due(15800) && !twice.due(17700) && twice.due(17800));
     for (uint64_t now = 17900; now <= 30000; now += 100) assert(!twice.due(now));
-    Rule silent = reversed();
-    assert(!silent.due(15600) && silent.due(15700));
     puts("Another request after parking passed");
 }

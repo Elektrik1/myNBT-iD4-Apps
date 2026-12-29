@@ -14,7 +14,7 @@ public:
     // iDrive may still be busy with the picture at the first request
     enum { requests = 2 };
 
-    Rule() : focused_(false), visible_(false), told_(false), reverse_(false), parking_(false), waiting_(false),
+    Rule() : focused_(false), visible_(false), reverse_(false), parking_(false), waiting_(false),
              lost_(0), began_(0), ended_(0), beside_(0), asked_(0) {}
 
     void focus(bool on, uint64_t now) {
@@ -31,7 +31,6 @@ public:
     // beside the menu iDrive shows a page that has no focus
     void visible(bool on, uint64_t now) {
         visible_ = on;
-        told_ = true;
         watch(now);
     }
 
@@ -74,13 +73,12 @@ private:
     }
 
     void watch(uint64_t now) {
-        // an iDrive that never reported what it shows cannot keep the page from asking
-        const bool there = waiting_ && ended_ && (visible_ || !told_) && !focused_;
+        const bool there = waiting_ && ended_ && visible_ && !focused_;
         if (!there) beside_ = 0;
         else if (!beside_) beside_ = now;
     }
 
-    bool focused_, visible_, told_, reverse_, parking_, waiting_;
+    bool focused_, visible_, reverse_, parking_, waiting_;
     uint64_t lost_, began_, ended_, beside_;
     unsigned asked_;
 };
