@@ -46,11 +46,8 @@ class Temperatures : public StyledScreen<ThermalPanel> {
         panel.oil_warm = channels.diesel() ? ThermalPanel::diesel_oil_warm : ThermalPanel::warm;
     }
 
-    // never asked: what the car lacks, the fan where the style has no room and, in a manual car, the gearbox
-    unsigned absent() const {
-        return channels.absent() | (manual_gearbox ? 1u << Channels::gearbox : 0) |
-               (TEMPERATURES_FAN ? 0 : 1u << Channels::fan);
-    }
+    // never asked: what the car lacks and, in a manual car, the gearbox
+    unsigned absent() const { return channels.absent() | (manual_gearbox ? 1u << Channels::gearbox : 0); }
 
     // The engine's own oil sensor takes the place of iDrive's value, which follows the gauge in the cluster. While its
     // answer is due the oil stays blank; an engine without one keeps iDrive's value.

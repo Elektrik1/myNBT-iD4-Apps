@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the engine's electric fan in the Basic style; the other styles never ask for it
+// the engine's electric fan: what is asked for and what the Basic style shows
 #include "apps/engine-temperatures/page/temperatures.hpp"
 #include <assert.h>
 

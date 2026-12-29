@@ -10,6 +10,7 @@
     "Coolant": "Agua",
     "Gearbox": "Caja",
     "Fan": "Ventilador",
+    "Fan # %": "Ventilador # %",
     "Engine": "Motor",
     "Engine and gearbox": "Motor y caja",
     "Charge air": "Admisión",

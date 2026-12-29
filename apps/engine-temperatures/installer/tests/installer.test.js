@@ -24,15 +24,15 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
 const styles = {
   classic: { image: 55001, ranges: [[55000, 55065]] },
   basic: { image: 55012, ranges: [[55000, 55356]] },
-  gauges: { image: 55004, ranges: [[55000, 55171]] },
-  bars: { image: 55010, ranges: [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55177]] },
+  gauges: { image: 55004, ranges: [[55000, 55173]] },
+  bars: { image: 55010, ranges: [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55191]] },
   'classic-manual': { image: 55501, first: 55500, ranges: [[55500, 55565]] },
   'basic-manual': { image: 55012, first: 55500,
     ranges: [[55001, 55012], [55037, 55167], [55199, 55211], [55229, 55351], [55355, 55356], [55500, 55503]] },
   'gauges-manual': { image: 55004, first: 55500,
-    ranges: [[55004, 55051], [55084, 55119], [55168, 55171], [55500, 55503]] },
+    ranges: [[55004, 55051], [55084, 55119], [55144, 55173], [55500, 55503]] },
   'bars-manual': { image: 55010, first: 55500,
-    ranges: [[55010, 55057], [55100, 55141], [55174, 55177], [55500, 55503]] },
+    ranges: [[55010, 55057], [55100, 55141], [55174, 55191], [55500, 55503]] },
 };
 
 async function setup(t, style = 'gauges') {

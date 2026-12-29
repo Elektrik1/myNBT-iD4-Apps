@@ -11,6 +11,7 @@
     "Coolant": "冷却水",
     "Gearbox": "ミッション",
     "Fan": "ファン",
+    "Fan # %": "ファン # %",
     "Engine": "エンジン",
     "Engine and gearbox": "エンジンとミッション",
     "Charge air": "吸気",

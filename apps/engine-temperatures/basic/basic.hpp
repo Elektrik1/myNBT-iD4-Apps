@@ -104,12 +104,7 @@ struct ThermalPanel : Thermal<fan_label> {
         if (seconds >= 600) at(clock_model+4) = 55199 + seconds / 600;
     }
 
-    // what the engine asks of its electric fan, in percent; nothing at all in a car whose table lacks it
-    void fan(const Sample& percent, bool present) {
-        number(fan_model, 55199, 3, percent.value, percent.stamp != 0);
-        if (!present) at(fan_model) = 55210;
-        at(fan_label) = present ? 55355 : 55356;
-    }
+    void fan(const Sample& percent, bool present) { fanReading(fan_model, 55199, 55355, percent, present); }
 
     void trend(int celsius_tenths) {
         const int tenths = fahrenheit && celsius_tenths != 1000 ? units::fahrenheit_change(celsius_tenths)
