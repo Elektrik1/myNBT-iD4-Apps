@@ -6,7 +6,7 @@ const { join, resolve } = require('node:path');
 const { test } = require('node:test');
 const { fileURLToPath } = require('node:url');
 const { discoverApps } = require('#main/apps');
-const { STYLES, chosenPayload, chosenStyle, parseStyle, payloads, prepareStyle, styleFolder } = require('#nbt/style-choice');
+const { STYLES, chosenPayload, chosenStyle, enginePayload, parseStyle, payloads, prepareStyle, styleFolder } = require('#nbt/style-choice');
 
 const root = resolve(__dirname, '../..');
 const app = { styles: [{ id: 'basic' }, { id: 'bars' }] };
@@ -39,6 +39,20 @@ test('Manual gearbox chooses the other payload of the same style; every other ch
   assert.deepEqual(payloads(app).map(({ style }) => style), ['basic', 'bars']);
 });
 
+test('a diesel installs Performance to 6000 RPM; a petrol engine or none leaves the files as built', () => {
+  const performance = discoverApps(root).get('boost-sport');
+  assert.ok(performance.diesel);
+  const pack = { style: 'bars', files: { 'scales.cfg': Buffer.from('rpm=8000\r\nnm=700\r\n') } };
+  for (const table of ['D70BX7A0', 'D72N47A0', 'D73N57E0', 'D75BX7A0', 'D83BX7C0']) {
+    const { style, files } = enginePayload(performance, pack, { 12: table });
+    assert.deepEqual([style, files['scales.cfg'].toString()], ['bars', 'rpm=6000\r\nnm=700\r\n']);
+  }
+  for (const dids of [undefined, null, {}, { 12: '' }, { 12: 'MEVD172' }, { 12: 'DME_BX8' }, { 12: 'DME8FF_R' }]) {
+    assert.equal(enginePayload(performance, pack, dids), pack);
+  }
+  assert.equal(enginePayload(app, pack, { 12: 'D72N47A0' }), pack);
+});
+
 test('one word is written and read back; anything else is an unknown style', () => {
   for (const style of STYLES) assert.equal(parseStyle(prepareStyle({ style })), style);
   assert.equal(prepareStyle({}), null);
@@ -51,16 +65,17 @@ test('every style of an app has its folder, and a picture of its own', async () 
   const styled = [...discoverApps(root).values()].filter(({ styles }) => styles);
   assert.ok(styled.length);
   const pictures = new Set();
-  for (const { id, image, styles, manualGearbox } of styled) {
+  for (const { id, image, styles, manualGearbox, diesel } of styled) {
     assert.equal(styles[0].image, image, id);
     for (const { id: style, image: picture } of styles) {
       await fs.access(join(root, 'apps', id, style, 'layout.py'));
       pictures.add((await fs.readFile(fileURLToPath(picture))).toString('base64'));
     }
     assert.ok(styles.every(({ manualImage }) => Boolean(manualImage) === manualGearbox), id);
-    for (const { manualImage } of styles.filter(entry => entry.manualImage)) {
-      pictures.add((await fs.readFile(fileURLToPath(manualImage))).toString('base64'));
+    assert.ok(styles.every(({ dieselImage }) => Boolean(dieselImage) === diesel), id);
+    for (const picture of styles.flatMap(({ manualImage, dieselImage }) => manualImage ?? dieselImage ?? [])) {
+      pictures.add((await fs.readFile(fileURLToPath(picture))).toString('base64'));
     }
   }
-  assert.equal(pictures.size, styled.flatMap(app => payloads(app)).length);
+  assert.equal(pictures.size, styled.flatMap(app => [...payloads(app), ...(app.diesel ? app.styles : [])]).length);
 });

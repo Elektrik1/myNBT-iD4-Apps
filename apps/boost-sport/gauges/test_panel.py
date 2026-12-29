@@ -90,9 +90,10 @@ def main():
     archive = PAYLOAD / "BoostSport_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 154 and db.testzip() is None
+        assert len(db.namelist()) == 155 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     nodes = check_layout(images)
+    assert images[55090].size == images[55066].size and images[55090].getbbox()
     check_rings(nodes, images)
     check_numbers(nodes, images)
     # one backdrop per mix of units and one set of numbers per scale, all of one size

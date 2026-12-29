@@ -47,7 +47,8 @@ struct Models : ImageSet<31, 61> {
         const bool f = unit.fahrenheit;
         number(43, 55045, 3, f ? units::fahrenheit(d.coolant) : d.coolant, d.valid & SPORT_COOLANT);
         number(46, 55045, 3, f ? units::fahrenheit(d.oil) : d.oil, d.valid & SPORT_OIL);
-        at(51) = 55100 + level(d.valid & SPORT_RPM ? d.rpm : 0, scales.rpm, 40);
+        // the scale to 6000 is a diesel's and has its own track, red from 5400
+        at(51) = (scales.rpm == 6000 ? 55600 : 55100) + level(d.valid & SPORT_RPM ? d.rpm : 0, scales.rpm, 40);
         at(52) = 55300 + level(d.valid & SPORT_NM ? d.nm : 0, scales.nm, 30);
         at(53) = temperature(d.coolant, d.valid & SPORT_COOLANT, 117);
         at(54) = temperature(d.oil, d.valid & SPORT_OIL, 150);

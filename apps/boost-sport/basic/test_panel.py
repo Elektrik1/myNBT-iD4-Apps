@@ -31,22 +31,24 @@ def check_layout(images):
     assert check_places(tree, models, images) == set(models) - {31, 51, 52, 55, 56}
 
 
-def check_levels(images, base, colors, tilt, gap, rpm=False):
+def check_levels(images, base, colors, tilt, gap, red=None):
     for level in range(len(colors)+1):
         image = images[base+level]
         pitch = (image.width-tilt+gap) / len(colors)
         for i, color in enumerate(colors):
             x = int((i+.5)*pitch + (tilt-gap)/2)
-            off = "3a1216" if rpm and i >= 30 else "1a1f27"
+            off = "3a1216" if red is not None and i >= red else "1a1f27"
             expected = bytes.fromhex(color if i < level else off)
             assert image.getpixel((x, image.height//2)) == (*expected, 255), (base, level, i)
 
 
 def check_tracks(images):
-    check_levels(images, 55100, ["f2f4f7"]*22 + ["81c4ff"]*8 + ["e7222e"]*10, 8, 3, True)
+    check_levels(images, 55100, ["f2f4f7"]*22 + ["81c4ff"]*8 + ["e7222e"]*10, 8, 3, 30)
     check_levels(images, 55300, ["16588e"]*15 + ["2f8ae0"]*15, 6, 3)
-    check_levels(images, 55401, ["f2f4f7"]*22 + ["81c4ff"]*8 + ["e7222e"]*10, 8, 3, True)
+    check_levels(images, 55401, ["f2f4f7"]*22 + ["81c4ff"]*8 + ["e7222e"]*10, 8, 3, 30)
     check_levels(images, 55442, ["16588e"]*15 + ["2f8ae0"]*15, 6, 3)
+    for base in (55600, 55901):
+        check_levels(images, base, ["f2f4f7"]*22 + ["81c4ff"]*14 + ["e7222e"]*4, 8, 3, 36)
     for base, color in zip((55200, 55233, 55266), ("16588e", "81c4ff", "e7222e")):
         check_levels(images, base, [color]*32, 0, 2)
 
@@ -66,7 +68,7 @@ def main():
     archive = PAYLOAD / "BoostSport_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 351 and db.testzip() is None
+        assert len(db.namelist()) == 433 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_tracks(images)

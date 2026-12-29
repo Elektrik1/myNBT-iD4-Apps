@@ -10,6 +10,8 @@ menu entry. Either app can be installed alone or next to the other.
 
 ![Performance Dashboard page in iDrive with simulated readings](../../docs/images/performance-boost.png)
 
+![The same page on a diesel, to 6000 RPM, simulated](../../docs/images/performance-boost-diesel.png)
+
 The preview is the 1024 × 374 page cropped from a QEMU frame with simulated CDS readings. iDrive draws the
 header and toolbar outside this area. The PC build renders Saira Condensed Bold for values and Medium
 for captions and scales under the [SIL Open Font License 1.1](../../platform/sport-page/panel/fonts/OFL.txt).
@@ -31,7 +33,7 @@ With iDrive's split screen on, every style keeps all readings and moves them clo
 
 | Reading | CDS property | DME fallback (N55 only, off) | Display |
 |---|---|---|---|
-| Engine speed | `engine.RPMSpeed` | `4807` | RPM, dial to 8000 |
+| Engine speed | `engine.RPMSpeed` | `4807` | RPM, dial to 8000, on a diesel to 6000 |
 | Road speed | `driving.speedActual` | `4AB1` | km/h |
 | Engine torque | `engine.torque` | None | Signed Nm, dial to 700 |
 | Coolant | `engine.temperature.engine` | `4300` | °C, red from 117 |
@@ -53,6 +55,11 @@ The colored ranges are display references. The red marks use the lower edges of 
 ranges in the N55 training manual (p. 93).
 They are 117 °C for coolant and 150 °C for oil. The thresholds of a particular Stage 2+ calibration are unknown.
 This page is experimental and provides no independent overtemperature alarm.
+
+On a diesel, Apps Manager installs `rpm=6000` instead, and shows the matching preview. A diesel is a car whose chosen
+engine table is a DDE one (`D` and a digit), from **Detect control units** or picked by hand. With another table or
+**Not selected** the file is installed unchanged. On a diesel `rpm=6000` replaces any RPM scale set in the file.
+Basic, M Gauges and M Bars turn red at 5400 on the 6000 scale; Classic has no red zone.
 
 Edit [scales.cfg](scales.cfg) before building. Use two lines, `rpm=8000` and `nm=700`, with a final newline.
 Supported RPM scales are 6000, 7000, 8000 and 9000. Torque scales are 500, 600, 640, 700, 750, 800, 900 and 1000.
