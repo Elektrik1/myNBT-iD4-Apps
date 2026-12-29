@@ -234,14 +234,14 @@ g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include xdrive_ram_files
 run test_operation > operation.log 2>&1 || { cat operation.log; exit 1; }
 tail -1 operation.log
 CONTROL="$ROOT/platform/engine-control"
-for t in test_request_host test_lasting_host; do
+for t in test_request_host test_lasting_host test_active_host; do
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/control-page/$t.cpp" -o "$t"
     run "$t"
 done
 for kind in MHD FLAP; do
     commands=$([ $kind = MHD ] && echo "$ROOT/apps/mhd/commands.cpp" || echo "$CONTROL/test_commands.cpp")
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -DTEST_$kind "$CONTROL/test_operation_host.cpp" \
-        "$CONTROL/operation.cpp" "$commands" "$U/tunnel.cpp" "$U/tunnel_events.cpp" \
+        "$CONTROL/operation.cpp" "$CONTROL/active.cpp" "$commands" "$U/tunnel.cpp" "$U/tunnel_events.cpp" \
         "$U/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_engine_control
     run test_engine_control > operation.log 2>&1 || { cat operation.log; exit 1; }
     tail -1 operation.log
