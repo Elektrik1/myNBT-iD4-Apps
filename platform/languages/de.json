@@ -186,6 +186,8 @@
     "Locked by Apps Manager.": "Vom Apps Manager gesperrt.",
     "No answer: DSC.": "DSC antwortet nicht.",
     "No answer: gearbox.": "Getriebe antwortet nicht.",
+    "Set the parking brake.": "Handbremse anziehen.",
+    "No parking brake signal.": "Kein Handbremssignal.",
     "No answer: transfer case.": "Verteilergetriebe stumm.",
     "Transfer case fallback.": "Verteilergetriebe Notlauf.",
     "Transfer case not ready.": "Verteilergetriebe nicht bereit.",
@@ -426,9 +428,31 @@
     "Highest": "Max.",
     "Needs an automatic gearbox.": "Nur mit Automatik.",
     "Try again.": "Erneut versuchen.",
-    "Reading the car...": "Auto wird gelesen..."
+    "Reading the car...": "Auto wird gelesen...",
+    "target": "Soll",
+    "RAIL bar": "RAIL bar",
+    "RAIL psi": "RAIL psi",
+    "RAIL kpsi": "RAIL kpsi",
+    "OIL PRESSURE bar": "ÖLDRUCK bar",
+    "OIL PRESSURE psi": "ÖLDRUCK psi",
+    "SOOT g": "RUSS g",
+    "FLAP": "KLAPPE",
+    "FLAP OPEN": "KLAPPE AUF",
+    "FLAP CLOSED": "KLAPPE ZU",
+    "FORCED OPEN": "DAUER AUF",
+    "FORCED SHUT": "DAUER ZU",
+    "→ AUTO": "→ AUTO",
+    "→ OPEN": "→ AUF",
+    "→ CLOSED": "→ ZU",
+    "FAILED": "FEHLER",
+    "NOT SET UP": "NICHT AKTIV",
+    "→ MAX": "→ MAX",
+    "STOP CAR": "ANHALTEN"
   },
   "apps": {
+    "my-dash": {
+      "Range": "Reichw."
+    },
     "boost-sport": {
       "Coolant": "Wasser"
     },

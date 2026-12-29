@@ -186,6 +186,8 @@
     "Locked by Apps Manager.": "Bloqueado: Apps Manager.",
     "No answer: DSC.": "DSC no responde.",
     "No answer: gearbox.": "Caja no responde.",
+    "Set the parking brake.": "Ponga el freno de mano.",
+    "No parking brake signal.": "Sin señal del freno de mano.",
     "No answer: transfer case.": "Transfer no responde.",
     "Transfer case fallback.": "Transfer en emergencia.",
     "Transfer case not ready.": "Transfer no listo.",
@@ -426,9 +428,32 @@
     "Highest": "Máx.",
     "Needs an automatic gearbox.": "Solo con automático.",
     "Try again.": "Inténtelo de nuevo.",
-    "Reading the car...": "Leyendo el coche..."
+    "Reading the car...": "Leyendo el coche...",
+    "target": "obj.",
+    "RAIL bar": "RAÍL bar",
+    "RAIL psi": "RAÍL psi",
+    "RAIL kpsi": "RAÍL kpsi",
+    "OIL PRESSURE bar": "PRES. ACEITE bar",
+    "OIL PRESSURE psi": "PRES. ACEITE psi",
+    "SOOT g": "HOLLÍN g",
+    "FLAP": "VÁLVULA",
+    "FLAP OPEN": "ABIERTA",
+    "FLAP CLOSED": "CERRADA",
+    "FORCED OPEN": "FIJA ABIERTA",
+    "FORCED SHUT": "FIJA CERRADA",
+    "→ AUTO": "→ AUTO",
+    "→ OPEN": "→ ABRIR",
+    "→ CLOSED": "→ CERRAR",
+    "FAILED": "FALLO",
+    "NOT SET UP": "SIN CONFIG.",
+    "→ MAX": "→ MAX",
+    "STOP CAR": "PARE"
   },
   "apps": {
+    "my-dash": {
+      "Engine off": "Parado",
+      "Range": "Auton."
+    },
     "boost-sport": {
       "Speed": "Veloc."
     },
