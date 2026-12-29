@@ -54,13 +54,19 @@ class Page(SportPanel):
             for i, x in enumerate(xs)))
 
 
+    # a last digit that ends at `right` and the image with those before it
+    def led(self, name, base, lead, size, right, y, dot):
+        p, top = pitch(size), y - size + 4
+        self.put(name, (base + 10, right - p, top), (lead + 30, right - 3 * p - dot, top))
+
+
 def place(g):
     p18, pt = pitch(18), pitch(44) + 9
     g.put("M_BACKDROP", (g.BACKDROP, 0, 0))
-    g.right("M_BOOST", g.WHITE70, 70, 134, 84, g.WHITE70_DOT, 14)
+    g.led("M_BOOST", g.WHITE70, g.LEAD70, 70, 134, 84, 14)
     g.put("M_BOOST_BAR", (g.BOOST_BAR, 270, 56))
     g.put("M_BOOST_MARK", (g.BOOST_MARK, 268, 51))
-    g.right("M_BOOST_TARGET", g.GRAY22, 22, 1006, 32, g.GRAY22_DOT, 5)
+    g.led("M_BOOST_TARGET", g.GRAY22, g.LEAD22, 22, 1006, 32, 5)
     g.right("M_LAMBDA", g.WHITE32, 32, 666, 146, g.WHITE32_DOT, 7)
     g.put("M_PRESSURE", (g.PRESSURE_TENTHS + 100, 694 + 310 - 64, 118))
     for name, base_x in (("M_RAIL", 18), ("M_LAMBDA", 356), ("M_PRESSURE", 694)):
@@ -89,6 +95,8 @@ def place(g):
     g.put("M_VOLTS", (g.VOLTS + VOLTS_HIGH - VOLTS_LOW + 1, 912, y))
     g.put("M_DRIVE", (g.DRIVE, 270, 4))
     g.put("M_FLAP", (g.FLAP, 420, 4))
+    g.put("M_MAPS", (g.MAPS, 608, 4))
+    g.put("M_COOLING", (g.COOLING, 762, 4))
     g.put("M_WATER_TARGET", (g.WATER_TARGET + WATER_HIGH - WATER_LOW + 1, 356, 228))
     g.put("M_PEAK", (g.PEAK, 270, 56))
 
@@ -103,8 +111,8 @@ def place_split(g):
         first = getattr(g, name)
         g.move(range(first, first + count), dx, dy)
 
-    shift("M_BOOST", 3, 0)
-    shift("M_BOOST_TARGET", 3, 672 - 1006)
+    shift("M_BOOST", 2, 0)
+    shift("M_BOOST_TARGET", 2, 672 - 1006)
     shift("M_RAIL", 3, 0)
     shift("M_RAIL_BAR", 2, 0)
     shift("M_RAIL_TARGET", 3, 0)
@@ -120,6 +128,9 @@ def place_split(g):
     shift("M_RANGE", 3, 672 - FUEL_END)
     shift("M_DRIVE", 1, 0)
     shift("M_FLAP", 1, 0)
+    # under the oil pressure, beside the mixture
+    shift("M_MAPS", 1, 356 - 608, 188)
+    shift("M_COOLING", 1, 516 - 762, 188)
     shift("M_TANK", 1, 0)
 
 

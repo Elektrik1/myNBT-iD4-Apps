@@ -443,7 +443,9 @@
     "→ OPEN": "→ AÇ",
     "→ CLOSED": "→ KAPAT",
     "FAILED": "HATA",
-    "NOT SET UP": "AYARSIZ"
+    "NOT SET UP": "AYARSIZ",
+    "→ MAX": "→ MAX",
+    "STOP CAR": "DURUN"
   },
   "apps": {
     "g-force": {

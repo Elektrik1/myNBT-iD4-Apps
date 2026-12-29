@@ -444,7 +444,9 @@
     "→ OPEN": "→ 打开",
     "→ CLOSED": "→ 关闭",
     "FAILED": "失败",
-    "NOT SET UP": "未设置"
+    "NOT SET UP": "未设置",
+    "→ MAX": "→ 最大",
+    "STOP CAR": "请停车"
   },
   "apps": {
     "g-force": {

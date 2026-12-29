@@ -458,7 +458,9 @@
     "→ OPEN": "→ ВІДКРИТИ",
     "→ CLOSED": "→ ЗАКРИТИ",
     "FAILED": "ПОМИЛКА",
-    "NOT SET UP": "НЕ НАЛАШТ."
+    "NOT SET UP": "НЕ НАЛАШТ.",
+    "→ MAX": "→ MAX",
+    "STOP CAR": "ЗУПИНІТЬСЯ"
   },
   "apps": {
     "my-dash": {

@@ -8,11 +8,11 @@
 
 namespace dash {
 struct Choices {
-    bool flap, drive;  // MHD+ for the exhaust flap, xDelete Live for the drive
-    bool manual;       // a manual gearbox, which reports no temperature
-    bool diesel;       // the chosen engine table is a diesel's
-    explicit Choices(bool f = false, bool d = false, bool m = false, bool dsl = false)
-        : flap(f), drive(d), manual(m), diesel(dsl) {}
+    bool mhd, drive;  // MHD+ for the map, the exhaust flap and the cooling, xDelete Live for the drive
+    bool manual;      // a manual gearbox, which reports no temperature
+    bool diesel;      // the chosen engine table is a diesel's
+    explicit Choices(bool e = false, bool d = false, bool m = false, bool dsl = false)
+        : mhd(e), drive(d), manual(m), diesel(dsl) {}
 };
 
 // the file the Manager writes next to the channels, one line of JSON; a missing or odd one turns all off

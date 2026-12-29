@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- one page of engine, temperature and fuel values, with buttons for the exhaust flap and the AWD mode -->
+<!-- one page of engine, temperature and fuel values, with buttons for the engine map, exhaust flap, cooling and AWD mode -->
 
 # My BMW
 
@@ -19,8 +19,7 @@ other petrol engines and all diesels are untested.
 | Boost bar | 0 to 1 bar | 0 to 2.5 bar |
 | Rail bar | 0 to 200 bar | 0 to 2500 bar |
 | Lambda bar | 0.7 to 1.3 | 1 to 5 |
-| Exhaust flap button | only if **MHD+ is flashed** is chosen | never |
-| MultiMap button | a placeholder | never |
+| Map, exhaust flap and cooling buttons | only if **MHD+ is flashed** is chosen | never |
 | Battery voltage | with `MEVD172Y` only | DID `4201`, scale checked against `D72N47A0` only |
 | Lambda target, coolant target | shown (coolant target with `MEVD172Y` only) | the tables have none |
 
@@ -33,17 +32,21 @@ other petrol engines and all diesels are untested.
 > | --- | --- | --- |
 > | Exhaust flap | **MHD+** in the engine control unit | open, closed, automatic |
 > | AWD mode | **xDelete Live** in the transfer case | 4WD, Sport, 2WD |
-> | MultiMap | **TBD**: a placeholder that sends nothing | |
+> | Map | **MHD+** in the engine control unit | 1, 2, 3, 4; only while the car stands still |
+> | Cooling | **MHD+** in the engine control unit | maximum, normal; maximum only with the engine running |
 
 > [!WARNING]
 > The AWD button also works while driving, as xDelete Live does. In 2WD only the rear wheels are driven and stability
-> control may be reduced. Try both buttons with the car parked first.
+> control may be reduced. Try every button with the car parked first.
+>
+> A map for better fuel than you have in the tank can damage the engine. Know what is in each of your four maps before
+> you press the map button. Maximum cooling is loud and loads the battery: set it back to normal afterwards.
 
 ## Installing
 
 1. Connect in the Apps Manager and let it detect the control units.
 2. Under the control unit tables, choose **MHD+ is flashed** and **xDelete Live is flashed** if your car has
-   them. Both are off by default. A button that is off is left out of the page, its symbol too.
+   them. MHD+ stands for three buttons: map, flap and cooling. Both are off by default. A button that is off is left out of the page, its symbol too.
 3. **Detect control units** finds a manual gearbox by itself and sets the gearbox table to **Manual gearbox**
    (also choosable by hand). Charge air then takes the place of the gearbox temperature, with a bar of 0 to 90 °C,
    red from 65 °C, and three coloured lines take the place charge air leaves.
@@ -54,7 +57,7 @@ Units** on the NBT. In imperial units a diesel's rail pressure is in thousands o
 
 To change a choice later, install the app again with the other one.
 
-Before you uninstall the app, set the flap to automatic and the drive to 4WD. MHD+ shows that a flap setting stays
+Before you uninstall the app, set the flap to automatic, the cooling to normal and the drive to 4WD. MHD+ shows that a flap setting stays
 active after the engine was restarted, and without the page only MHD+ and xDelete Live can change them back.
 
 ## Buttons
@@ -66,13 +69,22 @@ icons above the boost bar show the setting on its way with an arrow and then the
   as done once the transfer case reports the new mode.
 - **Flap:** the engine control unit reports open or closed but not who set it. **FORCED** means that the unit took the
   command of this page. A flap set with MHD+ itself shows as plain open or closed.
+- **Map:** the lit number is the last map that the engine control unit accepted from this page. Nothing reads the active
+  map, so no number is lit at first, and a change made in the MHD app or with the steering wheel buttons is not seen.
+  The first press then picks map 1. A car that starts to roll takes the change back and shows **STOP CAR**.
+- **Cooling:** the fan is lit with **MAX** once the engine control unit accepted it. How fast the fan and the pump run
+  is not read.
 - **FAILED** and **ENGINE OFF** stay for six seconds. The reason is in the app's log.
 
 The program `nbt_switch` sends one command and does not repeat it. The values pause for a few seconds meanwhile.
+The flap requests were recorded from MHD on an N55. Those for the map and the cooling are the ones of the
+[MHD app](../mhd/README.md) and were not confirmed on a car yet.
 
 | Command | Control unit | Request |
 | --- | --- | --- |
+| Map 1 to 4 | engine, `12` | `2F 01 00` to `2F 01 03` |
 | Flap automatic, open, closed | engine, `12` | `2F 02 00`, `2F 02 01`, `2F 02 02` |
+| Cooling normal, maximum | engine, `12` | `2F 03 00`, `2F 03 01` |
 | 4WD, 2WD, Sport | transfer case, `19` | `31 01 F0 0A 09 C4`, `C5`, `C6` |
 | Read the mode | transfer case, `19` | `22 40 0B`, byte 10 of 20: 0 4WD, 1 2WD, 2 Sport |
 

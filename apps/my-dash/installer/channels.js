@@ -27,9 +27,9 @@ const dieselVolts = table => [VALUE_ECU, '4201', 2, 0.389105, 1000, 0, 0, ...(li
 const DRIVE = '19 400B 1 1 1 0 0 @10';
 
 const CONTROLS = [
-  { key: 'flap_control', label: 'Exhaust flap button', value: '',
+  { key: 'flap_control', label: 'Map, flap and cooling buttons', value: '',
     options: [{ value: '', label: 'Off' }, { value: 'mhd', label: 'MHD+ is flashed' }],
-    tip: 'The button uses the flap function that MHD+ adds to the engine control unit. Without it, leave this off.' },
+    tip: 'The buttons use what MHD+ adds to the engine control unit. A tune without a function refuses its button.' },
   { key: 'drive_control', label: 'AWD mode button', value: '',
     options: [{ value: '', label: 'Off' }, { value: 'xdelete', label: 'xDelete Live is flashed' }],
     tip: 'The button uses the modes that xDelete Live adds to the transfer case. Without it, leave this off.' },

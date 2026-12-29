@@ -444,7 +444,9 @@
     "→ OPEN": "→ 開",
     "→ CLOSED": "→ 閉",
     "FAILED": "失敗",
-    "NOT SET UP": "未設定"
+    "NOT SET UP": "未設定",
+    "→ MAX": "→ 最大",
+    "STOP CAR": "停車"
   },
   "apps": {
     "my-dash": {

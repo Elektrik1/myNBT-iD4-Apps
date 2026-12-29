@@ -7,6 +7,12 @@ namespace most = nbt::most;
 namespace {
 enum { head_unit = 0x63, busy_wait = 0x78 };
 
+// MHD+ answers all its functions alike: 1 the map, 2 the flap, 3 the cooling
+Question mhd(uint8_t function, uint8_t value) {
+    const Question q = {engine, 3, 3, {0x2F, function, value, 0, 0, 0}};
+    return q;
+}
+
 unsigned be16(const uint8_t* p) { return (unsigned(p[0]) << 8) | p[1]; }
 
 Answer refusal(State state, unsigned code) {
@@ -21,10 +27,9 @@ Question Question::data(Unit unit, unsigned id) {
     return q;
 }
 
-Question Question::setFlap(Flap flap) {
-    const Question q = {engine, 3, 3, {0x2F, 0x02, uint8_t(flap), 0, 0, 0}};
-    return q;
-}
+Question Question::setMap(unsigned map) { return mhd(1, uint8_t(map)); }
+Question Question::setFlap(Flap flap) { return mhd(2, uint8_t(flap)); }
+Question Question::setCooling(Cooling cooling) { return mhd(3, uint8_t(cooling)); }
 
 // only the service byte is compared: the rest of this routine's answer is not known
 Question Question::setDrive(Drive drive) {

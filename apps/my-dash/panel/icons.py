@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# the drive and flap symbols with their words, and the three buttons
+# the symbols of the drive, the flap, the maps and the cooling, and the four buttons
+import math
+
 from PIL import Image, ImageDraw
 
 from draw import GRAY, LIGHT, RED, WHITE, drawn_width, font, word
@@ -57,9 +59,67 @@ def flap_icons():
         yield caption(im.resize((170, 34), Image.Resampling.BOX), 40, text, color)
 
 
-# the buttons under iDrive's flag: the exhaust flap, the drive and the engine map
+# a radiator fan seen from the front: five swept blades in their ring, drawn four times as large
+def fan(size, color):
+    s = size * 4
+    im = Image.new("RGBA", (s, s))
+    d = ImageDraw.Draw(im)
+
+    def at(radius, degrees):
+        a = math.radians(degrees)
+        return s / 2 + radius * s * math.cos(a), s / 2 + radius * s * math.sin(a)
+    # an edge turns by 50 degrees on its way out, and a blade gets wider
+    way = [i / 12 for i in range(13)]
+    for turn in range(0, 360, 72):
+        front = [at(.1 + .29 * w, turn + 50 * w) for w in way]
+        back = [at(.1 + .29 * w, turn + 50 * w + 38 + 6 * w) for w in way]
+        d.polygon(front + back[::-1], fill=color)
+    d.ellipse([s * .37, s * .37, s * .63, s * .63], fill=color)
+    d.ellipse([s * .45, s * .45, s * .55, s * .55], fill=(0, 0, 0, 0))
+    d.ellipse([s * .01, s * .01, s * .99, s * .99], outline=color, width=round(s * .06))
+    return im.resize((size, size), Image.Resampling.BOX)
+
+
+# the four maps in a row: the last one accepted on a light tile, the one on its way in a frame, two faults
+def map_icons():
+    for lit, coming, text in ([(None, None, "")] + [(i, None, "") for i in range(4)] +
+                              [(None, i, "") for i in range(4)] + [(None, None, "FAILED"), (None, None, "STOP CAR")]):
+        im = Image.new("RGBA", (150 * 4, 34 * 4))
+        d = ImageDraw.Draw(im)
+        for i in range(4) if not text else ():
+            place = [(i * 36 + 2) * 4, 3 * 4, (i * 36 + 32) * 4, 31 * 4]
+            if i == lit:
+                d.rounded_rectangle(place, 20, fill=LIGHT)
+            elif i == coming:
+                d.rounded_rectangle(place, 20, outline=WHITE, width=8)
+        im = im.resize((150, 34), Image.Resampling.BOX)
+        d = ImageDraw.Draw(im)
+        for i in range(4) if not text else ():
+            color = "#000000" if i == lit else WHITE if i == coming else GRAY
+            d.text((i * 36 + 17, 25), str(i + 1), color, font=font(22, "Bold"), anchor="ms")
+        yield caption(im, 2, text, RED) if text else im
+
+
+# the fan: normal, maximum, the two on their way, two faults
+def cooling_icons():
+    for text, color in (("", DIM), ("MAX", LIGHT), ("→ AUTO", WHITE), ("→ MAX", WHITE), ("FAILED", RED),
+                        ("ENGINE OFF", RED)):
+        im = Image.new("RGBA", (150, 34))
+        im.alpha_composite(fan(32, LIGHT if text == "MAX" else DIM), (0, 1))
+        yield caption(im, 40, text, color) if text else im
+
+
+# a pile of sheets seen from the side, the top one full: the engine maps
+def sheets(d):
+    for y in (35, 26, 17):
+        d.polygon([(x * 8, (y + v) * 8) for x, v in ((26, -11), (47, 0), (26, 11), (5, 0))],
+                  fill=WHITE if y == 17 else (0, 0, 0, 0))
+        d.line([(x * 8, (y + v) * 8) for x, v in ((5, 0), (26, 11), (47, 0))], fill=WHITE, width=30, joint="curve")
+
+
+# the buttons under iDrive's flag: the exhaust flap, the drive, the engine map and the cooling
 def buttons():
-    for kind in ("flap", "drive", "map"):
+    for kind in ("flap", "drive", "map", "cooling"):
         im = Image.new("RGBA", (52 * 8, 52 * 8))
         d = ImageDraw.Draw(im)
 
@@ -68,13 +128,10 @@ def buttons():
         if kind == "flap":
             d.ellipse([8 * 8, 8 * 8, 44 * 8, 44 * 8], outline=WHITE, width=32)
             d.polygon([(x * 8, y * 8) for x, y in ((15, 33), (18, 36), (37, 19), (34, 16))], fill=WHITE)
-        elif kind == "map":  # a pile of maps over the word that nothing is behind it yet
-            d.text((26 * 8, 51 * 8), "TBD", WHITE, font=font(17 * 8, "Bold"), anchor="ms")
-            for y in (22, 16, 10):
-                d.polygon([(x * 8, (y + v) * 8) for x, v in ((26, -8), (45, 2), (26, 12), (7, 2))],
-                          fill=WHITE if y == 10 else (0, 0, 0, 0))
-                fold = [(x * 8, (y + v) * 8) for x, v in ((7, 2), (26, 12), (45, 2))]
-                d.line(fold, fill=WHITE, width=28, joint="curve")
+        elif kind == "map":
+            sheets(d)
+        elif kind == "cooling":
+            im.paste(fan(52 * 8 - 48, WHITE), (24, 24))
         else:  # seen from above, the front axle on top
             for y in (7, 32):
                 box(9, y, 16, y + 13)

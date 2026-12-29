@@ -9,7 +9,7 @@ static void warmIdle() {
     feedTank(page, 38, 394, 80, 212, 5000);
     burn(page, 361, 1);
     show(page, idleData(), 5050, "idle");
-    assert(number(M_BOOST, WHITE70, WHITE70_DOT) == 0 && railNumber(M_RAIL, WHITE32, LEAD32) == 90);
+    assert(boostNumber(M_BOOST, WHITE70, LEAD70) == 0 && railNumber(M_RAIL, WHITE32, LEAD32) == 90);
     assert(railNumber(M_RAIL_TARGET, GRAY18, LEAD18) == 90 && number(M_LAMBDA, WHITE32, WHITE32_DOT) == 99);
     assert(at(M_LAMBDA_TARGET) == LAMBDA_TARGETS + 40);
     assert(number(M_OIL, WHITE44) == 81 && number(M_COOLANT, WHITE44) == 95 && number(M_GEARBOX, BLUE44) == 71);
@@ -39,7 +39,7 @@ static void fullLoad() {
     burn(page, 13900, 4000);
     feedTank(page, 6, 1045, 100, -65, 9000);
     show(page, data, 9000, "load");
-    assert(number(M_BOOST, WHITE70, WHITE70_DOT) == 69 && number(M_BOOST_TARGET, GRAY22, GRAY22_DOT) == 72);
+    assert(boostNumber(M_BOOST, WHITE70, LEAD70) == 69 && boostNumber(M_BOOST_TARGET, GRAY22, LEAD22) == 72);
     assert(at(M_BOOST_BAR) == BOOST_BAR + 28 && at(M_BOOST_MARK) == unsigned(BOOST_MARK + 73));
     assert(railNumber(M_RAIL, WHITE32, LEAD32) == 198 && number(M_LAMBDA, WHITE32, WHITE32_DOT) == 86);
     assert(number(M_OIL, RED44) == 153 && number(M_GEARBOX, WHITE44) == 102 && at(M_FLAP) == FLAP + 1);
@@ -65,7 +65,7 @@ static void cold() {
     page.didReply(gearbox, 38, 9100);
     show(page, data, 9100);
     // vacuum shows as zero, a fuel cut fills the lambda bar
-    assert(number(M_BOOST, WHITE70, WHITE70_DOT) == 0 && at(M_LAMBDA_BAR) == SLIM_BAR + 24);
+    assert(boostNumber(M_BOOST, WHITE70, LEAD70) == 0 && at(M_LAMBDA_BAR) == SLIM_BAR + 24);
     assert(number(M_OIL, BLUE44) == -12 && number(M_COOLANT, BLUE44) == -12 && number(M_GEARBOX, BLUE44) == -10);
 }
 

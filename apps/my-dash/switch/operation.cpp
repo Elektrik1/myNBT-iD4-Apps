@@ -9,7 +9,7 @@ using page_runtime::now_ms;
 volatile int cancelled;
 
 namespace {
-enum { drive_id = 0x400B, rpm_pid = 0x0C, no_rpm = 0xFFFF };
+enum { drive_id = 0x400B, rpm_pid = 0x0C, speed_pid = 0x0D, no_speed = 0xFF, no_rpm = 0xFFFF };
 
 // only the sending thread reads it, set before the first question
 uint64_t write_until_ms;
@@ -65,12 +65,33 @@ std::string Operation::setFlap(Flap flap) {
     return fault.empty() ? "done" : fault;
 }
 
-std::string Operation::setDrive(Drive wanted) {
+// another map can change the torque at once, so the car has to stand; the speed is read last
+std::string Operation::setMap(unsigned map) {
+    const Answer speed = ask(Question::live(speed_pid), Tunnel::answer_ms);
+    if (!speed.ok(3) || speed.byte(2) == no_speed) return "no-answer";
+    if (speed.byte(2)) return "moving";
+    const std::string fault = command(Question::setMap(map));
+    return fault.empty() ? "done" : fault;
+}
+
+// full fan and pump load the battery, so the engine has to run for it
+std::string Operation::setCooling(Cooling cooling) {
+    std::string fault = cooling == cooling_most ? engineRuns() : "";
+    if (fault.empty()) fault = command(Question::setCooling(cooling));
+    return fault.empty() ? "done" : fault;
+}
+
+std::string Operation::engineRuns() {
     const Answer rpm = ask(Question::live(rpm_pid), Tunnel::answer_ms);
     if (!rpm.ok(4)) return "no-answer";
     // quarters of a revolution
     const unsigned raw = rpm.byte(2) << 8 | rpm.byte(3);
-    if (raw < idle_from_rpm * 4 || raw == no_rpm) return "engine-off";
+    return raw < idle_from_rpm * 4 || raw == no_rpm ? "engine-off" : "";
+}
+
+std::string Operation::setDrive(Drive wanted) {
+    const std::string stopped = engineRuns();
+    if (!stopped.empty()) return stopped;
     const Drive before = drive();
     if (before == unknown_drive) return "mode-unknown";
     if (before == wanted) return "done";

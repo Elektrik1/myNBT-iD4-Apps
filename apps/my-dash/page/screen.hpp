@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// My BMW: boost, fuel pressure, mixture, oil pressure, temperatures, fuel and battery, with two buttons
+// My BMW: boost, fuel pressure, mixture, oil pressure, temperatures, fuel and battery, with four buttons
 #ifndef APPS_MY_DASH_PAGE_SCREEN_HPP
 #define APPS_MY_DASH_PAGE_SCREEN_HPP
 #include "apps/my-dash/choices.hpp"
@@ -11,7 +11,7 @@
 namespace sport_page {
 class Dash : public StyledScreen<dash::Models> {
 public:
-    enum { flap_press, drive_press, map_press, all_presses };
+    enum { flap_press, drive_press, map_press, cooling_press, all_presses };
 
     Dash() : units_() { enter(); }
     // from OPTION > Settings > Units, or as iDrive has them
@@ -20,20 +20,22 @@ public:
     unsigned firstPress() const { return 22; }
     unsigned presses() const { return all_presses; }
     void press(unsigned i, uint64_t now) {
-        // MultiMap switching has no command yet
-        if (i == flap_press && choices_.diesel) return;
-        if (i == map_press) note("map button: to be done, nothing sent");
-        else if (i == flap_press ? !choices_.flap : !choices_.drive) buttons_.refuse(i, now);
+        if (i != drive_press && choices_.diesel) return;
+        if (i == drive_press ? !choices_.drive : !choices_.mhd) buttons_.refuse(i, now);
         else buttons_.press(i, now, engine_.drive(state_.r[dash::drive]), engine_.running() != 0);
     }
     const char* const* task(uint64_t now) { return buttons_.task(now); }
     void taskStarts(uint64_t now) { buttons_.starts(now); }
+    void moves(uint64_t now) { buttons_.moves(now); }
+    bool cancelTask() const { return buttons_.stop(); }
     void taskEnded(uint64_t now, bool ran) {
         char outcome[40], line[80];
         const unsigned i = buttons_.ended(now, ran, outcome, sizeof outcome);
-        if (i == dash::Buttons::both) return;
-        snprintf(line, sizeof line, "%s %d: %s", i ? "drive" : "flap", buttons_.value(), outcome);
+        if (i == dash::Buttons::all) return;
+        static const char* const names[] = {"flap", "drive", "map", "cooling"};
+        snprintf(line, sizeof line, "%s %d: %s", names[i], buttons_.value(), outcome);
         note(line);
+        if (i > drive_press) return;
         const unsigned channel = i ? dash::drive : dash::flap;
         dash::Reading& r = state_.r[channel];
         // nbt_switch has read the new drive itself; either is asked again as soon as the reader is back
@@ -41,7 +43,7 @@ public:
         r.value = buttons_.value();
         r.asked = now - dash::Diagnostics::every(channel);
     }
-    void taskInterrupted() { buttons_.lost(); }
+    void taskInterrupted() { buttons_.interrupted(); }
 
     const Feed* feed(unsigned i) const {
         static const Feed feeds[] = {{"engine.consumption", 1000, 1100, true}, {"sensors.fuel", 1000, 2000, true},
@@ -97,11 +99,13 @@ public:
     }
     void select(const SportData& data, unsigned* ids) {
         engine_.follow(data, now_);
-        // whether the engine unit keeps a forced flap over a long stop is not known
+        // whether the engine unit keeps its settings over a long stop is not known
         if (engine_.longOff(now_)) buttons_.lost();
         dash::State s = state_;
         s.drive_icon = dash::driveIcon(buttons_, engine_.drive(s.r[dash::drive]), now_);
         s.flap_icon = dash::flapIcon(buttons_, s.r[dash::flap], now_);
+        s.map_icon = dash::mapIcon(buttons_, now_);
+        s.cooling_icon = dash::coolingIcon(buttons_, now_);
         s.has_water = data.valid & SPORT_COOLANT;
         s.water = data.coolant;
         // the engine's own oil sensor first; iDrive's value once that has not answered for 5 s
@@ -125,7 +129,7 @@ private:
         s.u = units_;
         s.manual = choices_.manual;
         s.diesel = choices_.diesel;
-        s.has_flap = choices_.flap;
+        s.has_mhd = choices_.mhd && !choices_.diesel;
         s.has_drive = choices_.drive;
         dash::Models m;
         dash::draw(s, m);

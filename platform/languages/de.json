@@ -443,7 +443,9 @@
     "→ OPEN": "→ AUF",
     "→ CLOSED": "→ ZU",
     "FAILED": "FEHLER",
-    "NOT SET UP": "NICHT AKTIV"
+    "NOT SET UP": "NICHT AKTIV",
+    "→ MAX": "→ MAX",
+    "STOP CAR": "ANHALTEN"
   },
   "apps": {
     "my-dash": {

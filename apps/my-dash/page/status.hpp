@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// what the engine does and what the two icons say about the drive and the flap
+// what the engine does and what the icons say about the drive, the flap, the map and the cooling
 #ifndef APPS_MY_DASH_PAGE_STATUS_HPP
 #define APPS_MY_DASH_PAGE_STATUS_HPP
 #include "apps/my-dash/page/buttons.hpp"
@@ -45,8 +45,24 @@ inline unsigned flapIcon(const Buttons& buttons, const Reading& r, uint64_t now)
     const Buttons::Fault fault = buttons.fault(Buttons::flap_button, now);
     if (next >= 0) return 5 + next;
     if (fault) return fault == Buttons::not_set_up ? 9 : 8;
-    if (buttons.forced() > 0) return 2 + buttons.forced();
+    const int told = buttons.told(Buttons::flap_button);
+    if (told > 0) return 2 + told;
     return shut == 0 ? 1 : shut == 1 ? 2 : 0;
+}
+
+// none known, map 1 to 4 lit, the four on their way, failed, the car rolls
+inline unsigned mapIcon(const Buttons& buttons, uint64_t now) {
+    const int next = buttons.coming(Buttons::map_button);
+    const Buttons::Fault fault = buttons.fault(Buttons::map_button, now);
+    return next >= 0 ? 5 + next : fault ? (fault == Buttons::moving ? 10 : 9) : 1 + buttons.told(Buttons::map_button);
+}
+
+// normal or unknown, maximum, the two on their way, failed, engine off
+inline unsigned coolingIcon(const Buttons& buttons, uint64_t now) {
+    const int next = buttons.coming(Buttons::cooling_button);
+    const Buttons::Fault fault = buttons.fault(Buttons::cooling_button, now);
+    if (next >= 0) return 2 + next;
+    return fault ? (fault == Buttons::engine_off ? 5 : 4) : buttons.told(Buttons::cooling_button) == 1;
 }
 }
 #endif

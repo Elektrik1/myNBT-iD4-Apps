@@ -5,8 +5,8 @@ const paths = require('./paths');
 
 const page = ['<pluginApps>', 'text="My BMW"', '</pluginApps>'];
 const styles = {
-  basic: { marks: ['<imageIdModel id="31" imageId="55000"', '<imageIdModel id="90" imageId="56476"'],
-    ranges: [[55000, 56809]] },
+  basic: { marks: ['<imageIdModel id="31" imageId="55000"', '<imageIdModel id="90" imageId="56550"'],
+    ranges: [[55000, 56883]] },
 };
 const validateIdentity = sportIdentity(paths, { label: 'a My BMW', etch: '234', page, menu: 'My BMW', styles });
 

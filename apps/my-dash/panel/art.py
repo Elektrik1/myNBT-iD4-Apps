@@ -31,6 +31,18 @@ def numerals(size, color, dot=0):
         yield im
 
 
+# the two digits before a last one in one image: 0.0 to 2.9, blank, 1 to 9 as tens
+def leads(size, color, dot):
+    p, plain, dotted = pitch(size), list(numerals(size, color)), list(numerals(size, color, dot))
+    for v in range(40):
+        im = Image.new("RGBA", (2 * p + dot, size + 2))
+        if v < 30:
+            im.paste(dotted[v // 10], (0, 0))
+        if v != 30:
+            im.paste(plain[v % 10], (p + dot, 0))
+        yield im
+
+
 # slanted segments like those of the other pages
 def bars(w, h, n, colors, dims=None):
     tilt = round(h / 4) + 1

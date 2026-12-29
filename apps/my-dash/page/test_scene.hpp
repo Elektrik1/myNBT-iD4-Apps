@@ -39,6 +39,11 @@ inline int number(unsigned model, unsigned base, unsigned dotted = 0) {
     return negative ? -n : n;
 }
 
+// boost with two decimals: the last digit and the image with the two before it
+inline int boostNumber(unsigned model, unsigned base, unsigned lead) {
+    return 10 * int(at(model + 1) - lead) + int(at(model) - base);
+}
+
 // the rail's two cells and the one with its thousands and hundreds
 inline int railNumber(unsigned model, unsigned base, unsigned lead) {
     const int tens = at(model + 1) - base;

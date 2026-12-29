@@ -27,6 +27,13 @@ struct Models : sport_page::ImageSet<FIRST_MODEL, LAST_MODEL> {
         }
     }
 
+    // two decimals up to 2.99 with the first two digits in one cell, or a whole number up to 99
+    void pressed(unsigned model, unsigned base, unsigned lead, int value, bool dot, bool valid) {
+        value = clamp(value, 0, dot ? 299 : 99);
+        at(model) = base + (valid ? value % 10 : 10);
+        at(model+1) = lead + (valid ? value / 10 + (dot ? 0 : 30) : 30);
+    }
+
     // degrees with their unit in one image
     void degrees(unsigned model, int celsius, bool valid, bool f) {
         const int low = f ? F_LOW : CABIN_LOW, high = f ? F_HIGH : CABIN_HIGH;

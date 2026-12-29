@@ -241,7 +241,7 @@ run test_manual_switch > operation.log 2>&1 || { cat operation.log; exit 1; }
 tail -1 operation.log
 DASH="$ROOT/apps/my-dash"
 sed 's|/fs/ram3/||' "$DASH/ram_files.h" > my_dash_ram_files.h
-for t in test_panel_host test_schedule_host test_buttons_host; do
+for t in test_panel_host test_schedule_host test_buttons_host test_mhd_host; do
     g++ -std=c++11 $F -pthread $DIDS -include my_dash_ram_files.h "$DASH/page/$t.cpp" "$DASH/reader/files.cpp" -o "$t"
     run "$t"
 done

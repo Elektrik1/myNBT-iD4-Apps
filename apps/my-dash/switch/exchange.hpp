@@ -10,6 +10,7 @@
 namespace dash {
 enum Unit { engine = 0x12, transfer_case = 0x19 };
 enum Flap { flap_automatic, flap_open, flap_closed };
+enum Cooling { cooling_normal, cooling_most };
 enum Drive { four_wheels, two_wheels, sport_mode, unknown_drive };
 enum { tunnel_block = 6, tunnel_instance = 0xF0, tunnel_function = 0x050, answer_operation = 0xC };
 
@@ -18,8 +19,10 @@ struct Question {
     uint8_t uds[6];
 
     static Question data(Unit unit, unsigned id);
-    // MHD+ and xDelete Live put these two functions into the control units
+    // MHD+ and xDelete Live put these functions into the control units
+    static Question setMap(unsigned map);
     static Question setFlap(Flap flap);
+    static Question setCooling(Cooling cooling);
     static Question setDrive(Drive drive);
     static Question live(uint8_t pid);
     bool writes() const { return uds[0] == 0x2F || uds[0] == 0x31; }

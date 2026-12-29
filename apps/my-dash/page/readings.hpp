@@ -27,10 +27,10 @@ struct State {
     bool manual;  // charge air stands in for the gearbox oil, and the cabin for charge air
     bool diesel;  // other scales, soot for the oil pressure
     units::Choice u;  // metric while zero
-    bool has_flap, has_drive;  // the buttons chosen at the install; without one its symbol is blank
+    bool has_mhd, has_drive;  // the buttons chosen at the install; without one its symbol is blank
     int consumption10;
     bool moving;
-    unsigned drive_icon, flap_icon;
+    unsigned drive_icon, flap_icon, map_icon, cooling_icon;
 };
 
 struct Limits {

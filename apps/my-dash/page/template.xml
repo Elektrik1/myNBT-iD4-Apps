@@ -9,6 +9,7 @@
       <raAction id="22"/>
       <raAction id="23"/>
       <raAction id="24"/>
+      <raAction id="25"/>
     </actions>
     <models>
       <textIdModel id="3" textId="1" preinst="false"/>
@@ -31,6 +32,7 @@
           <button action="22" id="102" imageModel="28"/>
           <button action="23" id="103" imageModel="29"/>
           <button action="24" id="104" imageModel="27"/>
+          <button action="25" id="105" imageModel="26"/>
         </toolbarComponents>
       </toolbarHmiState>
     </hmiStates>

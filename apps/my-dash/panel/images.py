@@ -6,9 +6,9 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw
 
 from art import COLD, WATER_HIGH, WATER_LOW, bars, markers, numerals, picture, pitch, segments, value_and_unit
-from art import air_bar, warmth, water_targets
+from art import air_bar, leads, warmth, water_targets
 from draw import GRAY, LIGHT, RED, WHITE, drawn_width, font, label
-from icons import buttons, drive_icons, flap_icons
+from icons import buttons, cooling_icons, drive_icons, flap_icons, map_icons
 import wording
 
 OIL_HOT, COOLANT_HOT, GEARBOX_HOT, AIR_HOT = 151, 118, 121, 65  # the Temperatures app's limits
@@ -74,9 +74,9 @@ def pack(g):
     g.pack("BACKDROP", [words(False)])
     g.pack("SPLIT", [words(True)])
     g.pack("WHITE70", numerals(70, WHITE))
-    g.pack("WHITE70_DOT", numerals(70, WHITE, 14))
+    g.pack("LEAD70", leads(70, WHITE, 14))
     g.pack("GRAY22", numerals(22, GRAY))
-    g.pack("GRAY22_DOT", numerals(22, GRAY, 5))
+    g.pack("LEAD22", leads(22, GRAY, 5))
     g.pack("WHITE32", numerals(32, WHITE))
     g.pack("WHITE32_DOT", numerals(32, WHITE, 7))
     g.pack("GRAY18", numerals(18, GRAY))
@@ -124,9 +124,10 @@ def pack(g):
     g.pack("DRIVE", drive_icons())
     g.pack("FLAP", flap_icons())
     g.pack("BUTTONS", buttons())
-    for model in (28, 29, 27):
-        ET.SubElement(g.tree.find(".//models"), "imageIdModel", id=str(model),
-                      imageId=str(g.BUTTONS + (model - 28) % 3))
+    for i, model in enumerate((28, 29, 27, 26)):
+        ET.SubElement(g.tree.find(".//models"), "imageIdModel", id=str(model), imageId=str(g.BUTTONS + i))
+    g.pack("MAPS", map_icons())
+    g.pack("COOLING", cooling_icons())
     g.pack("PEAK", segments(736, 20, 40))
     g.pack("WATER_TARGET", water_targets())
     g.pack("BACKDROP_MANUAL", [words(False, True)])

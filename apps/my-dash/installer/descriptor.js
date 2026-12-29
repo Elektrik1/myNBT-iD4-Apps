@@ -10,13 +10,13 @@ const channels = require('./channels');
 const app = sportDescriptor(paths, loadPayload, validatePayload, channels);
 const DESCRIPTION = 'MyDash.xml';
 // the actions of the toolbar buttons in page/template.xml
-const BUTTONS = { flap: 22, drive: 23, map: 24 };
+const BUTTONS = { flap: 22, drive: 23, map: 24, cooling: 25 };
 
 // the page's files without the buttons the install has no use for
 function tailor(files, tables) {
   const chosen = tables ? JSON.parse(tables) : {};
-  const unused = [!chosen.flap_control && BUTTONS.flap, !chosen.drive_control && BUTTONS.drive,
-    chosen.engine === 'diesel' && BUTTONS.map].filter(Boolean);
+  const { drive, ...mhd } = BUTTONS;
+  const unused = [...(chosen.flap_control ? [] : Object.values(mhd)), ...(chosen.drive_control ? [] : [drive])];
   const xml = unused.reduce((text, action) => text.replace(new RegExp('<button action="' + action + '"[^>]*/>'), ''),
     files[DESCRIPTION].toString('latin1'));
   return { ...files, [DESCRIPTION]: Buffer.from(xml, 'latin1') };

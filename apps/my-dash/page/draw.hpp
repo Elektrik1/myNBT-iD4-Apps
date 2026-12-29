@@ -11,10 +11,10 @@ inline void drawBoost(const State& s, Models& m) {
     const double bar = now ? (r[boost].value - r[ambient].value) / 1000 : 0;
     const double goal = aim ? (r[target].value - r[ambient].value) / 1000 : 0;
     // whole psi, or bar with two decimals
-    const unsigned dot = s.u.psi ? 0 : 2;
+    const bool dot = !s.u.psi;
     const double by = s.u.psi ? psi(1) : 100;
-    m.digits(M_BOOST, WHITE70, WHITE70_DOT, 3, dot, clamp(whole(bar * by), 0, 999), now);
-    m.digits(M_BOOST_TARGET, GRAY22, GRAY22_DOT, 3, dot, clamp(whole(goal * by), 0, 999), aim);
+    m.pressed(M_BOOST, WHITE70, LEAD70, whole(bar * by), dot, now);
+    m.pressed(M_BOOST_TARGET, GRAY22, LEAD22, whole(goal * by), dot, aim);
     const double full = s.diesel ? 2.5 : 1;  // bar over the air pressure at the end of the bar
     m.bar(M_BOOST_BAR, BOOST_BAR, 40, bar / full, now);
     m.bar(M_BOOST_BAR_SPLIT, BOOST_BAR_SPLIT, 20, bar / full, now);
@@ -118,7 +118,9 @@ inline void draw(const State& s, Models& m) {
     const int tenths = r[volts].fresh() ? clamp(whole(r[volts].value * 10), VOLTS_LOW, VOLTS_HIGH) : VOLTS_HIGH + 1;
     m.at(M_VOLTS) = VOLTS + tenths - VOLTS_LOW;
     m.at(M_DRIVE) = s.has_drive ? DRIVE + s.drive_icon : unsigned(NO_DRIVE);
-    m.at(M_FLAP) = s.has_flap && !s.diesel ? FLAP + s.flap_icon : unsigned(NO_FLAP);
+    m.at(M_FLAP) = s.has_mhd ? FLAP + s.flap_icon : unsigned(NO_FLAP);
+    m.at(M_MAPS) = s.has_mhd ? MAPS + s.map_icon : unsigned(NO_DRIVE);
+    m.at(M_COOLING) = s.has_mhd ? COOLING + s.cooling_icon : unsigned(NO_DRIVE);
 }
 }
 #endif

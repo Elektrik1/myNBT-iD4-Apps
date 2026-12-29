@@ -9,7 +9,7 @@
 using namespace dash;
 
 static struct Car {
-    uint8_t flap, drive, refusal;
+    uint8_t flap, drive, refusal, speed;
     unsigned rpm, writes, delay_ms, short_by;
     bool keeps, mute_write, cancel_in_send;
     unsigned mute, pending;  // a DID that gets no answer, and one whose unit only asks for more time
@@ -24,8 +24,10 @@ static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q, size_t size) {
         car.last.assign(q, q + size);
         car.last.insert(car.last.begin(), unit);
         if (car.refusal) return std::vector<uint8_t>{0x7F, q[0], car.refusal};
-        if (!car.keeps && q[0] == 0x2F) car.flap = q[2];
+        if (!car.keeps && q[0] == 0x2F && q[1] == 2) car.flap = q[2];
         if (!car.keeps && q[0] == 0x31) car.drive = q[5] - 0xC4;
+    } else if (q[0] == 1 && q[1] == 0x0D) {
+        r.push_back(car.speed);
     } else if (q[0] == 1) {
         r.push_back(uint8_t(car.rpm * 4 >> 8));
         r.push_back(uint8_t(car.rpm * 4));

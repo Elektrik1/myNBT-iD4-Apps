@@ -443,7 +443,9 @@
     "→ OPEN": "→ OTEVŘÍT",
     "→ CLOSED": "→ ZAVŘÍT",
     "FAILED": "CHYBA",
-    "NOT SET UP": "NENASTAVENO"
+    "NOT SET UP": "NENASTAVENO",
+    "→ MAX": "→ MAX",
+    "STOP CAR": "ZASTAVTE"
   },
   "apps": {
     "engine-temperatures": {

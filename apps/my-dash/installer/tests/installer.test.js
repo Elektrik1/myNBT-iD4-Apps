@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// offline tests of the My BMW package and of the choices behind its two buttons
+// offline tests of the My BMW package and of the choices behind its buttons
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { tmpdir } = require('node:os');
@@ -16,15 +16,15 @@ const { stage } = require('../stage');
 const quiet = () => {};
 const N55 = { '12': 'MEVD172Y', '18': 'GSB231' };
 const XML = '<pluginApps><pluginApp text="My BMW"><imageIdModel id="31" imageId="55000"/>' +
-  '<imageIdModel id="90" imageId="56476"/><image id="131" model="31"></image></pluginApp></pluginApps>';
+  '<imageIdModel id="90" imageId="56550"/><image id="131" model="31"></image></pluginApp></pluginApps>';
 
-test('the Manager lists the app with its author, its needs and the open MultiMap button', () => {
+test('the Manager lists the app with its author, and its needs', () => {
   const root = join(__dirname, '../../../..');
   const entry = discoverApps(root).get('my-dash');
   const card = require('../../app.json');
   assert.equal(entry.name, 'My BMW');
   assert.deepEqual(card.authors, [{ name: 'Elektrik1', github: 'Elektrik1' }]);
-  for (const word of [/MHD\+/, /xDelete Live/, /MultiMap switching: TBD/]) assert.match(card.description, word);
+  for (const word of [/MHD\+/, /xDelete Live/, /map 1 to 4/]) assert.match(card.description, word);
   assert.ok(require(join(root, 'package.json')).build.files.includes(card.image));
 });
 
@@ -34,7 +34,7 @@ async function setup(t) {
   const unit = new FakeHeadUnit(join(root, 'unit'));
   await unit.seed();
   const images = {};
-  for (let id = 55000; id <= 56809; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  for (let id = 55000; id <= 56883; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   const written = {
     'MyDash.xml': XML,
     'MyDash_ALL_Texts.zip': zip({ 'de.txt': '100000=de\n1=My BMW\n2=My BMW\n' }),
@@ -63,7 +63,7 @@ test('it installs only into its own folder and starts none of its programs', asy
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels', 'channels.sgbd'].sort());
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_switch') + ".tmp'")));
-  assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|nbt_switch (flap|drive)/.test(c)));
+  assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|nbt_switch (map|flap|cooling|drive)/.test(c)));
   await app.uninstall(remote, quiet);
   await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
 });
@@ -82,7 +82,7 @@ test('another app\'s files are refused before any command', async t => {
   assert.deepEqual(unit.sent, []);
 });
 
-test('both buttons are off until their tool is chosen, and the choices are kept', async t => {
+test('the buttons are off until their tool is chosen, and the choices are kept', async t => {
   const { directory, install, remote } = await setup(t);
   const lines = async () => (await fs.readFile(join(directory, 'channels'), 'utf8')).trimEnd().split('\n');
   await install(N55);
@@ -127,7 +127,7 @@ test('the page fits the image models a Sport page holds', () => {
   assert.ok(number(ids, 'LAST_MODEL') <= 100);
 });
 
-test('a diesel table reads soot for the oil pressure and offers no flap', () => {
+test('a diesel table reads soot for the oil pressure and offers no MHD+ buttons', () => {
   const settings = { '12': 'D72N47A0', flap_control: 'mhd', drive_control: 'xdelete', '18': 'manual' };
   const { channels, tables } = prepareFiles(settings);
   const lines = channels.toString().trimEnd().split('\n');
@@ -145,13 +145,13 @@ test('a diesel table reads soot for the oil pressure and offers no flap', () => 
     field('12').options.find(option => option.value === table).preview), ['diesel', undefined]);
 });
 
-test('a button that was not chosen is not on the toolbar, nor the map on a diesel', () => {
+test('a button that was not chosen is not on the toolbar, nor an MHD+ one on a diesel', () => {
   const xml = require('node:fs').readFileSync(join(__dirname, '../../page/template.xml'));
   const actions = settings => [...app.tailor({ 'MyDash.xml': xml }, prepareFiles(settings).tables)['MyDash.xml']
     .toString().matchAll(/<button action="(\d+)"/g)].map(found => Number(found[1]));
-  assert.deepEqual(actions({}), [21, 24]);
-  assert.deepEqual(actions({ ...N55, flap_control: 'mhd', drive_control: 'xdelete' }), [21, 22, 23, 24]);
-  assert.deepEqual(actions({ ...N55, drive_control: 'xdelete' }), [21, 23, 24]);
+  assert.deepEqual(actions({}), [21]);
+  assert.deepEqual(actions({ ...N55, flap_control: 'mhd', drive_control: 'xdelete' }), [21, 22, 23, 24, 25]);
+  assert.deepEqual(actions({ ...N55, drive_control: 'xdelete' }), [21, 23]);
   assert.deepEqual(actions({ '12': 'D72N47A0', flap_control: 'mhd', drive_control: 'xdelete' }), [21, 23]);
   assert.deepEqual(actions({ '12': 'D72N47A0' }), [21]);
 });

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// nbt_switch flap|drive <0-2> <until_ms> <id>: set the exhaust flap or the drive once and write what became of it
+// nbt_switch map|flap|cooling|drive <value> <until_ms> <id>: set one of them once and write what became of it
 #include "apps/my-dash/choices.hpp"
 #include "apps/my-dash/home.h"
 #include "apps/my-dash/ram_files.h"
@@ -59,6 +59,24 @@ bool setup() {
            signal(SIGPIPE, SIG_IGN) != SIG_ERR;
 }
 
+enum Setting { map, flap, cooling, drive, settings };
+
+// the setting with this name, when it has the value
+Setting settingOf(const char* name, unsigned value) {
+    static const struct { const char* name; unsigned values; } all[settings] = {
+        {"map", dash::maps}, {"flap", 3}, {"cooling", 2}, {"drive", 3}};
+    for (unsigned i = 0; i < settings; ++i)
+        if (!strcmp(name, all[i].name) && value < all[i].values) return Setting(i);
+    return settings;
+}
+
+std::string run(dash::Operation& operation, Setting setting, unsigned value) {
+    if (setting == map) return operation.setMap(value);
+    if (setting == flap) return operation.setFlap(dash::Flap(value));
+    if (setting == cooling) return operation.setCooling(dash::Cooling(value));
+    return operation.setDrive(dash::Drive(value));
+}
+
 int finish(const char* id, const std::string& outcome) {
     const uint64_t now = now_ms();
     fprintf(stderr, "nbt_switch at=%u.%03u outcome=%s\n", unsigned(now / 1000), unsigned(now % 1000), outcome.c_str());
@@ -68,16 +86,16 @@ int finish(const char* id, const std::string& outcome) {
 
 int main(int argc, char** argv) {
     uint64_t until, id;
-    if (argc != 5 || (strcmp(argv[1], "flap") && strcmp(argv[1], "drive")) || strlen(argv[2]) != 1 ||
-        !strchr("012", argv[2][0]) || !number(argv[3], until) || !number(argv[4], id)) return 2;
+    if (argc != 5 || strlen(argv[2]) != 1 || !number(argv[3], until) || !number(argv[4], id)) return 2;
+    // zero is what the car does by itself: map 1, the automatic flap, normal cooling and all-wheel drive
+    const unsigned value = unsigned(argv[2][0] - '0');
+    const Setting setting = settingOf(argv[1], value);
+    if (setting == settings) return 2;
     // the default action of the alarm ends the process, also when a DSI call blocks
     alarm(limit_s);
-    const bool flap = !strcmp(argv[1], "flap");
-    // zero is what the car does by itself: the automatic flap and all-wheel drive
-    const unsigned value = argv[2][0] - '0';
     const dash::Choices choices = dash::readChoices(DASH_TABLES);
     if (!setup()) return finish(argv[4], "no-start");
-    if (flap ? !choices.flap : !choices.drive) return finish(argv[4], "not-set-up");
+    if (setting == drive ? !choices.drive : !choices.mhd) return finish(argv[4], "not-set-up");
     if (!lockTunnel()) return finish(argv[4], dash::cancelled ? "cancelled" : "busy");
     if (value && managerAtWork()) return finish(argv[4], "blocked-manager");
     static dash::Tunnel tunnel;
@@ -85,8 +103,7 @@ int main(int argc, char** argv) {
     // from here on DSI callbacks and the sending thread use the tunnel until the process is gone
     if (!tunnel.open(until < link_until ? until : link_until)) _exit(finish(argv[4], "no-link"));
     dash::Operation operation(tunnel, until);
-    const int code = finish(argv[4], flap ? operation.setFlap(dash::Flap(value))
-                                          : operation.setDrive(dash::Drive(value)));
+    const int code = finish(argv[4], run(operation, setting, value));
     // the lock is kept while a late answer could reach the next program
     while (now_ms() < tunnel.quietFrom()) usleep(50000);
     _exit(code);
