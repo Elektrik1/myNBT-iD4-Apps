@@ -8,11 +8,13 @@
 
 namespace dash {
 struct Choices {
-    bool mhd, drive;  // MHD+ for the map, the exhaust flap and the cooling, xDelete Live for the drive
+    bool mhd, drive;  // MHD+ for the map and the exhaust flap, xDelete Live for the drive
     bool manual;      // a manual gearbox, which reports no temperature
     bool diesel;      // the chosen engine table is a diesel's
-    explicit Choices(bool e = false, bool d = false, bool m = false, bool dsl = false)
-        : mhd(e), drive(d), manual(m), diesel(dsl) {}
+    bool cooling;     // an MHD+ tune that has maximum cooling, which not all have
+    explicit Choices(bool e = false, bool d = false, bool m = false, bool dsl = false,
+                     bool c = false)
+        : mhd(e), drive(d), manual(m), diesel(dsl), cooling(c) {}
 };
 
 // the file the Manager writes next to the channels, one line of JSON; a missing or odd one turns all off
@@ -27,7 +29,8 @@ inline Choices readChoices(const char* path) {
     return Choices(strstr(text, "\"flap_control\":\"mhd\"") != NULL,
                    strstr(text, "\"drive_control\":\"xdelete\"") != NULL,
                    strstr(text, "\"18\":\"manual\"") != NULL,
-                   strstr(text, "\"engine\":\"diesel\"") != NULL);
+                   strstr(text, "\"engine\":\"diesel\"") != NULL,
+                   strstr(text, "\"cooling_control\":\"mhd\"") != NULL);
 }
 }
 #endif

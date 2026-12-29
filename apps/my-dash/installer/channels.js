@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the values the My BMW page reads, in the order of dash::Channel, and the tools behind its two buttons
+// the values the My BMW page reads, in the order of dash::Channel, and the tools behind its buttons
 const { InstallError } = require('#nbt/errors');
 const { sportChannels } = require('#nbt/sport-channels');
 const { PROFILES, listed } = require('#nbt/profiles');
@@ -27,9 +27,12 @@ const dieselVolts = table => [VALUE_ECU, '4201', 2, 0.389105, 1000, 0, 0, ...(li
 const DRIVE = '19 400B 1 1 1 0 0 @10';
 
 const CONTROLS = [
-  { key: 'flap_control', label: 'Map, flap and cooling buttons', value: '',
+  { key: 'flap_control', label: 'Map and exhaust flap buttons', value: '', petrolOnly: true,
     options: [{ value: '', label: 'Off' }, { value: 'mhd', label: 'MHD+ is flashed' }],
     tip: 'The buttons use what MHD+ adds to the engine control unit. A tune without a function refuses its button.' },
+  { key: 'cooling_control', label: 'Maximum cooling button', value: '', petrolOnly: true,
+    options: [{ value: '', label: 'Off' }, { value: 'mhd', label: 'MHD+ with maximum cooling' }],
+    tip: 'Not every MHD+ tune has it. Leave this off when MHD shows no cooling option for your car.' },
   { key: 'drive_control', label: 'AWD mode button', value: '',
     options: [{ value: '', label: 'Off' }, { value: 'xdelete', label: 'xDelete Live is flashed' }],
     tip: 'The button uses the modes that xDelete Live adds to the transfer case. Without it, leave this off.' },
@@ -38,7 +41,6 @@ const CONTROLS = [
 const word = (key, value) => key === '12' ? isDiesel(value) && 'diesel' : key === '18' ? value === 'manual' && 'manual' :
   value && { flap_control: 'flap', drive_control: 'awd' }[key];
 const settingsFields = [...base.settingsFields, ...CONTROLS].map(field => ({ ...field,
-  ...(field.key === 'flap_control' && { petrolOnly: true }),
   options: field.options.map(option => {
     const preview = word(field.key, option.value);
     return preview ? { ...option, preview } : option;
@@ -57,8 +59,10 @@ function prepareFiles(settings = {}) {
   const given = settings?.dids ?? settings ?? {};
   const chosen = controls(given);
   const diesel = isDiesel(given['12']);
-  // a diesel has no exhaust flap, whatever an earlier choice says
-  if (diesel) chosen.flap_control = '';
+  // a diesel has none of what MHD+ adds, whatever an earlier choice says
+  if (diesel) chosen.flap_control = chosen.cooling_control = '';
+  // left out when off, as in the files of installs from before this choice
+  if (!chosen.cooling_control) delete chosen.cooling_control;
   const files = base.prepareFiles(given);
   if (!files.channels) {
     if (Object.values(chosen).some(Boolean)) {
@@ -71,7 +75,7 @@ function prepareFiles(settings = {}) {
   const lines = [diesel ? dieselVolts(given['12']) : volts, flap, chosen.drive_control ? DRIVE : '-', ...rest];
   return {
     channels: Buffer.concat([files.channels, Buffer.from(lines.join('\n') + '\n')]),
-    // the page and nbt_switch read the two choices and the gearbox from here
+    // the page and nbt_switch read the choices and the gearbox from here
     tables: Buffer.from(JSON.stringify({ ...JSON.parse(files.tables), ...chosen, ...(diesel && { engine: 'diesel' }) }) + '\n'),
   };
 }
@@ -81,7 +85,7 @@ function match(text, tables) {
   if (text == null) return { ...defaults };
   try {
     const chosen = JSON.parse(tables);
-    return prepareFiles(chosen).tables?.toString() === tables ? chosen : null;
+    return prepareFiles(chosen).tables?.toString() === tables ? { cooling_control: '', ...chosen } : null;
   } catch {
     return null;
   }

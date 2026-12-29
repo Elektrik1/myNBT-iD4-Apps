@@ -102,7 +102,17 @@ static void coolingPresses() {
     assert(at(M_COOLING) == COOLING + 5 && !page.task(60000));
 }
 
+// MHD+ without maximum cooling: the map and the flap stay
+static void withoutCooling() {
+    sport_page::Dash page = ready(0);
+    page.useChoices(Choices(true, true));
+    page.press(COOLING_KEY, 26000);
+    show(page, idleData(), 26100);
+    assert(at(M_COOLING) == NO_DRIVE && at(M_FLAP) != NO_FLAP && !page.task(60000));
+}
+
 int main() {
+    withoutCooling();
     mapPresses();
     activeMap();
     mapFaults();

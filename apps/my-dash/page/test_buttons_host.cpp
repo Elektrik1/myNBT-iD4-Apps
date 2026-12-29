@@ -95,7 +95,7 @@ static void choicesFile() {
     fputs("{\"12\":\"MEVD172Y\",\"18\":\"\",\"flap_control\":\"mhd\",\"drive_control\":\"\"}\n", f);
     fclose(f);
     const Choices chosen = readChoices("tables"), none = readChoices("no such file");
-    assert(chosen.mhd && !chosen.drive && !none.mhd && !none.drive);
+    assert(chosen.mhd && !chosen.drive && !chosen.cooling && !none.mhd && !none.drive);
 }
 
 int main() {

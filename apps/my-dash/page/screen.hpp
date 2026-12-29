@@ -22,7 +22,7 @@ public:
     unsigned presses() const { return all_presses; }
     void press(unsigned i, uint64_t now) {
         if (i != drive_press && choices_.diesel) return;
-        const bool flashed = i == drive_press ? choices_.drive : choices_.mhd;
+        const bool flashed = i == drive_press ? choices_.drive : i == cooling_press ? choices_.cooling : choices_.mhd;
         if (!flashed || (i == map_press && buttons_.oneMap())) buttons_.refuse(i, now);
         else buttons_.press(i, now, engine_.drive(state_.r[dash::drive]), engine_.running() != 0);
     }
@@ -131,6 +131,7 @@ private:
         s.diesel = choices_.diesel;
         s.has_mhd = choices_.mhd && !choices_.diesel;
         s.has_drive = choices_.drive;
+        s.has_cooling = choices_.cooling && !choices_.diesel;
         s.one_map = buttons_.oneMap();
         dash::Models m;
         dash::draw(s, m);

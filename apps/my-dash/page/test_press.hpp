@@ -25,7 +25,7 @@ inline void finish(sport_page::Dash& page, Args args, const char* outcome, uint6
 inline sport_page::Dash ready(unsigned mode, const char* look = "not-readable") {
     sport_page::Dash page;
     useN55(page);
-    page.useChoices(Choices(true, true));
+    page.useChoices(Choices(true, true, false, false, true));
     show(page, idleData(), 20000);
     Args args = page.task(20010);
     assert(runs(args, "look", "0"));

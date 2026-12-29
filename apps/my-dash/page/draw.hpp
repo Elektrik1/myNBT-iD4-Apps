@@ -121,7 +121,7 @@ inline void draw(const State& s, Models& m) {
     m.at(M_DRIVE) = s.has_drive ? DRIVE + s.drive_icon : unsigned(NO_DRIVE);
     m.at(M_FLAP) = s.has_mhd ? FLAP + s.flap_icon : unsigned(NO_FLAP);
     m.at(M_MAPS) = s.has_mhd && (!s.one_map || s.map_icon == 9) ? MAPS + s.map_icon : unsigned(NO_DRIVE);
-    m.at(M_COOLING) = s.has_mhd ? COOLING + s.cooling_icon : unsigned(NO_DRIVE);
+    m.at(M_COOLING) = s.has_cooling ? COOLING + s.cooling_icon : unsigned(NO_DRIVE);
 }
 }
 #endif

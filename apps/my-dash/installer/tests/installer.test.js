@@ -92,7 +92,8 @@ test('the buttons are off until their tool is chosen, and the choices are kept',
   await install({ ...N55, flap_control: 'mhd', drive_control: 'xdelete' });
   assert.equal((await lines())[12], '19 400B 1 1 1 0 0 @10');
   const { dids } = await app.status(remote, quiet);
-  assert.deepEqual(dids, { ...N55, flap_control: 'mhd', drive_control: 'xdelete', units: 'automatic' });
+  assert.deepEqual(dids, { ...N55, flap_control: 'mhd', cooling_control: '', drive_control: 'xdelete',
+    units: 'automatic' });
 });
 
 test('the chosen units are written for the page, and read back', async t => {
@@ -150,7 +151,11 @@ test('a button that was not chosen is not on the toolbar, nor an MHD+ one on a d
   const actions = settings => [...app.tailor({ 'MyDash.xml': xml }, prepareFiles(settings).tables)['MyDash.xml']
     .toString().matchAll(/<button action="(\d+)"/g)].map(found => Number(found[1]));
   assert.deepEqual(actions({}), [21]);
-  assert.deepEqual(actions({ ...N55, flap_control: 'mhd', drive_control: 'xdelete' }), [21, 22, 23, 24, 25]);
+  assert.deepEqual(actions({ ...N55, flap_control: 'mhd', drive_control: 'xdelete' }), [21, 22, 23, 24]);
+  const all = { flap_control: 'mhd', cooling_control: 'mhd', drive_control: 'xdelete' };
+  assert.deepEqual(actions({ ...N55, ...all }), [21, 22, 23, 24, 25]);
+  assert.deepEqual(actions({ ...N55, cooling_control: 'mhd' }), [21, 25]);
+  assert.deepEqual(actions({ '12': 'D72N47A0', ...all }), [21, 23]);
   assert.deepEqual(actions({ ...N55, drive_control: 'xdelete' }), [21, 23]);
   assert.deepEqual(actions({ '12': 'D72N47A0', flap_control: 'mhd', drive_control: 'xdelete' }), [21, 23]);
   assert.deepEqual(actions({ '12': 'D72N47A0' }), [21]);
@@ -180,6 +185,10 @@ test('a button without an engine table, an unknown choice and edited files are r
   const { channels, tables } = prepareFiles({ ...N55, flap_control: 'mhd' });
   assert.equal(match(channels.toString(), tables.toString()).flap_control, 'mhd');
   assert.equal(match(channels.toString(), 'not json'), null);
+  // files of an install from before the cooling had its own choice
+  assert.equal(tables.includes('cooling_control'), false);
+  const cool = prepareFiles({ ...N55, cooling_control: 'mhd' });
+  assert.equal(match(cool.channels.toString(), cool.tables.toString()).cooling_control, 'mhd');
 });
 
 test('the page and nbt_switch name the same RAM files as the Manager', async () => {

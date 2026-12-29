@@ -19,7 +19,8 @@ other petrol engines and all diesels are untested.
 | Boost bar | 0 to 1 bar | 0 to 2.5 bar |
 | Rail bar | 0 to 200 bar | 0 to 2500 bar |
 | Lambda bar | 0.7 to 1.3 | 1 to 5 |
-| Map, exhaust flap and cooling buttons | only if **MHD+ is flashed** is chosen | never |
+| Map and exhaust flap buttons | only if **MHD+ is flashed** is chosen | never |
+| Cooling button | only if **MHD+ with maximum cooling** is chosen | never |
 | Battery voltage | with `MEVD172Y` only | DID `4201`, scale checked against `D72N47A0` only |
 | Lambda target, coolant target | shown (coolant target with `MEVD172Y` only) | the tables have none |
 
@@ -33,7 +34,7 @@ other petrol engines and all diesels are untested.
 > | Exhaust flap | **MHD+** in the engine control unit | open, closed, automatic |
 > | AWD mode | **xDelete Live** in the transfer case | 4WD, Sport, 2WD |
 > | Map | **MHD+** in the engine control unit | 1, 2, 3, 4; only while the car stands still |
-> | Cooling | **MHD+** in the engine control unit | maximum, normal; maximum only with the engine running |
+> | Cooling | an **MHD+** tune that has maximum cooling | maximum, normal; maximum only with the engine running |
 
 > [!WARNING]
 > The AWD button also works while driving, as xDelete Live does. In 2WD only the rear wheels are driven and stability
@@ -46,7 +47,8 @@ other petrol engines and all diesels are untested.
 
 1. Connect in the Apps Manager and let it detect the control units.
 2. Under the control unit tables, choose **MHD+ is flashed** and **xDelete Live is flashed** if your car has
-   them. MHD+ stands for three buttons: map, flap and cooling. Both are off by default. A button that is off is left out of the page, its symbol too.
+   them. MHD+ stands for two buttons: map and flap. Choose **MHD+ with maximum cooling** only when MHD itself
+   shows a cooling option for your car. All are off by default. A button that is off is left out of the page, its symbol too.
 3. **Detect control units** finds a manual gearbox by itself and sets the gearbox table to **Manual gearbox**
    (also choosable by hand). Charge air then takes the place of the gearbox temperature, with a bar of 0 to 90 °C,
    red from 65 °C, and three coloured lines take the place charge air leaves.
@@ -80,8 +82,8 @@ icons above the boost bar show the setting on its way with an arrow and then the
 
 The program `nbt_switch` sends one command and does not repeat it. The values pause for a few seconds meanwhile.
 The requests for the map and the flap were recorded from MHD on an N55 with a MultiMap. Those for the cooling are the ones
-of the [MHD app](../mhd/README.md) and were not confirmed on a car yet. Whether the head unit passes the memory reads on
-to the engine unit is not tested either; without an answer the page falls back to the last accepted map.
+of the [MHD app](../mhd/README.md): the button said FAILED on that car, whose MHD shows no cooling option, and nobody has
+confirmed them elsewhere. When the engine unit does not answer the memory reads, the page falls back to the last accepted map.
 
 | Command | Control unit | Request |
 | --- | --- | --- |

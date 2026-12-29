@@ -15,8 +15,9 @@ const BUTTONS = { flap: 22, drive: 23, map: 24, cooling: 25 };
 // the page's files without the buttons the install has no use for
 function tailor(files, tables) {
   const chosen = tables ? JSON.parse(tables) : {};
-  const { drive, ...mhd } = BUTTONS;
-  const unused = [...(chosen.flap_control ? [] : Object.values(mhd)), ...(chosen.drive_control ? [] : [drive])];
+  const { flap, drive, map, cooling } = BUTTONS;
+  const unused = [...(chosen.flap_control ? [] : [flap, map]), ...(chosen.drive_control ? [] : [drive]),
+    ...(chosen.cooling_control ? [] : [cooling])];
   const xml = unused.reduce((text, action) => text.replace(new RegExp('<button action="' + action + '"[^>]*/>'), ''),
     files[DESCRIPTION].toString('latin1'));
   return { ...files, [DESCRIPTION]: Buffer.from(xml, 'latin1') };

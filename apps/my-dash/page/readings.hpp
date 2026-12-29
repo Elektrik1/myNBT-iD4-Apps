@@ -27,7 +27,7 @@ struct State {
     bool manual;  // charge air stands in for the gearbox oil, and the cabin for charge air
     bool diesel;  // other scales, soot for the oil pressure
     units::Choice u;  // metric while zero
-    bool has_mhd, has_drive;  // the buttons chosen at the install; without one its symbol is blank
+    bool has_mhd, has_drive, has_cooling;  // the buttons chosen at the install; without one its symbol is blank
     bool one_map;  // the engine unit has no MultiMap, so there are no numbers to show
     int consumption10;
     bool moving, runs;

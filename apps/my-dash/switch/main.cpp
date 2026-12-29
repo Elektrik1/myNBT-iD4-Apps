@@ -96,7 +96,8 @@ int main(int argc, char** argv) {
     alarm(limit_s);
     const dash::Choices choices = dash::readChoices(DASH_TABLES);
     if (!setup()) return finish(argv[4], "no-start");
-    if (setting == drive ? !choices.drive : !choices.mhd) return finish(argv[4], "not-set-up");
+    const bool chosen = setting == drive ? choices.drive : setting == cooling ? choices.cooling : choices.mhd;
+    if (!chosen) return finish(argv[4], "not-set-up");
     if (!lockTunnel()) return finish(argv[4], dash::cancelled ? "cancelled" : "busy");
     if (value && managerAtWork()) return finish(argv[4], "blocked-manager");
     static dash::Tunnel tunnel;
