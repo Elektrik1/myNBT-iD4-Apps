@@ -16,6 +16,7 @@ jobs:
         include:
           - { system: linux, runner: ubuntu-latest, build: --linux AppImage, built: '*.AppImage' }
           - { system: mac, runner: macos-latest, build: --mac dmg --arm64, built: '*.dmg' }
+          - { system: mac, runner: macos-15-intel, build: --mac dmg --x64, built: '*.dmg' }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
