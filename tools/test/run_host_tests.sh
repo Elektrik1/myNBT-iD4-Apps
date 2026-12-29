@@ -40,7 +40,7 @@ gcc -std=gnu99 $F "$ROOT/platform/session-log/test_log_host.c" "$ROOT/platform/s
 run test_log_host
 g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_page_watch_host.cpp" -o test_page_watch_host -lrt
 run test_page_watch_host
-for t in test_rule_host test_come_back_host; do
+for t in test_rule_host test_retry_host test_come_back_host; do
     g++ -std=c++03 $F -pthread "$ROOT/platform/come-back/$t.cpp" -o "$t" -lrt
     run "$t"
 done
