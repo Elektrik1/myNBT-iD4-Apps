@@ -6,7 +6,7 @@
 **Vehicle information > MHD** changes what an MHD tune lets you change while the car is running: map 1 to 4, the
 exhaust flap and maximum cooling. The buttons and texts are iDrive's own.
 
-![The MHD page on the head unit: an icon each for maps, cooling and exhaust flap, and the list of maps](../../docs/images/mhd.png)
+![The MHD page on the head unit: an icon each for maps, cooling and exhaust flap, and the maps with the active one marked](../../docs/images/mhd.png)
 
 > [!WARNING]
 > Nobody has confirmed this app on an original NBT yet. The requests come from MHD's own Android app and from an app
