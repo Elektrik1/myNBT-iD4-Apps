@@ -38,6 +38,7 @@ class Panel(SportPanel):
         self.add(55000, (backdrop(1024, FULL, *look) for look in LOOKS))
         self.add(55004, (backdrop(split_screen.WIDTH, SPLIT, *look) for look in LOOKS))
         self.add(55010, RPM_DIAL.states())
+        self.add(55090, [RPM_DIAL.unred(7)])
         self.add(55100, (rpm_numbers(limit) for limit in RPM_LIMITS))
         self.add(55104, (torque_numbers(limit) for limit in NM_STEPS))
         self.add(55112, (torque_numbers(limit, True) for limit in NM_STEPS))

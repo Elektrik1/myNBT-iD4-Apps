@@ -17,6 +17,17 @@ static void bar(Models& m, unsigned model, unsigned lit) {
         assert(m.at(model+i) - 55010 - 8*i == (lit > 6*i + 6 ? 7 : lit > 6*i ? lit - 6*i : 0));
 }
 
+static void diesel(Models& m, Scales& scales) {
+    // to 6000 blade 42 is not red yet: dark at 5250, lit from 5375
+    assert(scales.select(6000, 700));
+    SportData d = {5250, 0, 0, 0, 0, SPORT_ALL};
+    m.select(d, scales, units::metric_units());
+    assert(m.at(40) == 55090);
+    d.rpm = 5375;
+    m.select(d, scales, units::metric_units());
+    assert(m.at(40) == 55067);
+}
+
 static void imperial(Models& m, const Scales& scales) {
     SportData d = {4500, 120, 520, 95, 150, SPORT_ALL};
     const units::Choice unit = {true, true, true, true, units::mpg_us};
@@ -44,6 +55,8 @@ int main() {
     assert(m.at(55) == 55142 && m.at(60) == 55146 && m.at(73) == 55192 && m.at(77) == 55192);
     bar(m, 33, 0);
     bar(m, 41, 0);
+    diesel(m, scales);
+    assert(scales.select(8000, 700));
     SportData d = {6399, 123, 520, 95, 105, SPORT_ALL};
     m.select(d, scales, units::metric_units());
     shows(m, 51, 55130, "6399");

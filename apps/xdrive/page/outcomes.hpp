@@ -50,6 +50,7 @@ inline const char* refusalReason(const char* outcome) {
         {"blocked-transfer-case-unknown", "Transfer case unknown."},
         {"blocked-transfer-case-busy", "Transfer case not ready."},
         {"blocked-transfer-case-protected", "Transfer case protected."},
+        {"blocked-transfer-case-wear", "Wear protection is active."},
         {"blocked-manager", "Locked by Apps Manager."},
         {"blocked-disagree", "Control units disagree."},
     };

@@ -29,7 +29,10 @@ struct Models : ImageSet<31, 85> {
         const bool rpm = d.valid & SPORT_RPM, nm = d.valid & SPORT_NM, kmh = d.valid & SPORT_KMH;
         at(31) = 55000 + look;
         at(32) = 55004 + look;
-        ring(33, level(rpm ? d.rpm : 0, scales.rpm, dial::count));
+        const unsigned blades = level(rpm ? d.rpm : 0, scales.rpm, dial::count);
+        ring(33, blades);
+        // a diesel's scale to 6000 turns red at 5400: blade 42 is dark until lit
+        if (scales.rpm == 6000 && blades <= 42) at(40) = 55090;
         ring(41, level(nm ? d.nm : 0, scales.nm, dial::count));
         at(49) = scales.rpmLabel;
         at(50) = scales.nmLabel + 8 * unit.pound_feet;

@@ -31,7 +31,7 @@ async function setup(t) {
     '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image>' +
     '<imageIdModel id="33" imageId="55010"/><imageIdModel id="85" imageId="55186"/></pluginApp></pluginApps>');
   const images = {};
-  for (const [base, count] of [[55000, 8], [55010, 64], [55100, 22], [55130, 12],
+  for (const [base, count] of [[55000, 8], [55010, 64], [55090, 1], [55100, 22], [55130, 12],
     [55145, 12], [55160, 12], [55175, 12], [55190, 12]]) {
     for (let i = 0; i < count; ++i) images[(base+i) + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }

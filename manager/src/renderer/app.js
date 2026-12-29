@@ -65,7 +65,7 @@ function render() {
   for (const card of document.querySelectorAll('.app-card')) {
     const app = apps.find(({ id }) => id === card.dataset.id);
     const status = summary(states.get(app.id), app);
-    styles.setPicture(card.querySelector('img'), styles.tile(withPreview(app), isManual(app, chosenSettings(app))));
+    styles.setPicture(card.querySelector('img'), styles.tile(withPreview(app), variantOf(app, chosenSettings(app))));
     const label = card.querySelector('.app-status');
     // every tile would say Not connected, so the status appears only with a head unit
     label.textContent = connected ? status : '';
@@ -85,8 +85,8 @@ function render() {
   byId('app').hidden = !descriptor;
   if (descriptor) {
     hidePetrolOnly(descriptor);
-    const manual = isManual(descriptor, chosenSettings(descriptor));
-    styles.show(withPreview(descriptor), connected ? state : undefined, { busy, choose: chooseLook, manual });
+    const variant = variantOf(descriptor, chosenSettings(descriptor));
+    styles.show(withPreview(descriptor), connected ? state : undefined, { busy, choose: chooseLook, variant });
     languages.show(descriptor, connected ? state : undefined, { busy, choose: chooseLook });
     byId('settings').hidden = !descriptor.settingsFields && byId('languages').hidden;
   }
@@ -123,16 +123,16 @@ function render() {
   const older = shown === 'Older package';
   const restyle = installed && styles.differs(descriptor, state);
   const translate = installed && languages.differs(descriptor, state);
-  // the head unit has the version for the other kind of gearbox
-  const regear = installed && isManual(descriptor, chosenSettings(descriptor)) !==
-    isManual(descriptor, savedSettings(descriptor));
+  // the head unit has the version for the other kind of gearbox or engine
+  const refit = installed && variantOf(descriptor, chosenSettings(descriptor)) !==
+    variantOf(descriptor, savedSettings(descriptor));
   const reinstall = installed && (repair || restyle || translate || editedSettings.has(selected));
   // Reinstall repairs the version on the head unit; another version goes on with the button next to it
   byId('install').hidden = Boolean(state?.restartRequired || descriptor.payloadFolder === 'phone' && state?.error) ||
     installed && !older && (!reinstall || other);
-  // another style, language or gearbox replaces the files, so there is no update to look for
+  // another style, language, gearbox or engine replaces the files, so there is no update to look for
   // an install that was cut short may have files of two styles: only installing again helps
-  if (older || restyle || translate || regear || descriptor.styles && !state?.flags?.armed) update.hidden = true;
+  if (older || restyle || translate || refit || descriptor.styles && !state?.flags?.armed) update.hidden = true;
   byId('uninstall').hidden = !installed;
   byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
   byId('install').textContent = older ? 'Update' : restyle ? 'Change style' : translate ? 'Change language' :
@@ -842,8 +842,11 @@ function savedSettings(app) {
 const defaultSettings = app => Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
 const chosenSettings = app => editedSettings.get(app.id) ?? savedSettings(app);
 
-// the app has another version for a manual gearbox, and the gearbox table asks for it
-const isManual = (app, settings) => Boolean(app.styles?.[0].manualImage) && settings['18'] === 'manual';
+// which other version of the app the chosen control units ask for
+function variantOf(app, settings) {
+  if (app.styles?.[0].manualImage && settings['18'] === 'manual') return 'manual';
+  return app.styles?.[0].dieselImage && /^D\d/.test(settings['12']) ? 'diesel' : '';
+}
 
 function fillSettings(app, values) {
   for (const input of byId('settings-fields').querySelectorAll('select')) {

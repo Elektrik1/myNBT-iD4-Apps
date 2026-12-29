@@ -114,11 +114,11 @@ static void unsupported() {
 
 // each fits a line of a popup beside the split screen
 static void lengths() {
-    const char* const outcomes[] = {"busy", "no-link", "no-start", "no-answer", "unsupported",
-        "blocked-moving", "blocked-speed-unknown", "blocked-not-in-park", "blocked-selector-unknown",
-        "blocked-engine-off", "blocked-engine-fast", "blocked-engine-unknown", "blocked-not-ready",
-        "blocked-ready-unknown", "blocked-function-unknown", "blocked-transfer-case-unknown",
-        "blocked-transfer-case-busy", "blocked-transfer-case-protected", "blocked-manager", "blocked-disagree"};
+    const char* const outcomes[] = {"busy", "no-link", "no-start", "no-answer", "unsupported", "blocked-moving",
+        "blocked-speed-unknown", "blocked-not-in-park", "blocked-selector-unknown", "blocked-engine-off",
+        "blocked-engine-fast", "blocked-engine-unknown", "blocked-not-ready", "blocked-ready-unknown",
+        "blocked-function-unknown", "blocked-transfer-case-unknown", "blocked-transfer-case-busy",
+        "blocked-transfer-case-protected", "blocked-transfer-case-wear", "blocked-manager", "blocked-disagree"};
     for (const char* outcome : outcomes) {
         const char* text = refusalReason(outcome);
         assert(text && strlen(text) <= 27 && strcmp(text, Doubt));

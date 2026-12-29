@@ -22,7 +22,19 @@ static void ring(Models& m, unsigned model, unsigned lit) {
     }
 }
 
+static void diesel(Models& m, Scales& scales) {
+    // to 6000 blade 42 is not red yet: dark at 5250, lit from 5375
+    assert(scales.select(6000, 600));
+    SportData d = {5250, 0, 0, 0, 0, SPORT_ALL};
+    m.select(d, scales, units::metric_units());
+    assert(m.at(40) == 55090);
+    d.rpm = 5375;
+    m.select(d, scales, units::metric_units());
+    assert(m.at(40) == 55067);
+}
+
 static void imperial(Models& m, Scales& scales) {
+    diesel(m, scales);
     SportData d = {4500, 120, 520, 95, 105, SPORT_ALL};
     assert(scales.select(8000, 600));
     units::Choice unit = {true, true, true, true, units::mpg_us};
@@ -50,7 +62,7 @@ int main() {
             assert(m.at(49) == 55100+r && m.at(50) == 55104+t);
             shows(m, 52, 55130, 4, "    ", " - ");
             shows(m, 66, 55145, 3, " - ", "  ");
-            ring(m, 33, 0);
+            if (r) ring(m, 33, 0); else assert(m.at(40) == 55090);
             ring(m, 41, 0);
         }
     }

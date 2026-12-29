@@ -11,7 +11,7 @@ const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
 const { discoverApps } = require('./apps');
 const { checkPageUpdate } = require('#nbt/page-update');
 const { languageList, localize } = require('#nbt/language-pack');
-const { chosenPayload, chosenStyle, styleFolder } = require('#nbt/style-choice');
+const { chosenPayload, chosenStyle, enginePayload, styleFolder } = require('#nbt/style-choice');
 const { exclusive, removal } = require('#nbt/operations');
 const { checkEngineTable } = require('#nbt/table-check');
 const { restartHeadUnit } = require('#nbt/restart');
@@ -227,7 +227,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     if (app.styles && pack.style !== chosenPayload(app, style, dids)) {
       throw new InstallError('The files are of another style or for another gearbox.');
     }
-    return (app.localize ?? localize)(pack, folder, language);
+    return (app.localize ?? localize)(enginePayload(app, pack, dids), folder, language);
   }
 
   // a page comes with this build; a phone package comes from its project's releases
@@ -595,8 +595,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       case 'status':
         return withSlots(app, nbt, await manager.status(), log);
       case 'check-update': {
-        // an update is for the gearbox the app was installed for, whatever the window shows by now
-        const dids = app.manualGearbox ? await nbt.readChannels() : undefined;
+        // an update is for the gearbox and the engine the app was installed for, whatever the window shows by now
+        const dids = app.manualGearbox || app.diesel ? await nbt.readChannels() : undefined;
         const pack = await bundle(app, { version, style, language, dids }, log, send);
         const result = app.checkUpdate ? await app.checkUpdate(nbt, pack, log) : await checkPageUpdate(nbt, pack);
         log(app.name + (result.current ? ' is up to date.' : ': a different version is available.'));

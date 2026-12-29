@@ -91,6 +91,9 @@ int main() {
     park(1, 0x20);
     assert(run("done", false, 1) && run("already", false, 1));
     run("done", true, 2);
+    // the lever of an X6M has no P button
+    car.button = 3;
+    run("done", false, 3);
     // the control units of an X3 F25, with replies in parts
     park(1, 0x20);
     car.dsc = 0x0F1620;

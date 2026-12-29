@@ -11,7 +11,7 @@
 using namespace xdrive;
 
 static struct Car {
-    uint8_t function, request, off_request, gear, speed, refusal;
+    uint8_t function, request, off_request, gear, button, speed, refusal;
     unsigned writes, dsc, delay_ms;
     bool keeps, mute_write, cancel_at_speed, cancel_in_send, mute_after, split, of_2012;
     unsigned mute, pending;  // a DID that gets no answer, and one whose unit only asks for more time
@@ -36,7 +36,7 @@ static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q) {
     } else if (id == 0xDBE1) GIVE(car.function);
     else if (id == 0x4002) GIVE(9, 0xC4, car.request, 0x0F);
     else if (id == 0x4004) GIVE(2, car.service_flags);
-    else if (id == 0xDA27) GIVE(0, car.gear, 0, 0, 0, 0);
+    else if (id == 0xDA27) GIVE(0, car.gear, 0, 0, 0, car.button);
     else if (q[0] == 1 && q[1] == 0x0C) GIVE(0x0A, 0x6C);
     else if (q[0] == 1) {
         if (car.cancel_at_speed) cancelled = 1;

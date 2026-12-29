@@ -39,14 +39,14 @@ int main() {
     bmw::blur = false;
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(bmw::models[32] == 55011 && bmw::models[51] == 55100);
+    assert(bmw::models[32] == 55011 && bmw::models[51] == 55600);
     assert(bmw::models[55] == 55160 && bmw::models[56] == 55166);
     bmw::sample(800);
     for (unsigned i = 0; i < 100 && !bmw::queue.load(); ++i) usleep(10000);
     bmw::Runnable* stranded = bmw::queue.exchange(0);
     assert(stranded);
     bmw::dispatch();
-    assert(bmw::models[32] == 55009 && bmw::models[51] == 55105);
+    assert(bmw::models[32] == 55009 && bmw::models[51] == 55605);
     stranded->run();
     bmw::sample(801);
     bmw::rejected = 3;

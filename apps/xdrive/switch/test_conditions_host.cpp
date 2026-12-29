@@ -9,8 +9,7 @@ using namespace xdrive;
 typedef std::vector<uint8_t> Bytes;
 
 template<size_t size> static Answer good(const uint8_t (&bytes)[size], uint64_t at = 1000) {
-    Answer a(answered);
-    a.at_ms = at;
+    Answer a(answered); a.at_ms = at;
     a.uds.assign(bytes, bytes + size);
     return a;
 }
@@ -20,12 +19,9 @@ static Findings idling(uint8_t function, uint8_t request) {
     const uint8_t s[] = {0x62, 0x40, 4, 2, 0}, p[] = {0x62, 0xDA, 0x27, 0, 1, 0, 0, 0, 0};
     const uint8_t n[] = {0x41, 0x0C, 0x0A, 0x6C}, v[] = {0x41, 0x0D, 0};
     Findings all;
-    all.function = good(f);
-    all.request = good(r);
-    all.service = good(s);
-    all.park = good(p);
-    all.rpm = good(n);
-    all.speed = good(v, 1300);
+    all.function = good(f); all.request = good(r);
+    all.service = good(s); all.park = good(p);
+    all.rpm = good(n); all.speed = good(v, 1300);
     return all;
 }
 
@@ -63,11 +59,13 @@ static void obstacles() {
         f.speed = Answer();
         is("speed-unknown", on, f);
         f = base;
-        f.park.uds[4] = 4;
-        is("not-in-park", on, f);
-        f.park.uds[4] = 1;
-        f.park.uds[8] = 1;
-        is("selector-unknown", on, f);
+        f.park.uds[8] = 3;
+        is(NULL, on, f);
+        for (unsigned i = 3; i < 9; ++i) {
+            f.park.uds[i] ^= 2;
+            is(i == 4 ? "not-in-park" : "selector-unknown", on, f);
+            f.park.uds[i] ^= 2;
+        }
         f = base;
         f.rpm.uds[2] = f.rpm.uds[3] = 0;
         is("engine-off", on, f);
@@ -79,17 +77,23 @@ static void obstacles() {
         f.function.uds[3] = 2;
         is("function-unknown", on, f);
     }
-    // only Off needs the transfer case to be well
+}
+
+static void serviceIs(const char* expected, uint8_t state, uint8_t flags) {
     Findings f = idling(1, 0x20);
-    f.service.uds[4] = 0x1F;
-    is(NULL, false, f);
-    for (unsigned flags = 0x20; flags < 0x100; flags += 0x10) {
-        f.service.uds[4] = uint8_t(flags);
-        is("transfer-case-protected", false, f);
-    }
-    f.service.uds[4] = 0;
-    f.service.uds[3] = 0x0B;
-    is("transfer-case-protected", false, f);
+    f.service.uds[3] = state;
+    f.service.uds[4] = flags;
+    is(expected, false, f);
+}
+
+// only Off needs the transfer case to be well
+static void transferCase() {
+    serviceIs(NULL, 2, 0x1F);
+    serviceIs("transfer-case-wear", 3, 0);
+    serviceIs("transfer-case-protected", 3, 0x20);
+    for (unsigned flags = 0x20; flags < 0x100; flags += 0x10) serviceIs("transfer-case-protected", 2, uint8_t(flags));
+    for (unsigned state = 4; state < 16; ++state) serviceIs("transfer-case-protected", uint8_t(state), 0);
+    Findings f = idling(1, 0x20);
     f.service = Answer();
     is("transfer-case-unknown", false, f);
     f = idling(0, 0xE8);
@@ -97,8 +101,7 @@ static void obstacles() {
     is(NULL, true, f);
 }
 
-
-static void hybrid() {
+static void hybridAndManual() {
     Findings f = idling(1, 0x20);
     f.rpm = Answer();
     is("ready-unknown", false, f, true);
@@ -108,11 +111,8 @@ static void hybrid() {
     is(NULL, false, f, true);
     f.drive_ready.uds[8] = 0;
     is("not-ready", false, f, true);
-}
-
-// a manual car has no P to ask for
-static void manual() {
-    Findings f = idling(1, 0x20);
+    // a manual car has no P to ask for
+    f = idling(1, 0x20);
     f.manual = true;
     is(NULL, false, f);
     f.park = f.rpm = Answer();
@@ -143,8 +143,8 @@ static void answers() {
 int main() {
     cars();
     obstacles();
-    hybrid();
-    manual();
+    transferCase();
+    hybridAndManual();
     answers();
     puts("recognised cars, conditions and answers passed");
 }
