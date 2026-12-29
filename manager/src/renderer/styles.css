@@ -105,6 +105,7 @@ form > .primary { margin-top: 4px; }
 #intro { display: grid; gap: 16px; padding-top: 8px; }
 #intro-title { display: flex; align-items: center; }
 #intro-title .version { align-self: center; margin-top: 4px; }
+#intro-title .version + .version { margin-left: 4px; }
 #intro-title .logo { width: 44px; height: 44px; margin-right: 12px; }
 #intro .lead { max-width: 720px; }
 .lead { color: var(--muted); }
