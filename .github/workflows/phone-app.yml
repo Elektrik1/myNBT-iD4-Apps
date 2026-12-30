@@ -1,0 +1,83 @@
+# Builds the Android app of mobile/ for a test on a phone, and runs its tests with the simulated car. Publishes nothing:
+# the app is an artifact of the run, signed with a debug key that is new in every run.
+name: phone app
+
+on:
+  push:
+    branches: [phone-app-build]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # the simulated car runs in the development container only, whose user is not the one of this machine
+      - name: Packages and head unit files
+        run: |
+          git fetch https://github.com/Kammelleon/myNBT-iD4-Apps.git tag "v$(node -p 'require("./package.json").version')"
+          chmod -R a+rwX .
+          tools/dev/node.sh npm ci --ignore-scripts
+          tools/dev/node.sh sh -c 'cd mobile/native && npm ci --ignore-scripts'
+          tools/dev/node.sh sh mobile/build/payload.sh
+      - name: Phone app tests
+        run: tools/dev/node.sh node --test "mobile/test/*.test.js"
+      - name: Manager tests
+        if: always()
+        run: tools/dev/node.sh npm test
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Tools
+        run: |
+          command -v 7zz || sudo ln -s "$(command -v 7z)" /usr/local/bin/7zz
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "ndk;28.2.13676358" "cmake;3.22.1"
+      - name: The page, its Node files and the head unit files
+        run: |
+          git fetch https://github.com/Kammelleon/myNBT-iD4-Apps.git tag "v$(node -p 'require("./package.json").version')"
+          npm ci --ignore-scripts
+          sh mobile/build/payload.sh
+          node mobile/build/index.js
+          cd mobile/native
+          npm ci --ignore-scripts
+          npx --no-install cap sync android
+      - name: App
+        working-directory: mobile/native/android
+        run: |
+          echo "3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98  gradle/wrapper/gradle-wrapper.jar" |
+            sha256sum --check --strict -
+          ./gradlew --no-daemon assembleDebug
+      - name: What was built
+        run: |
+          mkdir out
+          cp mobile/native/android/app/build/outputs/apk/debug/app-debug.apk out/mynbt-apps-test.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/3[67].*.0 | tail -n 1)
+          "$tools/apksigner" verify --print-certs out/mynbt-apps-test.apk
+          "$tools/aapt2" dump badging out/mynbt-apps-test.apk | grep -E "^package|^sdkVersion|^targetSdk|^uses-permission|native-code"
+          cd out && sha256sum mynbt-apps-test.apk | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mynbt-apps-android
+          path: out/
+          if-no-files-found: error
