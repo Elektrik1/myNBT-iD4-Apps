@@ -209,14 +209,14 @@ function renderAdapters({ adapters, adapter }) {
 }
 
 // the pressed button disappears with its screen, so the focus goes to the next thing to do there
-function moveFocus({ screen, askToOpen, password }) {
+function moveFocus({ screen, askToOpen, password, target }) {
   if (busy) return;
   const shown = askToOpen ? 'open' : screen === 'auto-unlocked' && password ? 'auto-password' : screen;
   const before = shownScreen;
   shownScreen = shown;
   if (!before || before === shown) return;
   const next = { start: 'auto-connect', open: 'ssh-unlock', 'auto-unlocked': 'connect', 'auto-password': 'password',
-    manual: before === 'open' ? 'password' : 'host' }[shown];
+    manual: before === 'open' || target.hostFrom === 'scan' ? 'password' : 'host' }[shown];
   const active = document.activeElement;
   // a control still in use keeps the focus, except Connect when the password is asked for after all
   if (next && (!active || active === document.body || active.disabled || !active.offsetParent ||
@@ -514,6 +514,10 @@ const connection = createConnection({
     },
     notice, clearNotices, clearPassword, endSession: leaveSession,
     changed: () => render(),
+    // the web interface's own user, unless an earlier login named another
+    foundOverWifi() {
+      if (byId('user').value === 'root') byId('user').value = 'admin';
+    },
   },
 });
 
