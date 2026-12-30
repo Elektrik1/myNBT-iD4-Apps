@@ -97,6 +97,8 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
 - `platform/unit-tunnel/` (asking any control unit one question through the head unit's tunnel)
 - the My BMW app (`apps/my-dash/`) by Elektrik1 (https://github.com/Elektrik1) and its preview
   (`docs/images/my-dash.png`, `docs/images/my-dash-*.png`)
+- the Car Wi-Fi app (`apps/car-wifi/`) by Elektrik1 (https://github.com/Elektrik1) and its preview
+  (`docs/images/car-wifi.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - the code the Sport pages share: `platform/sport-page/` (page lifecycle, CDS plumbing, image sets, panel

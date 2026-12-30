@@ -42,6 +42,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | [**G-Force**](../apps/g-force/README.md) | **Vehicle information > G-Force** | Lateral and longitudinal g with peaks, throttle, steering and brake | CDS |
 | [**xDrive**](../apps/xdrive/README.md) | **Vehicle information > xDrive** | Switches xDrive on and off while the car stands in P, or with a manual gearbox on its parking brake, and shows the driven axles | DSC and transfer case diagnostic data over MOST |
 | [**My BMW**](../apps/my-dash/README.md) | **Vehicle information > My BMW** | Boost, rail pressure, lambda, temperatures, fuel and battery on one page, for petrol and diesel | Engine and gearbox control unit data over MOST |
+| [**Car Wi-Fi**](../apps/car-wifi/README.md) | **Vehicle information > Car Wi-Fi** | Name, password and address of the head unit's own Wi-Fi | Files of Android Auto and CarPlay |
 
 ### Boost and Torque
 
