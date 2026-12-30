@@ -74,14 +74,14 @@ function render() {
     card.disabled = busy;
   }
   renderConnection();
-  byId('restart').hidden = byId('download-logs').hidden = byId('detect').hidden = !connected;
+  for (const id of ['restart', 'download-logs', 'show-wifi', 'detect']) byId(id).hidden = !connected;
   if (!connected) window.controlUnits.clear();
   for (const input of byId('settings-fields').querySelectorAll('select')) input.disabled = busy;
   if (descriptor?.settingsFields) {
     fillSettings(descriptor, chosenSettings(descriptor));
     showSettingStates(descriptor);
   }
-  byId('restart').disabled = byId('download-logs').disabled = byId('detect').disabled = busy;
+  for (const id of ['restart', 'download-logs', 'show-wifi', 'detect']) byId(id).disabled = busy;
   byId('app').hidden = !descriptor;
   if (descriptor) {
     const variant = variantOf(descriptor, chosenSettings(descriptor));
@@ -524,6 +524,7 @@ function endSession() {
   updates.clear();
   editedSettings.clear();
   window.headUnitOptions.clear();
+  window.carWifi.close();
   connection.sessionEnded();
 }
 
@@ -763,6 +764,21 @@ byId('download-logs').addEventListener('click', async () => {
   } finally {
     busy = false;
     if (connected) passing = null;
+    render();
+  }
+});
+
+byId('show-wifi').addEventListener('click', async () => {
+  if (busy) return;
+  busy = true;
+  notice();
+  render();
+  try {
+    window.carWifi.open(await api.wifi());
+  } catch (error) {
+    notice(error.message);
+  } finally {
+    busy = false;
     render();
   }
 });
