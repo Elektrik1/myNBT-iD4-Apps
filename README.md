@@ -70,7 +70,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 - **Check for updates** compares the files on the head unit with the ones in the Manager. The Manager also does this
   by itself after it connects, and **Update all** then updates one app after the other.
   A newer Manager comes first: app updates show once it runs.
-- **Select apps** installs several apps in one go, one after the other.
+- **Select apps** installs or uninstalls several apps in one go, one after the other.
 - Finds new versions of **Android Auto and CarPlay** on their project's GitHub page, and downloads and installs the one
   you pick.
 - **Restart NBT** sends the same diagnostic reset as iDrive's own Reboot, never a shutdown.

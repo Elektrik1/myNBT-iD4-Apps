@@ -27,7 +27,7 @@ let busy = false;
 let progress;
 // Update all and the check after Connect: what is under way, or how it ended
 let report = null;
-// the apps ticked for one install of several; null while not selecting
+// the apps ticked to install or uninstall together; null while not selecting
 let picked = null;
 // a passing status over the one the connection screen derives: work under way, or a lost connection
 let passing = null;
@@ -66,6 +66,13 @@ function summary(state, app) {
 const installable = app => summary(states.get(app.id), app) === 'Not installed' &&
   (!app.releases || Boolean(releases.chosen(app)));
 
+// what has an Uninstall button on its own page
+const removable = app => {
+  const state = states.get(app.id);
+  return Boolean(state?.installed && !state.error && !state.restartRequired);
+};
+const selectable = app => installable(app) || removable(app);
+
 const pending = () => apps.filter(app => ['Update available', 'Older package'].includes(summary(states.get(app.id), app)));
 
 function render() {
@@ -82,8 +89,8 @@ function render() {
     label.textContent = connected ? status : '';
     label.dataset.tone = ['Installed', 'Update available'].includes(status) ? 'good' :
       ['Restart required', 'Repair required', 'Turned off', 'Incomplete', 'Not started'].includes(status) ? 'bad' : '';
-    card.disabled = busy || Boolean(picked) && !installable(app);
-    card.classList.toggle('pickable', Boolean(picked) && installable(app));
+    card.disabled = busy || Boolean(picked) && !selectable(app);
+    card.classList.toggle('pickable', Boolean(picked) && selectable(app));
     if (picked) card.setAttribute('aria-pressed', String(picked.has(app.id)));
     else card.removeAttribute('aria-pressed');
   }
@@ -524,13 +531,32 @@ async function installOne(app, args) {
   }
 }
 
-async function installEach(list, doing, did, args) {
+async function uninstallOne(app) {
+  try {
+    const result = await api.operate({ id: app.id, operation: 'uninstall' });
+    updates.delete(app.id);
+    updateState(app, result ?? { installed: false, flags: {} });
+  } catch (error) {
+    // an app can refuse to go: what the head unit has now decides what it shows
+    try {
+      updateState(app, await api.operate({ id: app.id, operation: 'status' }));
+    } catch { /* the error of the uninstall says more */ }
+    throw error;
+  }
+}
+
+const installEach = (list, doing, did, args) => changeEach(list, doing, did, app => installOne(app, args(app)));
+
+async function changeEach(list, doing, did, run) {
   if (busy || !connected || !consent) return;
   message();
-  const { done, failed } = await eachApp(list, doing, app => installOne(app, args(app)));
+  const { done, failed } = await eachApp(list, doing, run);
   const { many } = window.updateAll;
   const title = [done.length && many(done.length) + ' ' + did, failed.length && many(failed.length) + ' failed'];
-  const text = [done.length && 'Restart the head unit.',
+  // a removal finishes only when the Manager connects again after the restart
+  const next = done.some(app => states.get(app.id)?.restartRequired) ?
+    'Restart the NBT and reconnect to finish removal.' : 'Restart the head unit.';
+  const text = [done.length && next,
     ...failed.map(({ app, error }) => app.name + ': ' + error.message)];
   report = connected ? { title: title.filter(Boolean).join(', '), text: text.filter(Boolean).join(' ') } : null;
   render();
@@ -543,18 +569,22 @@ byId('update-all-start').addEventListener('click', () => {
 });
 
 function showSelect() {
-  const free = apps.filter(installable);
+  const free = apps.filter(selectable);
   if (!connected) picked = null;
   byId('select-apps').hidden = !connected || !(picked || free.length);
   byId('select-apps').textContent = picked ? 'Cancel' : 'Select apps';
   byId('select-apps').disabled = busy || !consent;
   byId('select-bar').hidden = !picked;
   if (!picked) return;
-  const count = free.filter(app => picked.has(app.id)).length;
-  byId('select-count').textContent = window.updateAll.many(count) + ' selected';
-  byId('select-all').disabled = busy || count === free.length;
-  byId('select-install').disabled = busy || !count;
-  byId('select-install').textContent = 'Install ' + window.updateAll.many(count);
+  const ticked = free.filter(app => picked.has(app.id));
+  const [adding, removing] = [ticked.filter(installable).length, ticked.filter(removable).length];
+  byId('select-count').textContent = window.updateAll.many(ticked.length) + ' selected';
+  byId('select-all').disabled = busy || ticked.length === free.length;
+  byId('select-install').disabled = busy || !adding;
+  byId('select-install').textContent = adding ? 'Install ' + adding : 'Install';
+  byId('select-remove').hidden = !removing;
+  byId('select-remove').disabled = busy;
+  byId('select-remove').textContent = 'Uninstall ' + removing;
 }
 
 byId('select-apps').addEventListener('click', () => {
@@ -563,7 +593,7 @@ byId('select-apps').addEventListener('click', () => {
 });
 
 byId('select-all').addEventListener('click', () => {
-  picked = new Set(apps.filter(installable).map(app => app.id));
+  picked = new Set(apps.filter(selectable).map(app => app.id));
   render();
 });
 
@@ -573,6 +603,20 @@ byId('select-install').addEventListener('click', () => {
   // the progress shows above the list
   byId('intro').parentElement.scrollTo(0, 0);
   installEach(list, 'Installing', 'installed', asShown);
+});
+
+byId('select-remove').addEventListener('click', async () => {
+  const list = apps.filter(app => picked.has(app.id) && removable(app));
+  byId('remove-title').textContent = 'Uninstall ' + window.updateAll.many(list.length) + '?';
+  byId('remove-list').replaceChildren(...list.map(app => {
+    const item = document.createElement('li');
+    item.textContent = app.name + (states.get(app.id).slots ? ' (both slots)' : '');
+    return item;
+  }));
+  if (!await confirmed('remove') || !connected) return;
+  picked = null;
+  byId('intro').parentElement.scrollTo(0, 0);
+  changeEach(list, 'Uninstalling', 'uninstalled', uninstallOne);
 });
 
 async function refreshReleases(app, refresh = true, asked = false) {
@@ -941,7 +985,7 @@ for (const action of actions) {
 api.onProgress(showProgress);
 api.onLog(appendLog);
 api.onDisconnect(() => {
-  for (const name of ['slot', 'uninstall', 'restart', 'ssh-restore']) {
+  for (const name of ['slot', 'uninstall', 'remove', 'restart', 'ssh-restore']) {
     if (byId(name + '-confirm').open) byId(name + '-cancel').click();
   }
   endSession();

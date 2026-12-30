@@ -157,6 +157,7 @@
       <div class="select-bar" id="select-bar" hidden>
         <strong id="select-count" role="status"></strong>
         <button type="button" id="select-all">Select all</button>
+        <button type="button" class="danger" id="select-remove" hidden>Uninstall</button>
         <button type="button" class="primary" id="select-install">Install</button>
       </div>
     </section>
@@ -288,6 +289,15 @@
     <div class="disclaimer-buttons">
       <button type="button" id="uninstall-cancel">Cancel</button>
       <button type="button" class="danger" id="uninstall-confirm-button">Uninstall</button>
+    </div>
+  </dialog>
+  <dialog class="disclaimer ssh-note" id="remove-confirm" aria-labelledby="remove-title">
+    <h2 id="remove-title"></h2>
+    <p>This removes these apps from the head unit:</p>
+    <ul id="remove-list"></ul>
+    <div class="disclaimer-buttons">
+      <button type="button" id="remove-cancel">Cancel</button>
+      <button type="button" class="danger" id="remove-confirm-button">Uninstall</button>
     </div>
   </dialog>
   <dialog class="disclaimer ssh-note" id="ssh-unlock-confirm" aria-labelledby="ssh-unlock-title">
