@@ -474,6 +474,18 @@ button[data-tip] { position: relative; }
 .app-list h2 { margin-bottom: 12px; font-size: 15px; }
 .app-list h2:has(.hint) { position: relative; display: flex; align-items: center; gap: 6px; }
 .app-list h2 .hint::after { top: 24px; width: 260px; }
+.list-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.list-heading h2 { margin: 0; }
+.app-card { position: relative; }
+.app-card.pickable::before { content: ""; position: absolute; top: 10px; left: 10px; width: 24px; height: 24px;
+  border: 2px solid var(--text); border-radius: 6px; background: #fff; color: #fff; font: 700 17px/24px sans-serif;
+  text-align: center; }
+.app-card[aria-pressed="true"] { outline: 3px solid var(--info); }
+.app-card.pickable[aria-pressed="true"]::before { content: "\2713"; background: var(--info); border-color: var(--info); }
+.app-card[aria-pressed]:disabled { opacity: 0.45; }
+.select-bar { position: sticky; bottom: -32px; z-index: 5; display: flex; align-items: center; gap: 8px;
+  padding: 12px; background: var(--card); border-top: 1px solid var(--line); }
+.select-bar strong { margin-right: auto; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
 .app-card {
   display: grid;
