@@ -99,6 +99,8 @@ installing.
 - **Reopen last page** (**Additional options**, off by default) opens the dashboard you had on the screen again when
   iDrive starts and after the rear camera. A page you left yourself stays closed. It works after a restart of the head
   unit, for the dashboards installed or updated with this version. Nobody has tried it in a car yet.
+- **Show car Wi-Fi:** the name and password of the head unit's own Wi-Fi and a QR code, so a phone or laptop can join
+  it. Nothing of it is saved on the PC or written to the log.
 - **Tools** per app: refreshing the status and downloading its logs.
 - **Updates itself:** it says when a newer version is out and puts it in place once you agree.
 

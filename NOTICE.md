@@ -144,7 +144,7 @@ The programs `nbt_boost`, `nbt_sport`, `nbt_trip`, `nbt_faults`, `nbt_xdrive` an
 (`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so these
 readers may only be used and conveyed for noncommercial purposes. The page libraries
 use GPL version 3 sources. The Apps Manager carries the app files it installs as separate
-programs that keep their own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
+programs that keep their own terms, and it bundles Electron, ssh2 and qrcode-generator, all under the MIT License; a release of it therefore may only be
 conveyed for noncommercial purposes as long as it carries the reader.
 
 ## Fault memory page
@@ -194,7 +194,7 @@ Required Notice: Copyright (c) 2026 mmsa-tech, nbt-tool contributors
 
 ## Manager
 
-The Apps Manager bundles Electron and ssh2 (MIT License). Their licenses ship inside the packaged app.
+The Apps Manager bundles Electron, ssh2 and qrcode-generator (MIT License). Their licenses ship inside the packaged app.
 
 ## Not included
 

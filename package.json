@@ -24,6 +24,7 @@
     "cards": "electron manager/tools/app_cards.js"
   },
   "dependencies": {
+    "qrcode-generator": "^1.5.2",
     "ssh2": "^1.17.0"
   },
   "devDependencies": {
