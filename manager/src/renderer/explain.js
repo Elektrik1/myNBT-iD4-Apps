@@ -18,6 +18,8 @@
       'Plug in the ENET cable and turn on the ignition. Windows needs about a minute to set up the connection.']],
     [/^No ENET gateway/, () => ['No head unit found',
       'Nothing answered over ENET. Check the cable and the ignition, then try again.']],
+    [/^macOS may block the connection/, () => ['macOS may block the connection',
+      'Allow myNBT Apps Manager under System Settings > Privacy & Security > Local Network, then start it again.']],
     [/^More than one ENET gateway/, () => ['More than one car answered',
       'Connect only the car you want to use, or choose its network adapter.']],
     [/^The open sequence failed after it began/, () => ['Opening SSH did not finish',
