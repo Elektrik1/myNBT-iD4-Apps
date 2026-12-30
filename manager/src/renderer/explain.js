@@ -20,6 +20,8 @@
       'Nothing answered over ENET. Check the cable and the ignition, then try again.']],
     [/^No head unit over Wi-Fi/, () => ['No head unit found', 'Cable: check it and the ignition. Wi-Fi: tick "Enable ' +
       'SSH and SFTP on port 8000" in the Developer Options of Android Auto and CarPlay.']],
+    [/^macOS may block the connection/, () => ['macOS may block the connection',
+      'Allow myNBT Apps Manager under System Settings > Privacy & Security > Local Network, then start it again.']],
     [/^More than one ENET gateway/, () => ['More than one car answered',
       'Connect only the car you want to use, or choose its network adapter.']],
     [/^The open sequence failed after it began/, () => ['Opening SSH did not finish',
@@ -51,6 +53,8 @@
       ['Unexpected files on the head unit', 'Something else uses this app\'s folder. Nothing was changed.']],
     [/^The head unit has a package of /, () =>
       ['Old phone package installed', 'Uninstall it, restart iDrive, then install again.']],
+    [/^Unknown files left in (\S+): (.+)/, (_, folder, files) => ['Files left on the head unit',
+      files + ' in ' + folder + ' may be from a newer Apps Manager. Get the latest one and uninstall again.']],
     [/^Payload missing/, () => ['App files missing', 'This build of the Apps Manager doesn\'t include this app.']],
     [/^(Invalid payload|Payload damaged)/, () => ['Damaged download', 'Download the Apps Manager again.']],
     [/^(Invalid package|Package damaged|Download damaged)/, () => ['Damaged package',

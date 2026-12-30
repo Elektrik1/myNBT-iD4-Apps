@@ -40,7 +40,8 @@ the iDrive controller like any stock page and filled with live data from the car
 | [**Acceleration Timer**](#acceleration-timer) | **Vehicle information > Acceleration** | 0–100, 100–200 and 80–120 km/h times with last and best results | Road speed from CDS |
 | [**Trip and Fuel**](../apps/trip-and-fuel/README.md) | **Vehicle information > Trip and Fuel** | Consumption, range, tank, trip averages, odometer, temperatures and battery charge | CDS |
 | [**G-Force**](../apps/g-force/README.md) | **Vehicle information > G-Force** | Lateral and longitudinal g with peaks, throttle, steering and brake | CDS |
-| [**xDrive**](../apps/xdrive/README.md) | **Vehicle information > xDrive** | Switches xDrive on and off while the car stands in P, and shows the driven axles | DSC and transfer case diagnostic data over MOST |
+| [**xDrive**](../apps/xdrive/README.md) | **Vehicle information > xDrive** | Switches xDrive on and off while the car stands in P, or with a manual gearbox on its parking brake, and shows the driven axles | DSC and transfer case diagnostic data over MOST |
+| [**My BMW**](../apps/my-dash/README.md) | **Vehicle information > My BMW** | Boost, rail pressure, lambda, temperatures, fuel and battery on one page, for petrol and diesel | Engine and gearbox control unit data over MOST |
 
 ### Boost and Torque
 
@@ -201,6 +202,8 @@ Each release also has a `.dmg` for Macs (`arm64` for Apple silicon, `x64` for In
 
 - **macOS:** the app is not signed by Apple. When macOS refuses to open it, allow it once under **System Settings > Privacy
   & Security**. Logs go to `~/Library/Application Support/myNBT Apps Manager/logs`.
+- **Local Network on macOS:** allow the app under **System Settings > Privacy & Security > Local Network** and start it
+  again. Without that the Manager finds the car, but macOS stops every connection to it (`EHOSTUNREACH`).
 - **Linux:** make the AppImage executable and start it, or unpack the `.tar.gz` and start `mynbt-apps-manager` in its folder.
   Logs go to `mynbt/logs` next to it. When it does not start and names the SUID sandbox, the distribution blocks
   unprivileged user namespaces, which Electron's sandbox needs. Allow them for this program in the distribution's settings.
