@@ -67,7 +67,9 @@ the head unit and installs them over the ENET cable in a few clicks.
   saves the unit's original state first and can close SSH again afterwards. The unlock method is the work of **mmsa-tech**
   ([nbt-tool](https://github.com/mmsa-tech/nbt-tool)); the Apps Manager only reimplements it ([Credits](#credits)).
 - Shows which apps are installed, and installs, updates or removes each one.
-- **Check for updates** compares the files on the head unit with the ones in the Manager.
+- **Check for updates** compares the files on the head unit with the ones in the Manager. The Manager also does this
+  by itself after it connects, and **Update all** then updates one app after the other.
+  A newer Manager comes first: app updates show once it runs.
 - Finds new versions of **Android Auto and CarPlay** on their project's GitHub page, and downloads and installs the one
   you pick.
 - **Restart NBT** sends the same diagnostic reset as iDrive's own Reboot, never a shutdown.

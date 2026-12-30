@@ -20,6 +20,7 @@
   <script defer src="styles.js"></script>
   <script defer src="languages.js"></script>
   <script defer src="manager-update.js"></script>
+  <script defer src="update-all.js"></script>
   <script defer src="connection.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -131,6 +132,14 @@
     </section>
     <section id="intro" aria-labelledby="intro-title">
       <h1 id="intro-title"><img class="logo" src="logo.png" alt="">myNBT Apps Manager <span class="version" id="version"></span> <span class="version">by Kammelleon</span></h1>
+      <section class="manager-update" id="update-all" aria-labelledby="update-all-title" hidden>
+        <strong id="update-all-title" role="status"></strong>
+        <p id="update-all-text"></p>
+        <progress id="update-all-bar" max="100" value="0" aria-label="Update progress"></progress>
+        <div class="buttons">
+          <button type="button" class="primary" id="update-all-start">Update all</button>
+        </div>
+      </section>
       <p class="lead">App store for the NBT (iDrive 4) head unit. Pick an app and install it.</p>
       <ol class="how">
         <li><strong>Connect</strong><span>Plug in the ENET cable, switch the ignition on and connect to the head unit.</span></li>

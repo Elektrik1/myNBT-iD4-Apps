@@ -25,6 +25,8 @@ let connected = false;
 let consent = false;
 let busy = false;
 let progress;
+// Update all and the check after Connect: what is under way, or how it ended
+let report = null;
 // a passing status over the one the connection screen derives: work under way, or a lost connection
 let passing = null;
 // the login refused for a changed key, while its notice is up
@@ -54,8 +56,12 @@ function summary(state, app) {
   // install writes armed last, so a folder without it is an install or uninstall that did not finish
   if (!state.flags?.armed) return 'Incomplete';
   if (state.flags?.idle) return 'Not started';
-  return app && releases.state(app, state.version) === 'older' ? 'Update available' : 'Installed';
+  // a newer Manager brings newer apps, so their updates show only once it runs
+  return app && !window.managerUpdate.newer() && (updates.has(app.id) || releases.state(app, state.version) === 'older') ?
+    'Update available' : 'Installed';
 }
+
+const pending = () => apps.filter(app => ['Update available', 'Older package'].includes(summary(states.get(app.id), app)));
 
 function render() {
   window.managerUpdate.show(busy);
@@ -74,6 +80,7 @@ function render() {
     card.disabled = busy;
   }
   renderConnection();
+  showUpdateAll();
   byId('restart').hidden = byId('download-logs').hidden = byId('detect').hidden = !connected;
   if (!connected) window.controlUnits.clear();
   for (const input of byId('settings-fields').querySelectorAll('select')) input.disabled = busy;
@@ -140,9 +147,8 @@ function render() {
   if (descriptor.releases && !releases.chosen(descriptor)) byId('install').disabled = update.disabled = true;
 }
 
-// an update that was found belongs to the style and the language it was looked for
+// an answer of Check for updates was about the look from before
 function chooseLook() {
-  updates.delete(selected);
   if (checked) message();
   render();
 }
@@ -327,9 +333,11 @@ function select(app) {
 
 function showProgress({ step, copied, part, total: files }) {
   // a late step event must not redraw the list after the operation has finished
+  const descriptor = apps.find(({ id }) => id === selected);
+  // Update all runs from the home screen and has a bar of its own
   if (!busy) return;
   progress = step;
-  const descriptor = apps.find(({ id }) => id === selected);
+  if (!descriptor) return;
   const total = Math.max(files ?? descriptor.fileCount ?? 0, copied ?? 0);
   const steps = running === 'install' && descriptor.releases ? [...STEPS.download, ...STEPS.install] : STEPS[running];
   const active = steps.findIndex(([id]) => id === step);
@@ -364,6 +372,7 @@ function appendLog(text) {
 async function operate(operation, slot, version) {
   if (busy) return;
   busy = true;
+  report = null;
   const replace = operation === 'replace';
   if (replace) operation = 'install';
   progress = null;
@@ -434,6 +443,87 @@ async function operate(operation, slot, version) {
     render();
   }
 }
+
+// an update keeps what the head unit has, not what was picked in the window and never installed
+function asOnUnit(app) {
+  const state = states.get(app.id);
+  const detected = window.controlUnits.suggestions?.[app.id]?.settings;
+  return { id: app.id, version: releases.newest(app), slot: slots.target(app, state),
+    settings: app.settingsFields && { dids: window.updateAll.keptSettings(app.settingsFields, state.dids, detected) },
+    style: app.styles && (state.style ?? app.styles[0].id), language: state.language ?? 'en' };
+}
+
+function showUpdateAll() {
+  const manager = window.managerUpdate;
+  // an Update all under way goes on, also when the newer Manager is heard of only now
+  const held = manager.newer() && report?.part === undefined;
+  window.updateAll.show(report, { connected, held, offer: !manager.open(), count: held ? 0 : pending().length,
+    disabled: busy || !consent });
+}
+
+async function eachApp(list, title, run) {
+  busy = true;
+  const result = await window.updateAll.inTurn(list, run, {
+    going: () => connected,
+    before: (app, index) => {
+      report = { title: title + ' ' + (index + 1) + ' of ' + list.length, text: app.name, part: index / list.length };
+      render();
+    },
+  });
+  busy = false;
+  return result;
+}
+
+async function checkAll() {
+  await window.managerUpdate.answered;
+  if (busy || !connected || window.managerUpdate.newer()) return;
+  const installed = apps.filter(app => !app.releases && summary(states.get(app.id), app) === 'Installed');
+  const { failed } = await eachApp(installed, 'Checking for updates:', async app => {
+    const { current } = await api.operate({ ...asOnUnit(app), operation: 'check-update' });
+    if (!current) updates.add(app.id);
+  });
+  report = connected && failed.length ? { title: 'Could not check ' + window.updateAll.many(failed.length),
+    text: failed.map(({ app, error }) => app.name + ': ' + error.message).join(' ') } : null;
+  render();
+}
+
+async function installUpdate(app) {
+  const args = asOnUnit(app);
+  try {
+    const result = await api.operate({ ...args, operation: 'install' });
+    updates.delete(app.id);
+    editedSettings.delete(app.id);
+    styles.installed(app);
+    updateState(app, { ...(result ?? { installed: true, flags: { armed: true } }), ...args.settings,
+      style: args.style, language: args.language });
+  } catch (error) {
+    // a copy that stopped half way has to show as what it is now
+    try {
+      updateState(app, await api.operate({ id: app.id, operation: 'status' }));
+    } catch {
+      updateState(app, { error: error.message });
+    }
+    throw error;
+  }
+}
+
+async function runUpdates() {
+  if (busy || !connected || !consent) return;
+  message();
+  const { done, failed } = await eachApp(pending(), 'Updating', installUpdate);
+  const { many } = window.updateAll;
+  const title = [done.length && many(done.length) + ' updated', failed.length && many(failed.length) + ' failed'];
+  const text = [done.length && 'Restart the head unit.',
+    ...failed.map(({ app, error }) => app.name + ': ' + error.message)];
+  report = connected ? { title: title.filter(Boolean).join(', '), text: text.filter(Boolean).join(' ') } : null;
+  render();
+}
+
+byId('update-all-start').addEventListener('click', () => {
+  if (!window.managerUpdate.newer()) return runUpdates();
+  window.managerUpdate.offerAgain();
+  render();
+});
 
 async function refreshReleases(app, refresh = true, asked = false) {
   releases.checking(app, refresh);
@@ -523,6 +613,7 @@ function endSession() {
   connected = false;
   states.clear();
   updates.clear();
+  report = null;
   editedSettings.clear();
   window.headUnitOptions.clear();
   connection.sessionEnded();
@@ -605,7 +696,9 @@ async function login() {
     render();
   }
   // a failed detection never counts as a failed connection
-  if (connected) runDetect();
+  if (!connected) return;
+  await runDetect();
+  await checkAll();
 }
 
 function confirmed(name) {
@@ -1005,7 +1098,7 @@ api.initialize().then(async settings => {
   }
   render();
   for (const app of apps.filter(entry => entry.releases)) refreshReleases(app);
-  window.managerUpdate.start(settings.version, on => { busy = on; render(); });
+  window.managerUpdate.start(settings.version, on => { busy = on; render(); }, render);
   if (!consent) {
     await window.disclaimer.askOnce(byId('disclaimer'), checks => api.consent({ checks }));
     consent = true;
