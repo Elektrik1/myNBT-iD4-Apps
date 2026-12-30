@@ -23,6 +23,9 @@
   let detail = '';
   let busy = false;
   let hold = () => {};
+  let redraw = () => {};
+  let answer;
+  const answered = new Promise(resolve => { answer = resolve; });
 
   function show() {
     byId('').hidden = !phase;
@@ -78,18 +81,26 @@
   }
 
   // quiet without the internet: only a version that can be had, or an update that failed, is worth a notice
-  async function start(version, onHold) {
+  async function start(version, onHold, onAnswer) {
     hold = onHold;
+    redraw = onAnswer;
     try {
       const result = await api.checkUpdate();
       offer = result?.offer;
       if (offer) {
         byId('-notes').textContent = window.releases.plainNotes(offer.notes);
-        turn(offer.manual ? 'manual' : offer.ready ? 'ready' : 'offered');
+        offerAgain();
       } else if (result?.replaced) turn('updated', `This is version ${version}.`);
     } catch (error) {
       turn('failed', error.message);
+    } finally {
+      answer();
+      redraw();
     }
+  }
+
+  function offerAgain() {
+    turn(offer.manual ? 'manual' : offer.ready ? 'ready' : 'offered');
   }
 
   const openPage = () => api.openLink(RELEASES_PAGE).catch(error => turn('failed', error.message));
@@ -97,9 +108,15 @@
     if (phase === 'manual') return openPage();
     return phase === 'ready' ? restart() : download();
   });
-  byId('-no').addEventListener('click', () => turn());
+  // the home screen offers it again, so it redraws once the notice is gone
+  byId('-no').addEventListener('click', () => {
+    turn();
+    redraw();
+  });
   byId('-page').addEventListener('click', openPage);
   api.onUpdateProgress(progress);
 
-  window.managerUpdate = { start, show: on => { busy = on; show(); } };
+  // newer: app updates wait for this Manager to be updated, on every system
+  window.managerUpdate = { start, answered, newer: () => Boolean(offer), open: () => Boolean(phase), offerAgain,
+    show: on => { busy = on; show(); } };
 })();

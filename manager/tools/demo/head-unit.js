@@ -9,6 +9,8 @@ const { settings, installed, intoSlot, startFrom, withoutSlot, restarted, stateO
 const ENET = { name: 'Ethernet (ENET cable)', address: '169.254.10.20', linkLocal: true };
 const WIFI = { name: 'Wi-Fi', address: '192.168.1.23', linkLocal: false };
 let dropSession = () => {};
+// installed since the last Connect, so it has no update to offer
+const fresh = new Set();
 
 function lose() {
   dropSession();
@@ -85,6 +87,7 @@ function demoApp(app) {
       }
       if (options?.style) state.style = options.style;
       if (!app.releases) state.language = options?.words ?? 'en';
+      fresh.add(app.id);
       const before = stateOf(app.id);
       return setState(app.id, app.releases ? intoSlot(state, options?.slot ?? 'a', version,
         { running: before.running ?? null, slots: before.slots }) : state);
@@ -92,7 +95,7 @@ function demoApp(app) {
     async checkUpdate(_nbt, _payload, log) {
       await wait(900);
       log('[demo] compared the files on the head unit with this build');
-      return { current: settings.update === 'current' };
+      return { current: settings.update === 'current' || fresh.has(app.id) };
     },
     async uninstall(_nbt, log) {
       await wait(800);
@@ -164,6 +167,7 @@ async function connect({ host, port, user }, log, onClose) {
   log('SSH ' + user + '@' + host + ':' + port + '  demo head unit, nothing is sent');
   const timer = settings.connect === 'drops' ? setTimeout(onClose, 15000) : null;
   dropSession = onClose;
+  fresh.clear();
   return {
     close: () => { clearTimeout(timer); dropSession = () => {}; },
     async execute(command) {
