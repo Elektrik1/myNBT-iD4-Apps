@@ -22,7 +22,7 @@ async function setup(t) {
   const write = (name, data) => fs.writeFile(join(root, name), data);
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
   await write('CarWifi.xml', '<pluginApps><pluginApp text="Car Wi-Fi"><imageIdModel id="31" imageId="55000"/>' +
-    '<raDataModel id="39"/></pluginApp></pluginApps>');
+    '<raImageModel id="32"/><raDataModel id="40"/><image id="132" model="32"/></pluginApp></pluginApps>');
   await write('CarWifi_ALL_Texts.zip', zip({ 'de.txt': '100000=de\n1=Car Wi-Fi\n2=Car Wi-Fi\n' }));
   await write('CarWifi_ALL_Images.zip', zip({ '55000.png': png }));
   await write('nbt_log', logger());
@@ -55,6 +55,7 @@ test('refuses the files of another app before any command', async t => {
     edited(LIBRARY, 'car-wifi-want', 'mhd-want'),
     edited(MANIFEST, '<id>235</id>', '<id>229</id>'),
     edited('CarWifi.xml', 'text="Car Wi-Fi"', 'text="MHD"'),
+    edited('CarWifi.xml', 'model="32"', 'model="40"'),
     ['CarWifi_ALL_Images.zip', zip({ '55001.png': png })],
   ]) {
     files[name] = data;

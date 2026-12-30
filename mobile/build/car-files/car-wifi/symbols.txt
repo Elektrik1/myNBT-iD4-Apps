@@ -2,6 +2,8 @@ libAppFramework.A.so _ZN3bmw11BasicStringIcEC1EPKc
 libAppFramework.A.so _ZN3bmw11BasicStringIcED1Ev
 libCoreFramework.A.so _ZN3bmw11BasicStringItEC1EPKt
 libCoreFramework.A.so _ZN3bmw11BasicStringItED1Ev
+libCoreFramework.A.so _ZN3bmw12BufferStreamD1Ev
+libCoreFramework.A.so _ZN3bmw5ImageC1EPKhj
 libCoreFramework.A.so _ZN3bmw6ParcelC1Eb
 libCoreFramework.A.so _ZN3bmw7ImageIDC1Ej
 libAppFramework.A.so _ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE
@@ -9,6 +11,7 @@ libAppFramework.A.so _ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6Parce
 libAppFramework.A.so _ZN3bmw9PluginApp11setPropertyEjjRKNS_6ParcelE
 libAppFramework.A.so _ZN3bmw9PluginApp11updateModelEjPKc
 libAppFramework.A.so _ZN3bmw9PluginApp11updateModelEjRKNS_11BasicStringItEE
+libAppFramework.A.so _ZN3bmw9PluginApp11updateModelEjRKNS_5ImageE
 libAppFramework.A.so _ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE
 libAppFramework.A.so _ZN3bmw9PluginApp11updateModelEjb
 libAppFramework.A.so _ZN3bmw9PluginApp12triggerEventEj
@@ -19,6 +22,8 @@ libAppFramework.A.so _ZN3bmw9PluginApp4postEPNS_8RunnableEj
 libAppFramework.A.so _ZN3bmw9PluginApp4stopEv
 libAppFramework.A.so _ZN3bmw9PluginApp5startEv
 libAppFramework.A.so _ZN3bmw9PluginAppC2ERNS_11IDispatcherENS_11BasicStringIcEERKNS_6BundleES7_
+libCoreFramework.A.so _ZNK3bmw12BufferStream9getBufferEv
+libCoreFramework.A.so _ZNK3bmw5Image14getImageStreamEv
 libCoreFramework.A.so _ZNK3bmw6Parcel8readBoolERb
 libcpp-ne.so.4 _ZdlPv
 libc.so.3 __divdi3
@@ -37,6 +42,7 @@ libc.so.3 kill
 libc.so.3 lseek
 libc.so.3 malloc
 libc.so.3 memchr
+libc.so.3 memmove
 libc.so.3 mmap
 libc.so.3 open
 libc.so.3 pthread_attr_destroy

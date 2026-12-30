@@ -233,6 +233,10 @@ g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include xdrive_ram_files
     "$U/tunnel.cpp" "$U/tunnel_events.cpp" "$U/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_operation
 run test_operation > operation.log 2>&1 || { cat operation.log; exit 1; }
 tail -1 operation.log
+g++ -std=c++11 $F "$ROOT/apps/car-wifi/page/test_screen_host.cpp" -o test_car_wifi
+run test_car_wifi
+g++ -std=c++11 $F "$ROOT/apps/car-wifi/page/test_code_host.cpp" -o test_car_wifi_code
+run test_car_wifi_code
 CONTROL="$ROOT/platform/engine-control"
 for t in test_request_host test_lasting_host; do
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/control-page/$t.cpp" -o "$t"
