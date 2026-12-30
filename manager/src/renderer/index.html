@@ -147,10 +147,18 @@
         <li><strong>Install</strong><span>Install it and restart the head unit.</span></li>
       </ol>
       <section class="app-list" aria-labelledby="apps-title">
-        <h2 id="apps-title">Apps</h2>
+        <div class="list-heading">
+          <h2 id="apps-title">Apps</h2>
+          <button type="button" id="select-apps" hidden>Select apps</button>
+        </div>
         <div class="cards" id="apps"></div>
       </section>
       <div id="engine-lists"></div>
+      <div class="select-bar" id="select-bar" hidden>
+        <strong id="select-count" role="status"></strong>
+        <button type="button" id="select-all">Select all</button>
+        <button type="button" class="primary" id="select-install">Install</button>
+      </div>
     </section>
 
     <section id="app" aria-labelledby="app-name" hidden>

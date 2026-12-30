@@ -27,6 +27,8 @@ let busy = false;
 let progress;
 // Update all and the check after Connect: what is under way, or how it ended
 let report = null;
+// the apps ticked for one install of several; null while not selecting
+let picked = null;
 // a passing status over the one the connection screen derives: work under way, or a lost connection
 let passing = null;
 // the login refused for a changed key, while its notice is up
@@ -61,6 +63,9 @@ function summary(state, app) {
     'Update available' : 'Installed';
 }
 
+const installable = app => summary(states.get(app.id), app) === 'Not installed' &&
+  (!app.releases || Boolean(releases.chosen(app)));
+
 const pending = () => apps.filter(app => ['Update available', 'Older package'].includes(summary(states.get(app.id), app)));
 
 function render() {
@@ -77,8 +82,12 @@ function render() {
     label.textContent = connected ? status : '';
     label.dataset.tone = ['Installed', 'Update available'].includes(status) ? 'good' :
       ['Restart required', 'Repair required', 'Turned off', 'Incomplete', 'Not started'].includes(status) ? 'bad' : '';
-    card.disabled = busy;
+    card.disabled = busy || Boolean(picked) && !installable(app);
+    card.classList.toggle('pickable', Boolean(picked) && installable(app));
+    if (picked) card.setAttribute('aria-pressed', String(picked.has(app.id)));
+    else card.removeAttribute('aria-pressed');
   }
+  showSelect();
   renderConnection();
   showUpdateAll();
   byId('restart').hidden = byId('download-logs').hidden = byId('detect').hidden = !connected;
@@ -456,7 +465,7 @@ function asOnUnit(app) {
 function showUpdateAll() {
   const manager = window.managerUpdate;
   // an Update all under way goes on, also when the newer Manager is heard of only now
-  const held = manager.newer() && report?.part === undefined;
+  const held = manager.newer() && !report;
   window.updateAll.show(report, { connected, held, offer: !manager.open(), count: held ? 0 : pending().length,
     disabled: busy || !consent });
 }
@@ -487,8 +496,15 @@ async function checkAll() {
   render();
 }
 
-async function installUpdate(app) {
-  const args = asOnUnit(app);
+// what Install on the app's own page would send
+function asShown(app) {
+  const state = states.get(app.id);
+  return { id: app.id, version: releases.chosen(app), slot: slots.target(app, state),
+    settings: app.settingsFields && { dids: chosenSettings(app) }, style: styles.chosen(app, state),
+    language: languages.chosen(app, state) };
+}
+
+async function installOne(app, args) {
   try {
     const result = await api.operate({ ...args, operation: 'install' });
     updates.delete(app.id);
@@ -496,6 +512,7 @@ async function installUpdate(app) {
     styles.installed(app);
     updateState(app, { ...(result ?? { installed: true, flags: { armed: true } }), ...args.settings,
       style: args.style, language: args.language });
+    if (app.releases) await refreshReleases(app, false);
   } catch (error) {
     // a copy that stopped half way has to show as what it is now
     try {
@@ -507,12 +524,12 @@ async function installUpdate(app) {
   }
 }
 
-async function runUpdates() {
+async function installEach(list, doing, did, args) {
   if (busy || !connected || !consent) return;
   message();
-  const { done, failed } = await eachApp(pending(), 'Updating', installUpdate);
+  const { done, failed } = await eachApp(list, doing, app => installOne(app, args(app)));
   const { many } = window.updateAll;
-  const title = [done.length && many(done.length) + ' updated', failed.length && many(failed.length) + ' failed'];
+  const title = [done.length && many(done.length) + ' ' + did, failed.length && many(failed.length) + ' failed'];
   const text = [done.length && 'Restart the head unit.',
     ...failed.map(({ app, error }) => app.name + ': ' + error.message)];
   report = connected ? { title: title.filter(Boolean).join(', '), text: text.filter(Boolean).join(' ') } : null;
@@ -520,9 +537,42 @@ async function runUpdates() {
 }
 
 byId('update-all-start').addEventListener('click', () => {
-  if (!window.managerUpdate.newer()) return runUpdates();
+  if (!window.managerUpdate.newer()) return installEach(pending(), 'Updating', 'updated', asOnUnit);
   window.managerUpdate.offerAgain();
   render();
+});
+
+function showSelect() {
+  const free = apps.filter(installable);
+  if (!connected) picked = null;
+  byId('select-apps').hidden = !connected || !(picked || free.length);
+  byId('select-apps').textContent = picked ? 'Cancel' : 'Select apps';
+  byId('select-apps').disabled = busy || !consent;
+  byId('select-bar').hidden = !picked;
+  if (!picked) return;
+  const count = free.filter(app => picked.has(app.id)).length;
+  byId('select-count').textContent = window.updateAll.many(count) + ' selected';
+  byId('select-all').disabled = busy || count === free.length;
+  byId('select-install').disabled = busy || !count;
+  byId('select-install').textContent = 'Install ' + window.updateAll.many(count);
+}
+
+byId('select-apps').addEventListener('click', () => {
+  picked = picked ? null : new Set();
+  render();
+});
+
+byId('select-all').addEventListener('click', () => {
+  picked = new Set(apps.filter(installable).map(app => app.id));
+  render();
+});
+
+byId('select-install').addEventListener('click', () => {
+  const list = apps.filter(app => picked.has(app.id) && installable(app));
+  picked = null;
+  // the progress shows above the list
+  byId('intro').parentElement.scrollTo(0, 0);
+  installEach(list, 'Installing', 'installed', asShown);
 });
 
 async function refreshReleases(app, refresh = true, asked = false) {
@@ -1093,7 +1143,11 @@ api.initialize().then(async settings => {
     const status = document.createElement('span');
     status.className = 'app-status badge';
     card.append(image, name, about, status);
-    card.addEventListener('click', () => select(app));
+    card.addEventListener('click', () => {
+      if (!picked) return select(app);
+      if (!picked.delete(app.id)) picked.add(app.id);
+      render();
+    });
     (app.engine ? engineList(engineLabel(app)) : picker).append(card);
   }
   render();
