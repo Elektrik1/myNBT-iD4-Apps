@@ -1,0 +1,33 @@
+it
+Car Wi-Fi	Wi-Fi auto
+Name	Nome
+Address	Indirizzo
+Not set up	Non configurato
+Off	Disattivo
+On	Attivo
+On, port # is off	Attivo, porta # chiusa
+Too long, see Apps Manager	Troppo lungo, vedi Apps Manager
+Please wait	Attendere
+Checking new apps for stability (#:#)...	Controllo delle nuove app (#:#)...
+Please do not turn off or restart the system,	Non spegnere né riavviare il sistema,
+lock the vehicle or turn off the engine.	non chiudere l'auto né spegnere il motore.
+Check finished	Controllo terminato
+Successfully checked.	Tutto a posto.
+This message will not be shown again	Questo messaggio non comparirà più
+for the apps installed now.	per le app installate ora.
+unknown	sconosciuto
+Another request is running.	Un'altra richiesta è in corso.
+No answer from the engine.	Il motore non risponde.
+Checking the engine...	Controllo del motore...
+Not sent: another app uses the link.	Non inviato: linea occupata.
+Not sent.	Non inviato.
+Not sent: it took too long.	Non inviato: tempo scaduto.
+Not sent: no diagnostic link.	Non inviato: nessuna linea.
+Not sent: stop the car first.	Non inviato: ferma l'auto.
+Not sent: no vehicle speed.	Non inviato: velocità assente.
+Not sent: start the engine first.	Non inviato: avvia il motore.
+Not sent: no engine speed.	Non inviato: giri assenti.
+The engine unit refused it now.	La centralina ha rifiutato.
+No clear answer. Check it yourself.	Risposta incerta. Da verificare.
+Sending...	Invio...
+The car took the control back.	L'auto ha ripreso il controllo.

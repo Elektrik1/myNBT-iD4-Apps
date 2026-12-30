@@ -12,10 +12,14 @@
     svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'QR code to join the Wi-Fi');
+    // a code is dark on white in the dark mode too
+    const white = document.createElementNS(SVG, 'path');
+    white.setAttribute('d', `M0 0h${size}v${size}h-${size}z`);
+    white.setAttribute('fill', '#fff');
     const dark = document.createElementNS(SVG, 'path');
     dark.setAttribute('d', rows.flatMap((row, y) => [...row].map((square, x) =>
       square === '1' ? `M${x + MARGIN} ${y + MARGIN}h1v1h-1z` : '')).join(''));
-    svg.append(dark);
+    svg.append(white, dark);
     return svg;
   }
 

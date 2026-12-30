@@ -92,3 +92,5 @@ button[data-tip]::after { display: none; }
 #record-result p { white-space: pre-line; overflow-wrap: anywhere; }
 body:has(#car-question) #keep-open { display: none; }
 body:has(#keep-open:not([hidden])) { padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+.car-wifi { grid-template-columns: 1fr; }
+#car-wifi-code { width: min(210px, 60vw); margin: 0 auto; }

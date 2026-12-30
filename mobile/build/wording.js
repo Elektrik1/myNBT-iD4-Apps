@@ -18,6 +18,8 @@ const WORDS = {
   [PAGE + 'index.html']: [
     ['The PC\'s network port the ENET cable', 'The phone\'s network port the ENET cable'],
     ['Pick one yourself if the PC has several.', 'Pick one yourself if the phone has several.'],
+    ['Scan the code with the phone\'s camera to join.',
+      'Hold the password to copy it for the Wi-Fi settings, or scan the code with another phone.'],
   ],
   [PAGE + 'explain.js']: [
     ['  const RULES = [\n', OWN_RULES],

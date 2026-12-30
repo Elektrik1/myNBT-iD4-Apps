@@ -1,0 +1,34 @@
+es
+Car Wi-Fi	Wi-Fi del coche
+Name	Nombre
+Password	Contraseña
+Address	Dirección
+Not set up	Sin configurar
+Off	Desactivado
+On	Activado
+On, port # is off	Activado, puerto # cerrado
+Too long, see Apps Manager	Muy largo, ver Apps Manager
+Please wait	Espere, por favor
+Checking new apps for stability (#:#)...	Comprobando las apps nuevas (#:#)...
+Please do not turn off or restart the system,	No apague ni reinicie el sistema,
+lock the vehicle or turn off the engine.	no cierre el coche ni apague el motor.
+Check finished	Comprobación terminada
+Successfully checked.	Todo correcto.
+This message will not be shown again	Este mensaje no volverá a aparecer
+for the apps installed now.	para las apps instaladas ahora.
+unknown	desconocido
+Another request is running.	Hay otra petición en curso.
+No answer from the engine.	El motor no responde.
+Checking the engine...	Comprobando el motor...
+Not sent: another app uses the link.	No enviado: enlace ocupado.
+Not sent.	No enviado.
+Not sent: it took too long.	No enviado: tardó demasiado.
+Not sent: no diagnostic link.	No enviado: sin enlace.
+Not sent: stop the car first.	No enviado: detenga el coche.
+Not sent: no vehicle speed.	No enviado: sin velocidad.
+Not sent: start the engine first.	No enviado: arranque el motor.
+Not sent: no engine speed.	No enviado: sin régimen.
+The engine unit refused it now.	La centralita lo rechazó.
+No clear answer. Check it yourself.	Respuesta dudosa. Compruébelo.
+Sending...	Enviando...
+The car took the control back.	El coche retomó el control.

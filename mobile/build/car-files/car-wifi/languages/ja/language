@@ -1,0 +1,34 @@
+ja
+Car Wi-Fi	車のWi-Fi
+Name	名前
+Password	パスワード
+Address	アドレス
+Not set up	未設定
+Off	オフ
+On	オン
+On, port # is off	オン、ポート#はオフ
+Too long, see Apps Manager	長すぎます。Apps Managerを参照
+Please wait	お待ちください
+Checking new apps for stability (#:#)...	新しいアプリを確認中 (#:#)...
+Please do not turn off or restart the system,	システムの終了や再起動、
+lock the vehicle or turn off the engine.	施錠、エンジン停止はしないでください。
+Check finished	確認完了
+Successfully checked.	問題ありません。
+This message will not be shown again	現在のアプリについて、
+for the apps installed now.	この通知は今後表示されません。
+unknown	不明
+Another request is running.	別の要求を実行中です。
+No answer from the engine.	エンジンが応答しません。
+Checking the engine...	エンジンを確認中...
+Not sent: another app uses the link.	未送信：他のアプリが通信中。
+Not sent.	未送信。
+Not sent: it took too long.	未送信：時間切れ。
+Not sent: no diagnostic link.	未送信：診断通信なし。
+Not sent: stop the car first.	未送信：先に停車してください。
+Not sent: no vehicle speed.	未送信：車速なし。
+Not sent: start the engine first.	未送信：先に始動してください。
+Not sent: no engine speed.	未送信：回転数なし。
+The engine unit refused it now.	エンジンECUが拒否しました。
+No clear answer. Check it yourself.	応答が不明確です。ご確認を。
+Sending...	送信中...
+The car took the control back.	車両の制御に戻りました。

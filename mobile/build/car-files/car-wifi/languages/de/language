@@ -1,0 +1,34 @@
+de
+Car Wi-Fi	Auto-WLAN
+Password	Passwort
+Address	Adresse
+Wi-Fi	WLAN
+Not set up	Nicht eingerichtet
+Off	Aus
+On	Ein
+On, port # is off	Ein, Port # ist aus
+Too long, see Apps Manager	Zu lang, siehe Apps Manager
+Please wait	Bitte warten
+Checking new apps for stability (#:#)...	Neue Apps werden geprüft (#:#)...
+Please do not turn off or restart the system,	System nicht ausschalten oder neu starten,
+lock the vehicle or turn off the engine.	Auto nicht abschließen, Motor laufen lassen.
+Check finished	Prüfung beendet
+Successfully checked.	Alles in Ordnung.
+This message will not be shown again	Diese Meldung erscheint nicht mehr
+for the apps installed now.	für die jetzt installierten Apps.
+unknown	unbekannt
+Another request is running.	Eine andere Anfrage läuft.
+No answer from the engine.	Motor antwortet nicht.
+Checking the engine...	Motor wird geprüft...
+Not sent: another app uses the link.	Nicht gesendet: Verbindung belegt.
+Not sent.	Nicht gesendet.
+Not sent: it took too long.	Nicht gesendet: Zeit abgelaufen.
+Not sent: no diagnostic link.	Nicht gesendet: keine Verbindung.
+Not sent: stop the car first.	Nicht gesendet: erst anhalten.
+Not sent: no vehicle speed.	Nicht gesendet: kein Tempo.
+Not sent: start the engine first.	Nicht gesendet: Motor starten.
+Not sent: no engine speed.	Nicht gesendet: keine Drehzahl.
+The engine unit refused it now.	Das Steuergerät hat abgelehnt.
+No clear answer. Check it yourself.	Unklare Antwort. Bitte prüfen.
+Sending...	Wird gesendet...
+The car took the control back.	Das Auto steuert wieder selbst.

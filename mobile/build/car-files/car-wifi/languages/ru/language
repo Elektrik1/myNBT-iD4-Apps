@@ -1,0 +1,39 @@
+ru
+Car Wi-Fi	Wi-Fi авто
+Name	Имя
+Password	Пароль
+Address	Адрес
+Not set up	Не настроено
+Off	Выкл.
+On	Вкл.
+On, port # is off	Вкл., порт # закрыт
+Too long, see Apps Manager	Слишком длинно, см. Apps Manager
+Please wait	Подождите
+Checking new apps for stability (#:#)...	Проверка новых приложений (#:#)...
+Please do not turn off or restart the system,	Не выключайте и не перезапускайте систему,
+lock the vehicle or turn off the engine.	не закрывайте авто и не глушите двигатель.
+Check finished	Проверка завершена
+Successfully checked.	Всё в порядке.
+This message will not be shown again	Это сообщение больше не появится
+for the apps installed now.	для установленных сейчас приложений.
+unknown	неизвестно
+rpm	об/мин
+km/l	км/л
+km/h	км/ч
+Nm	Нм
+bar	бар
+Another request is running.	Выполняется другой запрос.
+No answer from the engine.	Двигатель не отвечает.
+Checking the engine...	Проверка двигателя...
+Not sent: another app uses the link.	Не отправлено: связь занята.
+Not sent.	Не отправлено.
+Not sent: it took too long.	Не отправлено: слишком долго.
+Not sent: no diagnostic link.	Не отправлено: нет связи.
+Not sent: stop the car first.	Не отправлено: остановитесь.
+Not sent: no vehicle speed.	Не отправлено: нет скорости.
+Not sent: start the engine first.	Не отправлено: запустите двигатель.
+Not sent: no engine speed.	Не отправлено: нет оборотов.
+The engine unit refused it now.	Блок двигателя отказал.
+No clear answer. Check it yourself.	Ответ неясен. Проверьте сами.
+Sending...	Отправка...
+The car took the control back.	Управление снова у авто.

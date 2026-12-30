@@ -10,7 +10,8 @@ base="https://github.com/Kammelleon/myNBT-iD4-Apps/releases/download/v$version"
 exe="myNBT-Apps-Manager-$version.exe"
 
 # the installer code and the files it copies belong to the same release
-if ! git diff --quiet "v$version" -- 'apps/*/installer' 'apps/*/app.json'; then
+# Car Wi-Fi is newer than the release, so car-files has its files, all but the release's own nbt_log
+if ! git diff --quiet "v$version" -- 'apps/*/installer' 'apps/*/app.json' ':!apps/car-wifi'; then
   echo "The installer code differs from release $version, so its files do not fit." >&2
   exit 1
 fi
@@ -30,4 +31,6 @@ found=$(find "$work/exe" -type d -path '*resources/payload' | head -n 1)
 mkdir -p build
 rm -rf build/payload
 cp -R "$found" build/payload
+cp -R mobile/build/car-files/car-wifi build/payload/car-wifi
+cp build/payload/battery/nbt_log build/payload/car-wifi/nbt_log
 ls build/payload

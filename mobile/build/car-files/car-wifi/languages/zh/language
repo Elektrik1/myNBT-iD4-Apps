@@ -1,0 +1,34 @@
+zh
+Car Wi-Fi	车载 Wi-Fi
+Name	名称
+Password	密码
+Address	地址
+Not set up	未设置
+Off	关
+On	开
+On, port # is off	开，端口 # 已关
+Too long, see Apps Manager	太长，请看 Apps Manager
+Please wait	请稍候
+Checking new apps for stability (#:#)...	正在检查新应用的稳定性 (#:#)...
+Please do not turn off or restart the system,	请勿关闭或重启系统，
+lock the vehicle or turn off the engine.	请勿锁车或熄火。
+Check finished	检查完成
+Successfully checked.	检查通过。
+This message will not be shown again	对于当前安装的应用，
+for the apps installed now.	此消息不再显示。
+unknown	未知
+Another request is running.	正在执行其他请求。
+No answer from the engine.	发动机无应答。
+Checking the engine...	正在检查发动机...
+Not sent: another app uses the link.	未发送：链路被占用。
+Not sent.	未发送。
+Not sent: it took too long.	未发送：超时。
+Not sent: no diagnostic link.	未发送：无诊断链路。
+Not sent: stop the car first.	未发送：请先停车。
+Not sent: no vehicle speed.	未发送：无车速。
+Not sent: start the engine first.	未发送：请先启动发动机。
+Not sent: no engine speed.	未发送：无发动机转速。
+The engine unit refused it now.	发动机控制单元已拒绝。
+No clear answer. Check it yourself.	应答不明确，请自行确认。
+Sending...	发送中...
+The car took the control back.	车辆已恢复控制。

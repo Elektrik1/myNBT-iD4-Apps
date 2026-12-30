@@ -1,0 +1,39 @@
+uk
+Car Wi-Fi	Wi-Fi авто
+Name	Назва
+Password	Пароль
+Address	Адреса
+Not set up	Не налаштовано
+Off	Вимк.
+On	Увімк.
+On, port # is off	Увімк., порт # закрито
+Too long, see Apps Manager	Задовге, див. Apps Manager
+Please wait	Зачекайте
+Checking new apps for stability (#:#)...	Перевірка нових застосунків (#:#)...
+Please do not turn off or restart the system,	Не вимикайте й не перезапускайте систему,
+lock the vehicle or turn off the engine.	не замикайте авто й не глушіть двигун.
+Check finished	Перевірку завершено
+Successfully checked.	Усе гаразд.
+This message will not be shown again	Це повідомлення більше не з’явиться
+for the apps installed now.	для встановлених зараз застосунків.
+unknown	невідомо
+rpm	об/хв
+km/l	км/л
+km/h	км/год
+Nm	Нм
+bar	бар
+Another request is running.	Виконується інший запит.
+No answer from the engine.	Двигун не відповідає.
+Checking the engine...	Перевірка двигуна...
+Not sent: another app uses the link.	Не надіслано: зв’язок зайнятий.
+Not sent.	Не надіслано.
+Not sent: it took too long.	Не надіслано: задто довго.
+Not sent: no diagnostic link.	Не надіслано: немає зв’язку.
+Not sent: stop the car first.	Не надіслано: зупиніться.
+Not sent: no vehicle speed.	Не надіслано: немає швидкості.
+Not sent: start the engine first.	Не надіслано: запустіть двигун.
+Not sent: no engine speed.	Не надіслано: немає обертів.
+The engine unit refused it now.	Блок двигуна відмовив.
+No clear answer. Check it yourself.	Відповідь нечітка. Перевірте самі.
+Sending...	Надсилання...
+The car took the control back.	Керування знову в авто.

@@ -1,0 +1,34 @@
+tr
+Car Wi-Fi	Araç Wi-Fi
+Name	Ad
+Password	Şifre
+Address	Adres
+Not set up	Ayarlanmadı
+Off	Kapalı
+On	Açık
+On, port # is off	Açık, port # kapalı
+Too long, see Apps Manager	Çok uzun, bkz. Apps Manager
+Please wait	Lütfen bekleyin
+Checking new apps for stability (#:#)...	Yeni uygulamalar kontrol ediliyor (#:#)...
+Please do not turn off or restart the system,	Sistemi kapatmayın, yeniden başlatmayın,
+lock the vehicle or turn off the engine.	aracı kilitlemeyin, motoru durdurmayın.
+Check finished	Kontrol bitti
+Successfully checked.	Her şey yolunda.
+This message will not be shown again	Bu ileti şu an kurulu uygulamalar
+for the apps installed now.	için bir daha gösterilmeyecek.
+unknown	bilinmiyor
+Another request is running.	Başka bir istek sürüyor.
+No answer from the engine.	Motor yanıt vermiyor.
+Checking the engine...	Motor kontrol ediliyor...
+Not sent: another app uses the link.	Gönderilmedi: hat meşgul.
+Not sent.	Gönderilmedi.
+Not sent: it took too long.	Gönderilmedi: süre doldu.
+Not sent: no diagnostic link.	Gönderilmedi: bağlantı yok.
+Not sent: stop the car first.	Gönderilmedi: aracı durdurun.
+Not sent: no vehicle speed.	Gönderilmedi: hız yok.
+Not sent: start the engine first.	Gönderilmedi: motoru çalıştırın.
+Not sent: no engine speed.	Gönderilmedi: devir yok.
+The engine unit refused it now.	Motor beyni reddetti.
+No clear answer. Check it yourself.	Yanıt net değil. Kontrol edin.
+Sending...	Gönderiliyor...
+The car took the control back.	Kontrol tekrar araçta.
