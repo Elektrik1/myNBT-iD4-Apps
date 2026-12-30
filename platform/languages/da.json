@@ -447,7 +447,12 @@
     "FAILED": "FEJLET",
     "NOT SET UP": "IKKE OPSAT",
     "→ MAX": "→ MAKS",
-    "STOP CAR": "STANDS BILEN"
+    "STOP CAR": "STANDS BILEN",
+    "Map # - active": "Map # - aktiv",
+    "Map # is active.": "Map # er aktivt.",
+    "No MultiMap is flashed.": "Intet MultiMap er flashet.",
+    "Reading the active map...": "Læser det aktive map...",
+    "The map did not change.": "Map blev ikke ændret."
   },
   "apps": {
     "my-dash": {

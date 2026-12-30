@@ -448,7 +448,12 @@
     "FAILED": "실패",
     "NOT SET UP": "설정 안 됨",
     "→ MAX": "→ 최대",
-    "STOP CAR": "정차 필요"
+    "STOP CAR": "정차 필요",
+    "Map # - active": "맵 # - 사용 중",
+    "Map # is active.": "맵 #이 사용 중입니다.",
+    "No MultiMap is flashed.": "MultiMap이 플래싱되지 않았습니다.",
+    "Reading the active map...": "사용 중인 맵 읽는 중...",
+    "The map did not change.": "맵이 바뀌지 않았습니다."
   },
   "apps": {
     "g-force": {
