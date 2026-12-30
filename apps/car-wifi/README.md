@@ -14,6 +14,9 @@ the one that Android Auto and CarPlay make for wireless use.
 | Address | where the Apps Manager and the phone project's web page find the head unit in that network |
 | Wi-Fi | **On**, **Off**, **On, port 8000 is off** or **Not set up** |
 
+While the Wi-Fi is on, the page also shows a QR code: point the phone's camera at it to join without typing. The page draws
+the code itself. The split screen has no room for it, and neither has a very long name with a very long password.
+
 - **Not set up**: the head unit never had a Wi-Fi of its own. Set up wireless CarPlay or Android Auto first.
 - **On, port 8000 is off**: tick **Enable SSH and SFTP on port 8000** in the phone project's Developer Options.
 - On an Android phone turn Bluetooth off first. During wireless Android Auto the head unit does not pass port 8000 on.
@@ -35,4 +38,4 @@ node tools/test/sport_package.js car-wifi
 npm test
 ```
 
-`tools/test/run_host_tests.sh` checks the rows. See [LICENSE.md](LICENSE.md).
+`tools/test/run_host_tests.sh` checks the rows and the code. See [LICENSE.md](LICENSE.md).

@@ -8,6 +8,7 @@
 
 namespace car_wifi {
 struct Network {
+    enum { code_size = 2 * (32 + 63) + 22 };
     char name[33], password[64];
 
     Network() { clear(); }
@@ -27,7 +28,20 @@ struct Network {
         return false;
     }
 
+    // what a phone's camera reads from a QR code to join
+    void code(char (&text)[code_size]) const {
+        char* end = add(text, "WIFI:T:WPA;S:");
+        end = add(escape(end, name), ";P:");
+        add(escape(end, password), ";;");
+    }
+
 private:
+    static char* add(char* end, const char* part) { return strcpy(end, part) + strlen(part); }
+    static char* escape(char* end, const char* value) {
+        for (; *value; *end++ = *value++)
+            if (strchr("\\;,:\"", *value)) *end++ = '\\';
+        return end;
+    }
     static bool line(const char* text, const char* key, char* value, unsigned room) {
         const unsigned skip = strlen(key);
         while (strncmp(text, key, skip)) {

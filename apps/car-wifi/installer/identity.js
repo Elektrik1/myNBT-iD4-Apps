@@ -5,7 +5,7 @@ const paths = require('./paths');
 
 const page = ['<pluginApps>', 'text="Car Wi-Fi"', '</pluginApps>'];
 const styles = {
-  basic: { marks: ['<imageIdModel id="31" imageId="55000"', '<raDataModel id="39"'], ranges: [[55000, 55000]] },
+  basic: { marks: ['<imageIdModel id="31" imageId="55000"', '<raImageModel id="32"', '<raDataModel id="40"'], ranges: [[55000, 55000]] },
 };
 const validateIdentity = sportIdentity(paths, { label: 'a Car Wi-Fi', etch: '235', page, menu: 'Car Wi-Fi', styles });
 

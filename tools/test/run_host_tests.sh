@@ -243,6 +243,8 @@ run test_manual_switch > operation.log 2>&1 || { cat operation.log; exit 1; }
 tail -1 operation.log
 g++ -std=c++11 $F "$ROOT/apps/car-wifi/page/test_screen_host.cpp" -o test_car_wifi
 run test_car_wifi
+g++ -std=c++11 $F "$ROOT/apps/car-wifi/page/test_code_host.cpp" -o test_car_wifi_code
+run test_car_wifi_code
 DASH="$ROOT/apps/my-dash"
 sed 's|/fs/ram3/||' "$DASH/ram_files.h" > my_dash_ram_files.h
 for t in test_panel_host test_schedule_host test_buttons_host test_mhd_host; do
