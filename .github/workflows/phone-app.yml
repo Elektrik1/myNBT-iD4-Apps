@@ -75,6 +75,7 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/3[67].*.0 | tail -n 1)
           "$tools/apksigner" verify --print-certs out/mynbt-apps-test.apk
           "$tools/aapt2" dump badging out/mynbt-apps-test.apk | grep -E "^package|^sdkVersion|^targetSdk|^uses-permission|native-code"
+          "$tools/aapt2" dump badging out/mynbt-apps-test.apk | grep -qE "^targetSdk[A-Za-z]*:'36'"
           cd out && sha256sum mynbt-apps-test.apk | tee SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
