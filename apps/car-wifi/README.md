@@ -8,6 +8,11 @@ the one that Android Auto and CarPlay make for wireless use.
 
 ![Car Wi-Fi with a made-up network](../../docs/images/car-wifi.png)
 
+How to use it from a phone or computer: **[Connect without a cable](../../docs/CONNECT-OVER-WIFI.md)**. On a real head unit,
+from before the page had the code:
+
+![Car Wi-Fi in a car, name and password covered](../../docs/images/car-wifi-in-car.jpg)
+
 | Row | Meaning |
 |---|---|
 | Name, Password | the network and its password; the password stays the same after a restart |
